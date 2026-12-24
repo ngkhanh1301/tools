@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_dark">#F1F5F9</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="card_stroke">#CBD5E1</color>
+    <color name="surface_inner">#F1F5F9</color>
+    <color name="track_bg">#CBD5E1</color>
+    <color name="accent">#10B981</color>
+    <color name="accent_cyan">#06B6D4</color>
+    <color name="warn">#F59E0B</color>
+    <color name="danger">#EF4444</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="tab_bg">#FFFFFF</color>
+    <color name="btn_secondary">#E2E8F0</color>
+    <color name="f1_off_fill">#E2E8F0</color>
+    <color name="f1_off_stroke">#94A3B8</color>
+
+    <!-- Custom Canvas views (Light Mode) -->
+    <color name="canvas_bg">#FFFFFF</color>
+    <color name="canvas_surface">#F1F5F9</color>
+    <color name="canvas_grid">#E2E8F0</color>
+    <color name="canvas_stroke">#CBD5E1</color>
+    <color name="canvas_tick">#475569</color>
+    <color name="canvas_tick_muted">#94A3B8</color>
+    <color name="canvas_text">#0F172A</color>
+    <color name="canvas_text_muted">#475569</color>
+    <color name="canvas_badge_bg">#E6FFFFFF</color>
+    <color name="canvas_readout_bg">#F2FFFFFF</color>
+
+    <!-- Chess clock (Light Mode) -->
+    <color name="chess_bg">#F1F5F9</color>
+    <color name="chess_bar_bg">#FFFFFF</color>
+    <color name="chess_bar_stroke">#CBD5E1</color>
+    <color name="chess_idle_bg">#FFFFFF</color>
+    <color name="chess_idle_stroke">#CBD5E1</color>
+    <color name="chess_flagged_bg">#FEE2E2</color>
+    <color name="chess_text">#0F172A</color>
+    <color name="chess_text_muted">#475569</color>
+</resources>
