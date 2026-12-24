@@ -279,7 +279,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 sampleCenterColorFromTexture()
             }
             if (isColorCameraOpen && currentTab == 18) {
-                handler.postDelayed(this, 130L)
+                timerHandler.postDelayed(this, 130L)
             }
         }
     }
@@ -3631,13 +3631,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                         override fun onConfigured(session: CameraCaptureSession) {
                             colorCaptureSession = session
                             try {
-                                session.setRepeatingRequest(req.build(), null, handler)
+                                session.setRepeatingRequest(req.build(), null, timerHandler)
                                 isColorCameraOpen = true
                                 runOnUiThread {
                                     btnColorCameraToggle.text = "Tắt Camera"
                                     btnColorCameraToggle.setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.danger))
                                 }
-                                handler.postDelayed(colorSampleRunnable, 200L)
+                                timerHandler.postDelayed(colorSampleRunnable, 200L)
                             } catch (_: Exception) {
                                 closeColorCamera()
                             }
@@ -3645,18 +3645,18 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                         override fun onConfigureFailed(session: CameraCaptureSession) {
                             closeColorCamera()
                         }
-                    }, handler)
+                    }, timerHandler)
                 }
                 override fun onDisconnected(camera: CameraDevice) = closeColorCamera()
                 override fun onError(camera: CameraDevice, error: Int) = closeColorCamera()
-            }, handler)
+            }, timerHandler)
         } catch (_: Exception) {
             Toast.makeText(this, "Không mở được camera", Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun closeColorCamera() {
-        handler.removeCallbacks(colorSampleRunnable)
+        timerHandler.removeCallbacks(colorSampleRunnable)
         isColorCameraOpen = false
         try { colorCaptureSession?.close() } catch (_: Exception) {}
         colorCaptureSession = null
