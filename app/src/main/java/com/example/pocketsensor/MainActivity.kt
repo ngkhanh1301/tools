@@ -248,6 +248,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var tvMetroBpm: TextView
     private lateinit var layoutMetroBeats: LinearLayout
     private lateinit var seekMetroBpm: SeekBar
+    private lateinit var etMetroBpm: EditText
     private lateinit var btnMetroToggle: MaterialButton
     private lateinit var btnMetroSound: MaterialButton
     private lateinit var btnMetroVibrate: MaterialButton
@@ -830,6 +831,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         tvMetroBpm = findViewById(R.id.tvMetroBpm)
         layoutMetroBeats = findViewById(R.id.layoutMetroBeats)
         seekMetroBpm = findViewById(R.id.seekMetroBpm)
+        etMetroBpm = findViewById(R.id.etMetroBpm)
         btnMetroToggle = findViewById(R.id.btnMetroToggle)
         btnMetroSound = findViewById(R.id.btnMetroSound)
         btnMetroVibrate = findViewById(R.id.btnMetroVibrate)
@@ -1696,7 +1698,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         panelHome.visibility = View.VISIBLE
         btnHomeBack.visibility = View.GONE
         tvHeaderTitle.text = "Tools"
-        tvHeaderSubtitle.visibility = View.VISIBLE
+        tvHeaderSubtitle.visibility = View.GONE
         mainScrollView.post {
             mainScrollView.scrollTo(0, savedHomeScrollY)
         }
@@ -3354,7 +3356,18 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         fun setBpm(newBpm: Int) {
             metroBpm = newBpm.coerceIn(40, 240)
             seekMetroBpm.progress = metroBpm - 40
+            etMetroBpm.setText(metroBpm.toString())
             updateMetroBpmDisplay()
+        }
+
+        findViewById<MaterialButton>(R.id.btnMetroApplyBpm).setOnClickListener {
+            buzzClick(true)
+            val entered = etMetroBpm.text.toString().trim().toIntOrNull()
+            if (entered == null || entered !in 40..240) {
+                Toast.makeText(this, "Nhập BPM từ 40 đến 240", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            setBpm(entered)
         }
 
         findViewById<MaterialButton>(R.id.btnMetroMinus5).setOnClickListener { buzzClick(true); setBpm(metroBpm - 5) }
