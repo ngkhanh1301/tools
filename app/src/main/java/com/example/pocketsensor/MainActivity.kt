@@ -12,6 +12,16 @@ import android.os.Environment
 import android.content.ContentValues
 import android.content.BroadcastReceiver
 import android.content.Intent
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.graphics.SurfaceTexture
+import android.graphics.drawable.GradientDrawable
+import android.hardware.camera2.CameraCaptureSession
+import android.hardware.camera2.CameraDevice
+import android.hardware.camera2.CaptureRequest
+import android.view.Gravity
+import android.view.Surface
+import android.view.TextureView
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -232,6 +242,53 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var btnMorseModeFlash: MaterialButton
     private lateinit var btnMorseModeBeep: MaterialButton
     private lateinit var btnMorseModeVibrate: MaterialButton
+
+    // Tab 17: Metronome (BPM)
+    private lateinit var tvMetroTempoName: TextView
+    private lateinit var tvMetroBpm: TextView
+    private lateinit var layoutMetroBeats: LinearLayout
+    private lateinit var seekMetroBpm: SeekBar
+    private lateinit var btnMetroToggle: MaterialButton
+    private lateinit var btnMetroSound: MaterialButton
+    private lateinit var btnMetroVibrate: MaterialButton
+    private var metroBpm = 120
+    private var metroBeatsPerBar = 4
+    private var metroUseSound = true
+    private var metroUseVibrate = false
+    @Volatile private var isMetroRunning = false
+    private var metroThread: Thread? = null
+    private val metroTapTimes = ArrayDeque<Long>()
+
+    // Tab 18: Color Picker & Harmony (Camera2 + HSL)
+    private lateinit var colorCameraTexture: TextureView
+    private lateinit var btnColorCameraToggle: MaterialButton
+    private lateinit var btnColorHold: MaterialButton
+    private lateinit var viewColorSwatchMain: View
+    private lateinit var tvColorHex: TextView
+    private lateinit var tvColorRgbHsl: TextView
+    private lateinit var etColorHexInput: EditText
+    private lateinit var layoutColorHarmonies: LinearLayout
+    private var colorCameraDevice: CameraDevice? = null
+    private var colorCaptureSession: CameraCaptureSession? = null
+    private var isColorCameraOpen = false
+    private var isColorHeld = false
+    private var currentPickedColor = Color.parseColor("#10B981")
+    private val colorSampleRunnable = object : Runnable {
+        override fun run() {
+            if (isColorCameraOpen && !isColorHeld && currentTab == 18 && colorCameraTexture.isAvailable) {
+                sampleCenterColorFromTexture()
+            }
+            if (isColorCameraOpen && currentTab == 18) {
+                handler.postDelayed(this, 130L)
+            }
+        }
+    }
+    private val cameraPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) openColorCamera()
+        else Toast.makeText(this, "Cần quyền Camera để đo màu trực tiếp", Toast.LENGTH_SHORT).show()
+    }
     private lateinit var btnMorseTabMain: MaterialButton
     private lateinit var btnMorseTabLib: MaterialButton
     private lateinit var morseSubMain: LinearLayout
@@ -620,6 +677,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     }
 
     override fun onPause() {
+        stopMetronome()
+        closeColorCamera()
         super.onPause()
         sensorManager.unregisterListener(this)
         stopNoiseMeter()
@@ -704,7 +763,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             findViewById(R.id.panelCounter),
             findViewById(R.id.panelRandom),
             findViewById(R.id.panelDevice),
-            findViewById(R.id.panelProtractor)
+            findViewById(R.id.panelProtractor),
+            findViewById(R.id.panelMetronome),
+            findViewById(R.id.panelColorPicker)
         )
 
         bubbleLevelView = findViewById(R.id.bubbleLevelView)
@@ -765,6 +826,21 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         btnMorseModeFlash = findViewById(R.id.btnMorseModeFlash)
         btnMorseModeBeep = findViewById(R.id.btnMorseModeBeep)
         btnMorseModeVibrate = findViewById(R.id.btnMorseModeVibrate)
+        tvMetroTempoName = findViewById(R.id.tvMetroTempoName)
+        tvMetroBpm = findViewById(R.id.tvMetroBpm)
+        layoutMetroBeats = findViewById(R.id.layoutMetroBeats)
+        seekMetroBpm = findViewById(R.id.seekMetroBpm)
+        btnMetroToggle = findViewById(R.id.btnMetroToggle)
+        btnMetroSound = findViewById(R.id.btnMetroSound)
+        btnMetroVibrate = findViewById(R.id.btnMetroVibrate)
+        colorCameraTexture = findViewById(R.id.colorCameraTexture)
+        btnColorCameraToggle = findViewById(R.id.btnColorCameraToggle)
+        btnColorHold = findViewById(R.id.btnColorHold)
+        viewColorSwatchMain = findViewById(R.id.viewColorSwatchMain)
+        tvColorHex = findViewById(R.id.tvColorHex)
+        tvColorRgbHsl = findViewById(R.id.tvColorRgbHsl)
+        etColorHexInput = findViewById(R.id.etColorHexInput)
+        layoutColorHarmonies = findViewById(R.id.layoutColorHarmonies)
         btnMorseTabMain = findViewById(R.id.btnMorseTabMain)
         btnMorseTabLib = findViewById(R.id.btnMorseTabLib)
         morseSubMain = findViewById(R.id.morseSubMain)
@@ -932,7 +1008,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             R.id.cardCounter to 13,
             R.id.cardRandom to 14,
             R.id.cardDevice to 15,
-            R.id.cardProtractor to 16
+            R.id.cardProtractor to 16,
+            R.id.cardMetronome to 17,
+            R.id.cardColorPicker to 18
         )
         homeCardMap.forEach { (cardId, tabIdx) ->
             findViewById<View>(cardId).setOnClickListener {
@@ -1014,6 +1092,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
 
         setupV5Tools()
+        setupMetronomeAndColorPicker()
 
         updateThemeToggleIcon()
         btnThemeToggle.setOnClickListener {
@@ -1608,6 +1687,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             stopF1MediaPlayer()
         }
         if (currentTab == 12 && !speedBackgroundEnabled) stopSpeedTracking()
+        if (currentTab == 17) stopMetronome()
+        if (currentTab == 18) closeColorCamera()
 
         currentTab = -1
         sensorManager.unregisterListener(this)
@@ -1635,6 +1716,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             stopF1MediaPlayer()
         }
         if (currentTab == 12 && index != 12 && !speedBackgroundEnabled) stopSpeedTracking()
+        if (currentTab == 17 && index != 17) stopMetronome()
+        if (currentTab == 18 && index != 18) closeColorCamera()
 
         if (panelHome.visibility == View.VISIBLE) {
             savedHomeScrollY = mainScrollView.scrollY
@@ -1662,7 +1745,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             13 -> "Đếm lượt"
             14 -> "Ngẫu nhiên"
             15 -> "Thông tin máy"
-            else -> "Thước đo độ"
+            16 -> "Thước đo độ"
+            17 -> "Đếm nhịp"
+            18 -> "Đo màu"
+            else -> "Tools"
         }
 
         panelHome.visibility = View.GONE
@@ -3254,6 +3340,498 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         if (::btnMorseListen.isInitialized) {
             btnMorseListen.text = "Nghe & Dịch"
             btnMorseListen.setBackgroundColor(ContextCompat.getColor(this, R.color.accent))
+        }
+    }
+
+
+    // =========================================================================
+    // TAB 17: MÁY ĐẾM NHỊP (METRONOME BPM)
+    // =========================================================================
+    private fun setupMetronomeAndColorPicker() {
+        refreshMetroBeatDots(-1)
+        updateMetroBpmDisplay()
+
+        fun setBpm(newBpm: Int) {
+            metroBpm = newBpm.coerceIn(40, 240)
+            seekMetroBpm.progress = metroBpm - 40
+            updateMetroBpmDisplay()
+        }
+
+        findViewById<MaterialButton>(R.id.btnMetroMinus5).setOnClickListener { buzzClick(true); setBpm(metroBpm - 5) }
+        findViewById<MaterialButton>(R.id.btnMetroMinus1).setOnClickListener { buzzClick(true); setBpm(metroBpm - 1) }
+        findViewById<MaterialButton>(R.id.btnMetroPlus1).setOnClickListener { buzzClick(true); setBpm(metroBpm + 1) }
+        findViewById<MaterialButton>(R.id.btnMetroPlus5).setOnClickListener { buzzClick(true); setBpm(metroBpm + 5) }
+
+        seekMetroBpm.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (fromUser) {
+                    metroBpm = (progress + 40).coerceIn(40, 240)
+                    updateMetroBpmDisplay()
+                }
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) = Unit
+            override fun onStopTrackingTouch(sb: SeekBar?) = Unit
+        })
+
+        val sigButtons = listOf(
+            R.id.btnMetroSig2 to 2,
+            R.id.btnMetroSig3 to 3,
+            R.id.btnMetroSig4 to 4,
+            R.id.btnMetroSig6 to 6
+        )
+        fun refreshSigButtons() {
+            val activeBg = ContextCompat.getColor(this, R.color.accent)
+            val inactiveBg = ContextCompat.getColor(this, R.color.btn_secondary)
+            val activeTx = ContextCompat.getColor(this, R.color.text_primary)
+            val inactiveTx = ContextCompat.getColor(this, R.color.text_secondary)
+            sigButtons.forEach { (id, sig) ->
+                val b = findViewById<MaterialButton>(id)
+                b.setBackgroundColor(if (metroBeatsPerBar == sig) activeBg else inactiveBg)
+                b.setTextColor(if (metroBeatsPerBar == sig) activeTx else inactiveTx)
+            }
+        }
+        sigButtons.forEach { (id, sig) ->
+            findViewById<MaterialButton>(id).setOnClickListener {
+                buzzClick(true)
+                metroBeatsPerBar = sig
+                refreshSigButtons()
+                refreshMetroBeatDots(-1)
+            }
+        }
+        refreshSigButtons()
+
+        fun refreshMetroOutputButtons() {
+            val activeBg = ContextCompat.getColor(this, R.color.accent)
+            val inactiveBg = ContextCompat.getColor(this, R.color.btn_secondary)
+            val activeTx = ContextCompat.getColor(this, R.color.text_primary)
+            val inactiveTx = ContextCompat.getColor(this, R.color.text_secondary)
+            btnMetroSound.setBackgroundColor(if (metroUseSound) activeBg else inactiveBg)
+            btnMetroSound.setTextColor(if (metroUseSound) activeTx else inactiveTx)
+            btnMetroVibrate.setBackgroundColor(if (metroUseVibrate) activeBg else inactiveBg)
+            btnMetroVibrate.setTextColor(if (metroUseVibrate) activeTx else inactiveTx)
+        }
+        refreshMetroOutputButtons()
+        btnMetroSound.setOnClickListener {
+            buzzClick(true)
+            metroUseSound = !metroUseSound
+            refreshMetroOutputButtons()
+        }
+        btnMetroVibrate.setOnClickListener {
+            buzzClick(true)
+            metroUseVibrate = !metroUseVibrate
+            refreshMetroOutputButtons()
+        }
+
+        btnMetroToggle.setOnClickListener {
+            buzzClick(false)
+            if (isMetroRunning) stopMetronome() else startMetronome()
+        }
+
+        findViewById<MaterialButton>(R.id.btnMetroTap).setOnClickListener {
+            buzzClick(true)
+            val now = SystemClock.elapsedRealtime()
+            while (metroTapTimes.isNotEmpty() && now - metroTapTimes.first() > 2500L) {
+                metroTapTimes.removeFirst()
+            }
+            metroTapTimes.addLast(now)
+            if (metroTapTimes.size > 5) metroTapTimes.removeFirst()
+            if (metroTapTimes.size >= 2) {
+                val avgIntervalMs = (metroTapTimes.last() - metroTapTimes.first()).toDouble() / (metroTapTimes.size - 1)
+                if (avgIntervalMs > 100.0) {
+                    setBpm((60000.0 / avgIntervalMs).toInt())
+                }
+            }
+        }
+
+        // Color Picker & Harmony init
+        applyPickedColor(currentPickedColor)
+
+        btnColorCameraToggle.setOnClickListener {
+            buzzClick(true)
+            if (isColorCameraOpen) {
+                closeColorCamera()
+            } else {
+                val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
+                    PackageManager.PERMISSION_GRANTED
+                if (granted) openColorCamera() else cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            }
+        }
+
+        btnColorHold.setOnClickListener {
+            buzzClick(true)
+            isColorHeld = !isColorHeld
+            btnColorHold.text = if (isColorHeld) "Đo tiếp" else "Giữ màu"
+            btnColorHold.setBackgroundColor(
+                ContextCompat.getColor(this, if (isColorHeld) R.color.warn else R.color.btn_secondary)
+            )
+        }
+
+        findViewById<MaterialButton>(R.id.btnColorApplyHex).setOnClickListener {
+            buzzClick(true)
+            val raw = etColorHexInput.text.toString().trim().removePrefix("#")
+            if (raw.length != 6 || !raw.all { it in "0123456789abcdefABCDEF" }) {
+                Toast.makeText(this, "Nhập mã HEX 6 ký tự (VD: #10B981)", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            isColorHeld = true
+            btnColorHold.text = "Đo tiếp"
+            btnColorHold.setBackgroundColor(ContextCompat.getColor(this, R.color.warn))
+            applyPickedColor(Color.parseColor("#$raw"))
+        }
+
+        findViewById<MaterialButton>(R.id.btnColorCopyHex).setOnClickListener {
+            copyColorHexToClipboard(currentPickedColor)
+        }
+    }
+
+    private fun updateMetroBpmDisplay() {
+        tvMetroBpm.text = metroBpm.toString()
+        tvMetroTempoName.text = when {
+            metroBpm < 60 -> "Largo (Rất chậm)"
+            metroBpm < 76 -> "Adagio (Chậm)"
+            metroBpm < 108 -> "Andante (Vừa chậm)"
+            metroBpm < 120 -> "Moderato (Vừa)"
+            metroBpm < 156 -> "Allegro (Nhanh)"
+            metroBpm < 176 -> "Vivace (Rất nhanh)"
+            else -> "Presto (Cực nhanh)"
+        }
+    }
+
+    private fun refreshMetroBeatDots(activeIndex: Int) {
+        layoutMetroBeats.removeAllViews()
+        val sizePx = (18 * resources.displayMetrics.density).toInt()
+        val marginPx = (8 * resources.displayMetrics.density).toInt()
+        for (i in 0 until metroBeatsPerBar) {
+            val dot = View(this).apply {
+                val lp = LinearLayout.LayoutParams(sizePx, sizePx)
+                lp.setMargins(marginPx, 0, marginPx, 0)
+                layoutParams = lp
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    val fillColor = when {
+                        i == activeIndex && i == 0 -> ContextCompat.getColor(this@MainActivity, R.color.danger)
+                        i == activeIndex -> ContextCompat.getColor(this@MainActivity, R.color.accent)
+                        else -> ContextCompat.getColor(this@MainActivity, R.color.btn_secondary)
+                    }
+                    setColor(fillColor)
+                }
+            }
+            layoutMetroBeats.addView(dot)
+        }
+    }
+
+    private fun startMetronome() {
+        if (!metroUseSound && !metroUseVibrate) {
+            Toast.makeText(this, "Hãy bật Tiếng hoặc Rung trước khi bắt đầu", Toast.LENGTH_SHORT).show()
+            return
+        }
+        stopMetronome()
+        isMetroRunning = true
+        btnMetroToggle.text = "Dừng"
+        btnMetroToggle.setBackgroundColor(ContextCompat.getColor(this, R.color.danger))
+
+        metroThread = Thread {
+            var beatIdx = 0
+            var nextBeatNs = SystemClock.elapsedRealtimeNanos()
+            try {
+                while (isMetroRunning) {
+                    val currentBeat = beatIdx % metroBeatsPerBar
+                    val isAccent = (currentBeat == 0)
+                    runOnUiThread {
+                        if (isMetroRunning) refreshMetroBeatDots(currentBeat)
+                    }
+                    if (metroUseVibrate) {
+                        val vibMs = if (isAccent) 42L else 24L
+                        vibrator?.vibrate(VibrationEffect.createOneShot(vibMs, VibrationEffect.DEFAULT_AMPLITUDE))
+                    }
+                    if (metroUseSound) {
+                        playBeepBlocking(if (isAccent) 1180.0 else 780.0, 32L)
+                    }
+                    beatIdx++
+                    val intervalNs = (60_000_000_000.0 / metroBpm.coerceIn(40, 240)).toLong()
+                    nextBeatNs += intervalNs
+                    val sleepMs = (nextBeatNs - SystemClock.elapsedRealtimeNanos()) / 1_000_000L
+                    if (sleepMs > 0L) Thread.sleep(sleepMs)
+                    else nextBeatNs = SystemClock.elapsedRealtimeNanos()
+                }
+            } catch (_: InterruptedException) {
+            } finally {
+                isMetroRunning = false
+                runOnUiThread {
+                    if (::btnMetroToggle.isInitialized) {
+                        btnMetroToggle.text = "Bắt đầu"
+                        btnMetroToggle.setBackgroundColor(ContextCompat.getColor(this, R.color.accent))
+                        refreshMetroBeatDots(-1)
+                    }
+                }
+            }
+        }.apply { start() }
+    }
+
+    private fun stopMetronome() {
+        isMetroRunning = false
+        metroThread?.interrupt()
+        metroThread = null
+        if (::btnMetroToggle.isInitialized) {
+            btnMetroToggle.text = "Bắt đầu"
+            btnMetroToggle.setBackgroundColor(ContextCompat.getColor(this, R.color.accent))
+            refreshMetroBeatDots(-1)
+        }
+    }
+
+    // =========================================================================
+    // TAB 18: ĐO MÀU & PHỐI MÀU (CAMERA2 + HSL HARMONY)
+    // =========================================================================
+    @SuppressLint("MissingPermission")
+    private fun openColorCamera() {
+        if (isColorCameraOpen) return
+        if (!colorCameraTexture.isAvailable) {
+            colorCameraTexture.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
+                    if (currentTab == 18 && !isColorCameraOpen) openColorCamera()
+                }
+                override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) = Unit
+                override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
+                    closeColorCamera()
+                    return true
+                }
+                override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
+            }
+            return
+        }
+        val camId = try {
+            cameraManager.cameraIdList.firstOrNull { id ->
+                cameraManager.getCameraCharacteristics(id)
+                    .get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
+            } ?: cameraManager.cameraIdList.firstOrNull()
+        } catch (_: Exception) {
+            null
+        }
+        if (camId == null) {
+            Toast.makeText(this, "Máy không có camera khả dụng", Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            cameraManager.openCamera(camId, object : CameraDevice.StateCallback() {
+                override fun onOpened(camera: CameraDevice) {
+                    colorCameraDevice = camera
+                    val st = colorCameraTexture.surfaceTexture ?: run {
+                        camera.close()
+                        colorCameraDevice = null
+                        return
+                    }
+                    st.setDefaultBufferSize(640, 480)
+                    val surface = Surface(st)
+                    val req = camera.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply {
+                        addTarget(surface)
+                        set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE)
+                    }
+                    @Suppress("DEPRECATION")
+                    camera.createCaptureSession(listOf(surface), object : CameraCaptureSession.StateCallback() {
+                        override fun onConfigured(session: CameraCaptureSession) {
+                            colorCaptureSession = session
+                            try {
+                                session.setRepeatingRequest(req.build(), null, handler)
+                                isColorCameraOpen = true
+                                runOnUiThread {
+                                    btnColorCameraToggle.text = "Tắt Camera"
+                                    btnColorCameraToggle.setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.danger))
+                                }
+                                handler.postDelayed(colorSampleRunnable, 200L)
+                            } catch (_: Exception) {
+                                closeColorCamera()
+                            }
+                        }
+                        override fun onConfigureFailed(session: CameraCaptureSession) {
+                            closeColorCamera()
+                        }
+                    }, handler)
+                }
+                override fun onDisconnected(camera: CameraDevice) = closeColorCamera()
+                override fun onError(camera: CameraDevice, error: Int) = closeColorCamera()
+            }, handler)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Không mở được camera", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun closeColorCamera() {
+        handler.removeCallbacks(colorSampleRunnable)
+        isColorCameraOpen = false
+        try { colorCaptureSession?.close() } catch (_: Exception) {}
+        colorCaptureSession = null
+        try { colorCameraDevice?.close() } catch (_: Exception) {}
+        colorCameraDevice = null
+        if (::btnColorCameraToggle.isInitialized) {
+            btnColorCameraToggle.text = "Bật Camera"
+            btnColorCameraToggle.setBackgroundColor(ContextCompat.getColor(this, R.color.accent_cyan))
+        }
+    }
+
+    private fun sampleCenterColorFromTexture() {
+        val bmp = colorCameraTexture.bitmap ?: return
+        val cx = bmp.width / 2
+        val cy = bmp.height / 2
+        var rSum = 0L
+        var gSum = 0L
+        var bSum = 0L
+        var count = 0
+        for (dx in -3..3) {
+            for (dy in -3..3) {
+                val px = (cx + dx).coerceIn(0, bmp.width - 1)
+                val py = (cy + dy).coerceIn(0, bmp.height - 1)
+                val c = bmp.getPixel(px, py)
+                rSum += Color.red(c)
+                gSum += Color.green(c)
+                bSum += Color.blue(c)
+                count++
+            }
+        }
+        if (count > 0) {
+            val avgColor = Color.rgb((rSum / count).toInt(), (gSum / count).toInt(), (bSum / count).toInt())
+            applyPickedColor(avgColor)
+        }
+        bmp.recycle()
+    }
+
+    private fun copyColorHexToClipboard(colorInt: Int) {
+        val hex = String.format(Locale.US, "#%06X", 0xFFFFFF and colorInt)
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("Color HEX", hex))
+        buzzClick(true)
+        Toast.makeText(this, "Đã sao chép $hex", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun applyPickedColor(colorInt: Int) {
+        currentPickedColor = colorInt
+        val hex = String.format(Locale.US, "#%06X", 0xFFFFFF and colorInt)
+        val r = Color.red(colorInt)
+        val g = Color.green(colorInt)
+        val b = Color.blue(colorInt)
+        val hsl = FloatArray(3)
+        rgbToHsl(r, g, b, hsl)
+
+        viewColorSwatchMain.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 12f * resources.displayMetrics.density
+            setColor(colorInt)
+            setStroke((1f * resources.displayMetrics.density).toInt(), ContextCompat.getColor(this@MainActivity, R.color.card_stroke))
+        }
+        tvColorHex.text = hex
+        tvColorRgbHsl.text = String.format(
+            Locale.getDefault(),
+            "RGB: %d, %d, %d  •  HSL: %d°, %d%%, %d%%",
+            r, g, b, hsl[0].toInt(), (hsl[1] * 100).toInt(), (hsl[2] * 100).toInt()
+        )
+        renderColorHarmonies(hsl[0], hsl[1], hsl[2])
+    }
+
+    private fun rgbToHsl(r: Int, g: Int, b: Int, out: FloatArray) {
+        val rf = r / 255f
+        val gf = g / 255f
+        val bf = b / 255f
+        val max = maxOf(rf, gf, bf)
+        val min = minOf(rf, gf, bf)
+        val l = (max + min) / 2f
+        val d = max - min
+        val h: Float
+        val s: Float
+        if (d == 0f) {
+            h = 0f
+            s = 0f
+        } else {
+            s = if (l > 0.5f) d / (2f - max - min) else d / (max + min)
+            h = when (max) {
+                rf -> ((gf - bf) / d + (if (gf < bf) 6f else 0f)) * 60f
+                gf -> ((bf - rf) / d + 2f) * 60f
+                else -> ((rf - gf) / d + 4f) * 60f
+            }
+        }
+        out[0] = (h + 360f) % 360f
+        out[1] = s.coerceIn(0f, 1f)
+        out[2] = l.coerceIn(0f, 1f)
+    }
+
+    private fun hslToRgbInt(hDeg: Float, sIn: Float, lIn: Float): Int {
+        val h = ((hDeg % 360f) + 360f) % 360f
+        val s = sIn.coerceIn(0f, 1f)
+        val l = lIn.coerceIn(0f, 1f)
+        val c = (1f - kotlin.math.abs(2f * l - 1f)) * s
+        val x = c * (1f - kotlin.math.abs((h / 60f) % 2f - 1f))
+        val m = l - c / 2f
+        val (rp, gp, bp) = when {
+            h < 60f -> Triple(c, x, 0f)
+            h < 120f -> Triple(x, c, 0f)
+            h < 180f -> Triple(0f, c, x)
+            h < 240f -> Triple(0f, x, c)
+            h < 300f -> Triple(x, 0f, c)
+            else -> Triple(c, 0f, x)
+        }
+        return Color.rgb(
+            ((rp + m) * 255f).toInt().coerceIn(0, 255),
+            ((gp + m) * 255f).toInt().coerceIn(0, 255),
+            ((bp + m) * 255f).toInt().coerceIn(0, 255)
+        )
+    }
+
+    private fun renderColorHarmonies(h: Float, s: Float, l: Float) {
+        layoutColorHarmonies.removeAllViews()
+        val groups = listOf(
+            "Bổ túc (tương phản)" to listOf(
+                hslToRgbInt(h, s, l),
+                hslToRgbInt(h + 180f, s, l)
+            ),
+            "Tương đồng (dịu mắt)" to listOf(
+                hslToRgbInt(h - 30f, s, l),
+                hslToRgbInt(h, s, l),
+                hslToRgbInt(h + 30f, s, l)
+            ),
+            "Tam giác (cân bằng)" to listOf(
+                hslToRgbInt(h, s, l),
+                hslToRgbInt(h + 120f, s, l),
+                hslToRgbInt(h + 240f, s, l)
+            ),
+            "Đơn sắc (tối giản)" to listOf(
+                hslToRgbInt(h, s, (l - 0.18f).coerceAtLeast(0.12f)),
+                hslToRgbInt(h, s, l),
+                hslToRgbInt(h, s, (l + 0.18f).coerceAtMost(0.90f))
+            )
+        )
+        val dp = resources.displayMetrics.density
+        groups.forEach { (title, colors) ->
+            val label = TextView(this).apply {
+                text = title
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
+                setPadding(0, (8 * dp).toInt(), 0, (4 * dp).toInt())
+            }
+            layoutColorHarmonies.addView(label)
+
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+            }
+            colors.forEachIndexed { idx, col ->
+                val hex = String.format(Locale.US, "#%06X", 0xFFFFFF and col)
+                val lum = 0.299 * Color.red(col) + 0.587 * Color.green(col) + 0.114 * Color.blue(col)
+                val tv = TextView(this).apply {
+                    text = hex
+                    textSize = 11.5f
+                    gravity = Gravity.CENTER
+                    setTextColor(if (lum > 145) Color.parseColor("#0F172A") else Color.WHITE)
+                    val lp = LinearLayout.LayoutParams(0, (38 * dp).toInt(), 1f)
+                    if (idx > 0) lp.marginStart = (6 * dp).toInt()
+                    layoutParams = lp
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = 10f * dp
+                        setColor(col)
+                        setStroke((1f * dp).toInt(), ContextCompat.getColor(this@MainActivity, R.color.card_stroke))
+                    }
+                    setOnClickListener { copyColorHexToClipboard(col) }
+                }
+                row.addView(tv)
+            }
+            layoutColorHarmonies.addView(row)
         }
     }
 
