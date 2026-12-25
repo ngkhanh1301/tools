@@ -102,6 +102,7 @@ class ChessClockActivity : AppCompatActivity() {
             getSystemService(VIBRATOR_SERVICE) as Vibrator
         }
 
+        LangManager.init(this)
         setContentView(buildLayout())
         render()
     }
@@ -271,14 +272,14 @@ class ChessClockActivity : AppCompatActivity() {
     private fun render() {
         tvP1Time.text = formatTime(p1TimeMs)
         tvP2Time.text = formatTime(p2TimeMs)
-        tvP1Moves.text = "Nước: $p1Moves"
-        tvP2Moves.text = "Nước: $p2Moves"
+        tvP1Moves.text = LangManager.tr("Nước: $p1Moves")
+        tvP2Moves.text = LangManager.tr("Nước: $p2Moves")
 
         val showHint = activePlayer == 0
         tvP1Hint.visibility = if (showHint) View.VISIBLE else View.INVISIBLE
         tvP2Hint.visibility = if (showHint) View.VISIBLE else View.INVISIBLE
 
-        btnPause.text = if (isPaused) "Tiếp tục" else "Tạm dừng"
+        btnPause.text = if (isPaused) LangManager.tr("Tiếp tục") else LangManager.tr("Tạm dừng")
         btnPause.background = makePillColor(
             if (isPaused) Color.parseColor("#10B981")
             else ContextCompat.getColor(this, R.color.chess_bar_stroke)

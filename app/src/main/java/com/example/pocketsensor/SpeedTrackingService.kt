@@ -36,7 +36,7 @@ class SpeedTrackingService : Service() {
         }
 
         fun updateText(context: Context, statusText: String = "") {
-            // Minimal notification mode: title stays fixed ("Đang đo tốc độ"), no per-second redraw needed.
+            // Minimal notification mode: title stays fixed (LangManager.tr("Đang đo tốc độ")), no per-second redraw needed.
         }
 
         fun stop(context: Context) {
@@ -50,6 +50,7 @@ class SpeedTrackingService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        LangManager.init(this)
         ensureChannel()
     }
 
@@ -82,10 +83,10 @@ class SpeedTrackingService : Service() {
             if (nm.getNotificationChannel(CHANNEL_ID) == null) {
                 val channel = NotificationChannel(
                     CHANNEL_ID,
-                    "Đo tốc độ GPS",
+                    LangManager.tr("Đo tốc độ GPS"),
                     NotificationManager.IMPORTANCE_LOW
                 ).apply {
-                    description = "Thông báo tối giản khi đo tốc độ nền"
+                    description = LangManager.tr("Thông báo tối giản khi đo tốc độ nền")
                     setShowBadge(false)
                 }
                 nm.createNotificationChannel(channel)
@@ -117,12 +118,12 @@ class SpeedTrackingService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_speed)
             .setColor(Color.parseColor("#10B981"))
-            .setContentTitle("Đang đo tốc độ")
+            .setContentTitle(LangManager.tr("Đang đo tốc độ"))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setContentIntent(openPending)
-            .addAction(0, "Dừng", stopPending)
+            .addAction(0, LangManager.tr("Dừng"), stopPending)
             .build()
     }
 }

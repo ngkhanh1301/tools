@@ -209,7 +209,7 @@ class ProtractorView @JvmOverloads constructor(
         val displayDeg = if (base != null) abs(shortestDelta(base, angleDeg)) else angleDeg
         val formatted = String.format(Locale.getDefault(), "%.1f°", displayDeg)
         canvas.drawText(formatted, cx, cy + 16f, readoutPaint)
-        canvas.drawText(if (base != null) "Góc lệch Δα" else "0° – 360°", cx, cy + 48f, subReadoutPaint)
+        canvas.drawText(if (base != null) LangManager.tr("Góc lệch Δα") else "0° – 360°", cx, cy + 48f, subReadoutPaint)
         canvas.drawCircle(cx, cy - 34f, 6f, centerDotPaint)
     }
 

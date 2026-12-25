@@ -110,6 +110,6 @@ class ScrewGaugeView @JvmOverloads constructor(
         val inch = diameterMm / 25.4f
         val topText = "$labelText  •  Ø ${String.format(Locale.getDefault(), "%.1f", diameterMm)} mm"
         canvas.drawText(topText, cx, 46f, dimensionPaint)
-        canvas.drawText(String.format(Locale.getDefault(), "≈ %.3f inch  (1 ô lưới = 5 mm)", inch), cx, h - 24f, hintPaint)
+        canvas.drawText(String.format(Locale.getDefault(), LangManager.tr("≈ %.3f inch  (1 ô lưới = 5 mm)"), inch), cx, h - 24f, hintPaint)
     }
 }

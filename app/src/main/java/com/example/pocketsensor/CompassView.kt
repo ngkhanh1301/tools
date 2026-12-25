@@ -117,7 +117,7 @@ class CompassView @JvmOverloads constructor(
         textPaint.color = Color.parseColor("#EF4444")
         canvas.drawText("B", cx, cy - labelR + fontOffset, textPaint)
         textPaint.color = ContextCompat.getColor(context, R.color.canvas_text)
-        canvas.drawText("Đ", cx + labelR, cy + fontOffset, textPaint)
+        canvas.drawText(LangManager.tr("Đ"), cx + labelR, cy + fontOffset, textPaint)
         textPaint.color = Color.parseColor("#10B981")
         canvas.drawText("N", cx, cy + labelR + fontOffset, textPaint)
         textPaint.color = ContextCompat.getColor(context, R.color.canvas_text)

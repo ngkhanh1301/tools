@@ -17,6 +17,7 @@ class LedActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LangManager.init(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
@@ -32,7 +33,7 @@ class LedActivity : AppCompatActivity() {
         scroller.setOnClickListener { finish() }
         setContentView(scroller)
 
-        Toast.makeText(this, "Chạm màn hình để thoát LED", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, LangManager.tr("Chạm màn hình để thoát LED"), Toast.LENGTH_SHORT).show()
     }
 
     private class LedScrollerView(

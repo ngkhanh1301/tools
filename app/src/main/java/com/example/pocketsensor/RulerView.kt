@@ -344,9 +344,9 @@ class RulerView @JvmOverloads constructor(
         canvas.drawRoundRect(readoutRect, 18f, 18f, readoutStrokePaint)
 
         val tx = boxLeft + pad
-        val line1 = String.format(Locale.getDefault(), "Dọc:    %.2f cm  •  %.2f in", yCm, yIn)
+        val line1 = String.format(Locale.getDefault(), LangManager.tr("Dọc:    %.2f cm  •  %.2f in"), yCm, yIn)
         val line2 = String.format(Locale.getDefault(), "Ngang: %.2f cm  •  %.2f in", xCm, xIn)
-        val line3 = String.format(Locale.getDefault(), "Chéo:   %.2f cm  •  %.2f in", diagCm, diagIn)
+        val line3 = String.format(Locale.getDefault(), LangManager.tr("Chéo:   %.2f cm  •  %.2f in"), diagCm, diagIn)
 
         canvas.drawText(line1, tx, boxTop + 40f, readoutLinePaint)
         canvas.drawText(line2, tx, boxTop + 80f, readoutLinePaint)

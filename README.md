@@ -2,7 +2,7 @@
 
 **Không quảng cáo · Không thu thập dữ liệu · Chạy 100% offline (không có quyền `INTERNET`)**
 
-Một ứng dụng gọn nhẹ thay cho cả chục app lẻ trên máy bạn — từ **đo đạc làm bài tập, học nhạc, phối màu làm slide**, cho tới **chơi Rubik, cờ vua, đọ phản xạ F1 và bốc số chia nhóm giờ ra chơi**. Tất cả gói gọn trong **19 thẻ menu sạch đẹp** với **30+ công cụ con** bên trong, hỗ trợ cả **Sáng** lẫn **Tối AMOLED (`#000000`)**.
+Một ứng dụng gọn nhẹ thay cho cả chục app lẻ trên máy bạn — từ **đo đạc làm bài tập, học nhạc, phối màu làm slide**, cho tới **chơi Rubik, cờ vua, đọ phản xạ F1 và bốc số chia nhóm giờ ra chơi**. Tất cả gói gọn trong **19 thẻ menu sạch đẹp** với **30+ công cụ con** bên trong, hỗ trợ cả **Sáng / Tối AMOLED (`#000000`)** và **song ngữ Tiếng Việt / Tiếng Anh (`VI` / `EN`)**.
 
 ---
 
@@ -37,7 +37,7 @@ Một ứng dụng gọn nhẹ thay cho cả chục app lẻ trên máy bạn �
 | **Ánh sáng** | Đo cường độ sáng môi trường (`Lux`) kèm gợi ý điều kiện sử dụng. |
 | **Rung chấn** | Vẽ đồ thị gia tốc rung theo thời gian thực, giữ giá trị đỉnh, tạm dừng và **bảng đối chiếu độ rung thực tế**. |
 | **Áp suất** | Đo khí áp (`hPa`) & **ước tính độ cao (`m`)** làm mượt, luồng 3 bước **`Đặt mốc 0 m`** → **`Đo & Giữ`** → **`Đo tiếp`**. |
-| **Đo màu** | **2 công cụ:** (1) Chấm màu trực tiếp từ tâm camera (trung bình vùng `7×7` pixel giảm nhiễu), khóa giữ màu, nhập tay HEX, sao chép nhanh; (2) **Phối màu chuẩn HSL** offline (**Bổ túc**, **Tương đồng**, **Tam giác**, **Đơn sắc**). |
+| **Màu sắc** | **2 công cụ:** (1) Chấm màu trực tiếp từ tâm camera (trung bình vùng `7×7` pixel giảm nhiễu), khóa giữ màu, nhập tay HEX, sao chép nhanh; (2) **Phối màu chuẩn HSL** offline (**Bổ túc**, **Tương đồng**, **Tam giác**, **Đơn sắc**). |
 
 ### 3. Phát tín hiệu (`#F59E0B`)
 | Thẻ menu | Công cụ bên trong |
