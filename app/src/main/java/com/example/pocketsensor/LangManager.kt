@@ -77,6 +77,7 @@ object LangManager {
         if (s.startsWith("Nước: ")) return "Moves: " + s.removePrefix("Nước: ")
         if (s.startsWith("Chéo:   ")) return "Diag:   " + s.removePrefix("Chéo:   ")
         if (s.startsWith("Dọc:    ")) return "Vert:   " + s.removePrefix("Dọc:    ")
+        if (s.startsWith("Ngang: ")) return "Horiz: " + s.removePrefix("Ngang: ")
         if (s.startsWith("Đã sao chép ")) return "Copied " + s.removePrefix("Đã sao chép ")
         if (s.startsWith("Đã lưu: ")) return "Saved: " + s.removePrefix("Đã lưu: ")
         if (s.startsWith("Đã chốt mốc 0° (")) {
@@ -227,7 +228,7 @@ object LangManager {
         "Đồ thị rung động" to "Live Graph",
         "hPa • Độ cao" to "hPa • Altitude",
         "Đo màu • Phối màu" to "Picker • Palette",
-        "Phát & Dịch • Thư viện mã Morse" to "Tx & Rx • Morse Library",
+        "Phát & Dịch • Thư viện mã Morse" to "Send & Decode • Library",
         "Test loa • Đẩy nước" to "Test • Water Eject",
         "Chữ neon cuộn ngang" to "Scrolling Banner",
         "Bấm giờ • Phản xạ • Cờ vua" to "Cube • F1 • Chess",
@@ -414,7 +415,7 @@ object LangManager {
         "Nhập mã HEX 6 ký tự (VD: #10B981)" to "Enter 6-digit HEX (e.g. #10B981)",
 
         // Morse
-        "Phát & Dịch" to "Tx & Rx",
+        "Phát & Dịch" to "Send & Decode",
         "Thư viện" to "Library",
         "Bật đèn pin" to "Torch On",
         "BẬT ĐÈN PIN" to "TORCH ON",
@@ -588,6 +589,9 @@ object LangManager {
         "Đang đọc thông số máy..." to "Reading device specs...",
         "Đang quét cảm biến..." to "Scanning sensors...",
         "Dọc (Y)" to "Vert (Y)",
+        "Ngang (X)" to "Horiz (X)",
+        "Ngang: %.2f cm  •  %.2f in" to "Horiz: %.2f cm  •  %.2f in",
+        "TUNG?" to "FLIP?",
         "Xóa" to "Clear",
         "Chậm" to "Slow",
         "Vừa" to "Med",

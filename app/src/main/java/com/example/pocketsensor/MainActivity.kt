@@ -2859,7 +2859,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             buzzClick(true)
             coinHeads = 0
             coinTails = 0
-            tvCoinResult.text = "TUNG?"
+            tvCoinResult.text = LangManager.tr("TUNG?")
             tvCoinResult.setTextColor(ContextCompat.getColor(this, R.color.warn))
             tvCoinStats.text = LangManager.tr("Sấp: 0  •  Ngửa: 0")
         }
