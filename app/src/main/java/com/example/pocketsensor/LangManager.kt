@@ -58,13 +58,15 @@ object LangManager {
 
     fun tr(input: String): String {
         if (!isEnglish || input.isEmpty()) return input
-        EXACT_MAP[input]?.let { return it }
+        val normalized = input.replace("\r\n", "\n")
+        EXACT_MAP[normalized]?.let { return it }
+        EXACT_MAP[normalized.trim()]?.let { return it }
 
-        var s = input
+        var s = normalized
 
         // Dynamic template translations
         if (s.startsWith("Chi tiết: ")) return "Details: " + s.removePrefix("Chi tiết: ")
-        if (s.startsWith("Dịch: ")) return "Decoded: " + s.removePrefix("Dịch: ")
+        if (s.startsWith("Dịch: ")) return "Text: " + s.removePrefix("Dịch: ")
         if (s.startsWith("Tín hiệu: ")) return "Signal: " + s.removePrefix("Tín hiệu: ")
         if (s.startsWith("Nốt: ")) return "Note: " + s.removePrefix("Nốt: ")
         if (s.startsWith("Đỉnh nốt: ")) return "Peak note: " + s.removePrefix("Đỉnh nốt: ")
@@ -88,7 +90,7 @@ object LangManager {
         if (s.startsWith("Tốc độ chạy: ")) {
             return "Speed: " + s.removePrefix("Tốc độ chạy: ")
                 .replace("Chậm", "Slow")
-                .replace("Vừa", "Medium")
+                .replace("Vừa", "Med")
                 .replace("Rất nhanh", "Fast")
                 .replace("Nhanh", "Fast")
         }
@@ -154,6 +156,9 @@ object LangManager {
         if (s.contains("• Thân ") && s.contains("Cờ-lê")) {
             s = s.replace("Thân ", "Dia ").replace("Bước ren thô ", "Pitch ").replace("Cờ-lê ", "Wrench ")
         }
+        if (s.contains("không trang bị cảm biến áp suất")) {
+            return "No barometer sensor on this device.\nActivates automatically on supported phones."
+        }
         if (s.contains("1 ô lưới = 5 mm")) {
             s = s.replace("1 ô lưới = 5 mm", "1 grid = 5 mm")
         }
@@ -193,12 +198,12 @@ object LangManager {
         "Thước" to "Ruler",
         "Thước đo độ" to "Protractor",
         "Cân bằng" to "Level",
-        "Ốc vít" to "Screw Size",
+        "Ốc vít" to "Screws",
         "La bàn" to "Compass",
         "Tốc độ" to "Speed",
         "Âm thanh" to "Sound",
         "Ánh sáng" to "Light",
-        "Rung chấn" to "Vibration",
+        "Rung chấn" to "Shake",
         "Áp suất" to "Barometer",
         "Màu sắc" to "Colors",
         "Morse" to "Morse",
@@ -253,7 +258,7 @@ object LangManager {
             "Held • Tap Resume to unlock",
 
         // Level
-        "Đặt máy lên bề mặt cần đo" to "Place device on a flat surface",
+        "Đặt máy lên bề mặt cần đo" to "Place on a flat surface",
         "Cân bằng chuẩn (0°)" to "Level (0°)",
 
         // Screw
@@ -274,18 +279,18 @@ object LangManager {
         "Tây Nam" to "SW",
         "Tây Bắc" to "NW",
         "Đ" to "E",
-        "Từ trường (EMF)" to "Magnetic Field (EMF)",
-        "Mức nền bình thường (~30–60 µT)" to "Normal background (~30–60 µT)",
+        "Từ trường (EMF)" to "EMF Field",
+        "Mức nền bình thường (~30–60 µT)" to "Normal (~30–60 µT)",
         "Từ trường hơi cao hơn mức nền" to "Slightly above normal field",
         "Phát hiện từ trường mạnh (nam châm / loa / thiết bị điện)!" to
-            "Strong magnetic interference detected!",
+            "Strong EMF interference!",
         "Độ chính xác: Đang kiểm tra..." to "Accuracy: Checking...",
         "Độ chính xác: Cao" to "Accuracy: High",
         "Độ chính xác: Trung bình" to "Accuracy: Medium",
         "Độ chính xác thấp — xoay máy hình số 8 để hiệu chuẩn" to
-            "Low accuracy — move in a figure-8",
+            "Low accuracy — figure-8 tilt",
         "Thiết bị không trang bị cảm biến la bàn / từ trường" to
-            "No compass / magnetometer on this device",
+            "No compass sensor found",
         "Tính năng tự động hoạt động trên máy có cảm biến từ trường." to
             "Works automatically on devices with a magnetometer.",
 
@@ -302,6 +307,7 @@ object LangManager {
         "Bấm Bắt đầu để dùng GPS vệ tinh (không cần mạng)" to
             "Tap Start for offline satellite GPS",
         "Đang dò tín hiệu vệ tinh GPS..." to "Searching for GPS satellites...",
+        "Đang theo dõi..." to "Tracking...",
         "Đang dò vệ tinh GPS... (ra ngoài trời sẽ nhanh hơn)" to
             "Searching for satellites... (faster outdoors)",
         "GPS đang tắt — hãy bật Vị trí trong cài đặt máy" to
@@ -321,14 +327,14 @@ object LangManager {
         "Dừng đo" to "Stop",
         "Yên tĩnh" to "Quiet",
         "Đỉnh cao" to "Peak",
-        "Tần số âm thanh (Tuner)" to "Pitch Tuner",
+        "Tần số âm thanh (Tuner)" to "Tuner",
         "Nốt: --" to "Note: --",
         "Đỉnh nốt: --" to "Peak note: --",
-        "Hiệu chuẩn micro (bù dB)" to "Mic calibration (dB offset)",
-        "Tự hiệu chỉnh dB (theo độ ồn nền)" to "Auto-calibrate dB (noise floor)",
+        "Hiệu chuẩn micro (bù dB)" to "Mic offset (dB)",
+        "Tự hiệu chỉnh dB (theo độ ồn nền)" to "Auto-cal dB (ambient)",
         "Đang lấy mẫu nền (~2s)..." to "Sampling ambient noise (~2s)...",
-        "Bắt đầu ghi âm (.WAV)" to "Record (.WAV)",
-        "Dừng & Lưu file (.WAV)" to "Stop & Save (.WAV)",
+        "Bắt đầu ghi âm (.WAV)" to "Record WAV",
+        "Dừng & Lưu file (.WAV)" to "Stop & Save",
         "Hoạt động độc lập hoặc song song với đo dB • lưu tại Music/Tools/" to
             "Works standalone or with dB meter • saved to Music/Tools/",
         "Bấm Bắt đầu đo để cấp quyền Micro" to "Tap Start to grant Mic permission",
@@ -376,7 +382,7 @@ object LangManager {
         "Đã đặt lại đồ thị" to "Graph cleared",
 
         // Barometer
-        "ÁP SUẤT KHÍ QUYỂN" to "ATMOSPHERIC PRESSURE",
+        "ÁP SUẤT KHÍ QUYỂN" to "AIR PRESSURE",
         "Độ cao ước tính" to "Est. Altitude",
         "Chênh lệch từ mốc" to "Relative Height",
         "Đang kiểm tra cảm biến áp suất..." to "Checking barometer sensor...",
@@ -385,7 +391,7 @@ object LangManager {
         "Đang đo chênh lệch từ mốc 0 m" to "Measuring relative to 0 m",
         "Đã chốt mốc 0 m • Di chuyển rồi bấm Đo & Giữ" to "0 m set • Move & tap Hold",
         "Sẵn sàng — đi thang máy hoặc lên dốc để xem độ cao đổi" to
-            "Ready — climb stairs or hills to see changes",
+            "Ready — move up/down to track",
         "Không có" to "N/A",
         "Thiết bị này không trang bị cảm biến áp suất (Barometer).\nTính năng tự bật trên các dòng máy có phần cứng này." to
             "No barometer sensor on this device.\nActivates automatically on supported phones.",
@@ -420,22 +426,22 @@ object LangManager {
         "Dừng phát" to "Stop",
         "Đèn" to "Light",
         "Tiếng" to "Sound",
-        "Rung" to "Vibrate",
+        "Rung" to "Vibe",
         "Ví dụ: HELLO hoặc SOS" to "e.g. HELLO or SOS",
-        "Mã Morse sẽ hiện ở đây" to "Morse output appears here",
+        "Mã Morse sẽ hiện ở đây" to "Morse code here",
         "Dịch mã Morse từ âm thanh (Mic)" to "Decode Morse from Mic",
         "Bấm Nghe rồi phát tiếng bíp Morse gần micro" to "Tap Listen near Morse beeps",
         "Nghe & Dịch" to "Listen",
         "Dừng nghe" to "Stop",
         "Lắng nghe..." to "Listening...",
         "Đang nghe tiếng bíp Morse..." to "Listening for Morse beeps...",
-        "Đã dừng nghe" to "Stopped listening",
-        "Dịch: --" to "Decoded: --",
+        "Đã dừng nghe" to "Stopped",
+        "Dịch: --" to "Text: --",
         "Tín hiệu: --" to "Signal: --",
         "CHỮ CÁI (A – Z)" to "LETTERS (A – Z)",
         "CHỮ SỐ (0 – 9)" to "DIGITS (0 – 9)",
         "Hãy chọn ít nhất 1 chế độ phát: Đèn, Tiếng hoặc Rung" to
-            "Select at least 1 mode: Light, Sound, or Vibrate",
+            "Pick 1+ mode: Light, Sound, Vibe",
         "Nhập chữ cần phát mã Morse trước nhé" to "Enter text for Morse first",
         "Không có ký tự hợp lệ (dùng A-Z, 0-9)" to "No valid chars (use A–Z, 0–9)",
         "Máy không có đèn flash sau" to "No rear flash available",
@@ -469,8 +475,8 @@ object LangManager {
         "Màu 3" to "Color 3",
         "Màu 4" to "Color 4",
         "Màu 5" to "Color 5",
-        "Tốc độ chạy: Vừa" to "Speed: Medium",
-        "Mở toàn màn hình ngang" to "Open Fullscreen Banner",
+        "Tốc độ chạy: Vừa" to "Speed: Med",
+        "Mở toàn màn hình ngang" to "Launch Banner",
         "Chạm màn hình để thoát LED" to "Tap anywhere to exit LED",
 
         // Timers (Rubik / F1 / Chess)
@@ -488,15 +494,15 @@ object LangManager {
         "Gần đây: Chưa có lượt nào" to "Recent: None yet",
         "Xóa lịch sử bấm giờ" to "Clear history",
         "Chạm vào đây để bắt đầu • Chạm thật nhanh khi 5 đèn tắt!" to
-            "Tap to start • Tap fast when lights go out!",
+            "Tap to start • Hit fast on go!",
         "Chạm vào đây để bắt đầu • Chạm nhanh khi có tín hiệu!" to
             "Tap to start • Tap fast on signal!",
         "Giữ tay trên ô để bắt đầu • Thả tay khi có tín hiệu!" to
             "Hold to start • Release on signal!",
         "Chờ đèn..." to "Wait...",
-        "Đợi 5 đèn tắt + tiếng bíp rồi mới chạm!" to "Wait for lights out + beep!",
+        "Đợi 5 đèn tắt + tiếng bíp rồi mới chạm!" to "Wait for lights out!",
         "CHẠM!" to "TAP!",
-        "THẢ!" to "RELEASE!",
+        "THẢ!" to "GO!",
         "BẤM SỚM!" to "EARLY!",
         "THẢ SỚM!" to "EARLY!",
         "Jump Start! Chạm để thử lại" to "Jump Start! Tap to retry",
@@ -508,8 +514,8 @@ object LangManager {
         "Giữ nguyên tay... đợi 5 đèn tắt + tiếng bíp!" to "Hold... wait for lights out!",
         "Kỷ lục phản xạ nhanh nhất" to "Best reaction time",
         "Kiểu: Chạm / Ấn" to "Mode: Tap",
-        "Kiểu: Giữ rồi thả" to "Mode: Hold & Release",
-        "5 đèn + Bíp" to "5 Lights + Beep",
+        "Kiểu: Giữ rồi thả" to "Mode: Hold",
+        "5 đèn + Bíp" to "5 Lights",
         "Âm thanh riêng" to "Custom Sound",
         "Chưa có âm thanh riêng — ghi âm hoặc tải file lên" to
             "No custom sound — record or import a file",
@@ -527,7 +533,7 @@ object LangManager {
         "Cộng giây / nước" to "Increment (s)",
         "Màn hình chia đôi, nửa trên tự xoay ngược 180° cho người ngồi đối diện." to
             "Split screen with top half flipped 180° for your opponent.",
-        "Bắt đầu đồng hồ 2 người" to "Start 2-Player Clock",
+        "Bắt đầu đồng hồ 2 người" to "Start Clock",
         "Chạm để bắt đầu" to "Tap to start",
         "Thoát" to "Exit",
 
@@ -536,10 +542,10 @@ object LangManager {
         "Xúc xắc" to "Dice",
         "Chọn số" to "Number",
         "Tung đồng xu" to "Flip Coin",
-        "Sấp: 0  •  Ngửa: 0" to "Tails: 0  •  Heads: 0",
+        "Sấp: 0  •  Ngửa: 0" to "Tails: 0 • Heads: 0",
         "SẤP" to "TAILS",
         "NGỬA" to "HEADS",
-        "Số lượng xúc xắc" to "Dice count",
+        "Số lượng xúc xắc" to "Dice",
         "Tung xúc xắc" to "Roll Dice",
         "Tổng: --" to "Total: --",
         "Chi tiết: --" to "Details: --",
@@ -547,7 +553,7 @@ object LangManager {
         "Đến số" to "Max",
         "Giới hạn nhỏ nhất (Min)" to "Minimum value",
         "Giới hạn lớn nhất (Max)" to "Maximum value",
-        "Không lặp lại số đã ra" to "No repeats",
+        "Không lặp lại số đã ra" to "No repeat",
         "Quay số" to "Pick",
         "Lịch sử: --" to "History: --",
         "Khoảng số chưa hợp lệ" to "Invalid range",
@@ -559,28 +565,41 @@ object LangManager {
         "Bước 1" to "+1",
         "Bước 5" to "+5",
         "Bước 10" to "+10",
-        "Đặt lại về 0" to "Reset to 0",
+        "Đặt lại về 0" to "Reset",
         "Tự động lưu số đếm khi thoát ứng dụng" to "Auto-saved when you exit",
 
         // Metronome
-        "Số phách / ô nhịp" to "Beats / bar",
+        "Số phách / ô nhịp" to "Beats",
         "Nhập BPM (40–240)" to "BPM (40–240)",
         "Bắt đầu" to "Start",
         "Dừng" to "Stop",
         "Nhập BPM từ 40 đến 240" to "Enter BPM from 40 to 240",
         "Hãy bật Tiếng hoặc Rung trước khi bắt đầu" to "Enable Sound or Vibrate first",
-        "Largo (Rất chậm)" to "Largo (Very slow)",
+        "Largo (Rất chậm)" to "Largo (Slowest)",
         "Adagio (Chậm)" to "Adagio (Slow)",
-        "Andante (Vừa chậm)" to "Andante (Walking)",
-        "Moderato (Vừa)" to "Moderato (Medium)",
-        "Vivace (Rất nhanh)" to "Vivace (Lively)",
-        "Presto (Cực nhanh)" to "Presto (Very fast)",
+        "Andante (Vừa chậm)" to "Andante (Easy)",
+        "Moderato (Vừa)" to "Moderato",
+        "Vivace (Rất nhanh)" to "Vivace (Fast)",
+        "Presto (Cực nhanh)" to "Presto (Max)",
 
         // Device info
         "TỔNG QUAN PHẦN CỨNG" to "HARDWARE OVERVIEW",
         "DANH SÁCH CẢM BIẾN PHẦN CỨNG" to "SENSOR LIST",
         "Đang đọc thông số máy..." to "Reading device specs...",
         "Đang quét cảm biến..." to "Scanning sensors...",
+        "Dọc (Y)" to "Vert (Y)",
+        "Xóa" to "Clear",
+        "Chậm" to "Slow",
+        "Vừa" to "Med",
+        "Nhanh" to "Fast",
+        "Đang sạc" to "Charging",
+        "Dùng pin" to "Battery",
+        "Có" to "Yes",
+        "Không" to "No",
+        " (âm thanh riêng)" to " (custom)",
+        " (5 đèn + bíp)" to " (5 lights)",
+        " (đang dùng mốc hiệu chuẩn)" to " (calibrated)",
+        "• Đang đo" to "• Live",
         "Về mặc định" to "Reset"
     )
 }

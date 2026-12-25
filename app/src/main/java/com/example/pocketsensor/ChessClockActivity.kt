@@ -136,15 +136,15 @@ class ChessClockActivity : AppCompatActivity() {
             setPadding(dp(14), dp(12), dp(14), dp(12))
         }
 
-        val btnReset = createBarButton("Đặt lại", "#1F2937") { resetClock() }.apply {
+        val btnReset = createBarButton(LangManager.tr("Đặt lại"), "#1F2937") { resetClock() }.apply {
             background = makePillColor(ContextCompat.getColor(this@ChessClockActivity, R.color.chess_idle_bg))
             setTextColor(ContextCompat.getColor(this@ChessClockActivity, R.color.chess_text))
         }
-        btnPause = createBarButton("Tạm dừng", "#1E293B") { togglePause() }.apply {
+        btnPause = createBarButton(LangManager.tr("Tạm dừng"), "#1E293B") { togglePause() }.apply {
             background = makePillColor(ContextCompat.getColor(this@ChessClockActivity, R.color.chess_bar_stroke))
             setTextColor(ContextCompat.getColor(this@ChessClockActivity, R.color.chess_text))
         }
-        val btnExit = createBarButton("Thoát", "#27171A") { finish() }.apply {
+        val btnExit = createBarButton(LangManager.tr("Thoát"), "#27171A") { finish() }.apply {
             background = makePillColor(ContextCompat.getColor(this@ChessClockActivity, R.color.chess_flagged_bg))
             setTextColor(ContextCompat.getColor(this@ChessClockActivity, R.color.chess_text))
         }
@@ -188,7 +188,7 @@ class ChessClockActivity : AppCompatActivity() {
     }
 
     private fun createHintText() = TextView(this).apply {
-        text = "Chạm để bắt đầu"
+        text = LangManager.tr("Chạm để bắt đầu")
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         setTextColor(ContextCompat.getColor(this@ChessClockActivity, R.color.chess_text_muted))
         gravity = Gravity.CENTER

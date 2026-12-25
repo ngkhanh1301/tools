@@ -975,7 +975,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         if (pressureSensor == null) {
             tvPressureValue.text = LangManager.tr("Không có")
             tvPressureValue.textSize = 28f
-            tvBaroStatus.text = LangManager.tr("Thiết bị này không trang bị cảm biến áp suất (Barometer).\nTính năng tự bật trên các dòng Galaxy có hỗ trợ.")
+            tvBaroStatus.text = LangManager.tr("Thiết bị này không trang bị cảm biến áp suất (Barometer).\nTính năng tự bật trên các dòng máy có phần cứng này.")
             btnZeroAltitude.isEnabled = false
             btnResetAltitude.isEnabled = false
         } else {
@@ -1035,13 +1035,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     tvProtDelta.text = String.format(Locale.getDefault(), "%.1f°", protractorView.getDeltaAngle())
                     btnProtBase.text = LangManager.tr("Đo & Giữ")
                     btnProtBase.setBackgroundColor(ContextCompat.getColor(this, R.color.accent_cyan))
-                    tvProtHint.text = String.format(Locale.getDefault(), "Đã chốt mốc 0° (%.1f°) • Xoay máy rồi bấm Đo & Giữ", protBaseAngle)
+                    tvProtHint.text = LangManager.tr(String.format(Locale.getDefault(), "Đã chốt mốc 0° (%.1f°) • Xoay máy rồi bấm Đo & Giữ", protBaseAngle))
                 }
                 !protLocked -> {
                     protLocked = true
                     btnProtBase.text = LangManager.tr("Đo tiếp")
                     btnProtBase.setBackgroundColor(ContextCompat.getColor(this, R.color.warn))
-                    tvProtHint.text = String.format(Locale.getDefault(), "Đã giữ kết quả: Δα = %.1f° • Bấm Đo tiếp để mở khóa", protractorView.getDeltaAngle())
+                    tvProtHint.text = LangManager.tr(String.format(Locale.getDefault(), "Đã giữ kết quả: Δα = %.1f° • Bấm Đo tiếp để mở khóa", protractorView.getDeltaAngle()))
                 }
                 else -> {
                     protLocked = false
@@ -1385,8 +1385,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     tvScrewSpec.text = matched.third
                     highlightScrewButton(matched.first)
                 } else {
-                    screwGaugeView.setGauge(mm, "Tùy chỉnh")
-                    tvScrewSpec.text = String.format(Locale.getDefault(), "Tùy chỉnh • Ø %.1f mm (≈ %.3f inch)", mm, mm / 25.4f)
+                    screwGaugeView.setGauge(mm, LangManager.tr("Tùy chỉnh"))
+                    tvScrewSpec.text = LangManager.tr(String.format(Locale.getDefault(), "Tùy chỉnh • Ø %.1f mm (≈ %.3f inch)", mm, mm / 25.4f))
                     highlightScrewButton(-1)
                 }
             }
@@ -1444,8 +1444,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         seekLedSpeed.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 val label = when {
-                    progress < 30 -> "Chậm"
-                    progress < 70 -> "Vừa"
+                    progress < 30 -> LangManager.tr("Chậm")
+                    progress < 70 -> LangManager.tr("Vừa")
                     else -> "Nhanh"
                 }
                 tvLedSpeedLabel.text = LangManager.tr("Tốc độ chạy: $label")
@@ -1849,9 +1849,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
         if (sensor?.type == Sensor.TYPE_MAGNETIC_FIELD || sensor?.type == Sensor.TYPE_ROTATION_VECTOR) {
             val (text, colorRes) = when (accuracy) {
-                SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> "Độ chính xác: Cao" to R.color.accent
-                SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> "Độ chính xác: Trung bình" to R.color.text_secondary
-                else -> "Độ chính xác thấp — xoay máy hình số 8 để hiệu chuẩn" to R.color.warn
+                SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> LangManager.tr("Độ chính xác: Cao") to R.color.accent
+                SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> LangManager.tr("Độ chính xác: Trung bình") to R.color.text_secondary
+                else -> LangManager.tr("Độ chính xác thấp — xoay máy hình số 8 để hiệu chuẩn") to R.color.warn
             }
             tvCompassAccuracy.text = text
             tvCompassAccuracy.setTextColor(ContextCompat.getColor(this, colorRes))
@@ -1878,7 +1878,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             tvLevelStatus.setTextColor(ContextCompat.getColor(this, R.color.accent))
             if (!wasBalanced) buzzClick(light = false)
         } else {
-            val offsetHint = if (offsetXDeg != 0f || offsetYDeg != 0f) " (đang dùng mốc hiệu chuẩn)" else ""
+            val offsetHint = if (offsetXDeg != 0f || offsetYDeg != 0f) LangManager.tr(" (đang dùng mốc hiệu chuẩn)") else ""
             tvLevelStatus.text = LangManager.tr("Chưa cân bằng$offsetHint")
             tvLevelStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
         }
@@ -1955,11 +1955,11 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         progressLux.progress = lux.toInt().coerceIn(0, 1000)
 
         val (label, colorRes) = when {
-            lux < 50f -> "Rất tối — hợp phòng ngủ" to R.color.text_secondary
-            lux < 250f -> "Dịu — sinh hoạt nhẹ" to R.color.accent_cyan
-            lux < 650f -> "Đủ sáng — học & làm việc tốt" to R.color.accent
-            lux < 2000f -> "Rất sáng — gần cửa sổ / đèn mạnh" to R.color.warn
-            else -> "Ánh sáng gắt / ngoài trời" to R.color.danger
+            lux < 50f -> LangManager.tr("Rất tối — hợp phòng ngủ") to R.color.text_secondary
+            lux < 250f -> LangManager.tr("Dịu — sinh hoạt nhẹ") to R.color.accent_cyan
+            lux < 650f -> LangManager.tr("Đủ sáng — học & làm việc tốt") to R.color.accent
+            lux < 2000f -> LangManager.tr("Rất sáng — gần cửa sổ / đèn mạnh") to R.color.warn
+            else -> LangManager.tr("Ánh sáng gắt / ngoài trời") to R.color.danger
         }
         tvLuxLabel.text = label
         tvLuxLabel.setTextColor(ContextCompat.getColor(this, colorRes))
@@ -1975,10 +1975,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         tvVibPeak.text = String.format(Locale.getDefault(), "%.2f m/s²", peakVibration)
 
         tvVibStatus.text = when {
-            filtered >= 5.0f -> "Rung rất mạnh"
-            filtered >= 1.5f -> "Rung rõ rệt"
-            filtered >= 0.3f -> "Rung nhẹ"
-            else -> "Yên tĩnh"
+            filtered >= 5.0f -> LangManager.tr("Rung rất mạnh")
+            filtered >= 1.5f -> LangManager.tr("Rung rõ rệt")
+            filtered >= 0.3f -> LangManager.tr("Rung nhẹ")
+            else -> LangManager.tr("Yên tĩnh")
         }
     }
 
@@ -2101,7 +2101,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                                     tvDbCalOffset.text = (if (dbCalOffset > 0) "+" else "") + "$dbCalOffset dB"
                                     btnDbAutoCal.text = LangManager.tr("Tự hiệu chỉnh dB (theo độ ồn nền)")
                                     btnDbAutoCal.isEnabled = true
-                                    val msg = "Đã tự hiệu chỉnh: ${if (dbCalOffset > 0) "+" else ""}$dbCalOffset dB"
+                                    val msg = LangManager.tr("Đã tự hiệu chỉnh: ${if (dbCalOffset > 0) "+" else ""}$dbCalOffset dB")
                                     Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                                     stopMicIfIdle()
                                 }
@@ -2134,7 +2134,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                                 if (pitchHz > peakPitchHz && smoothDb >= 40.0) {
                                     peakPitchHz = pitchHz
                                     peakPitchNote = noteLabel.substringBefore(" ")
-                                    tvPitchNotePeak.text = String.format(Locale.getDefault(), "Đỉnh nốt: %s (%.0f Hz)", peakPitchNote, peakPitchHz)
+                                    tvPitchNotePeak.text = LangManager.tr(String.format(Locale.getDefault(), "Đỉnh nốt: %s (%.0f Hz)", peakPitchNote, peakPitchHz))
                                 }
                             } else {
                                 tvPitchHz.text = "-- Hz"
@@ -2142,10 +2142,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                             }
 
                             val (label, colorRes) = when {
-                                dbInt < 40 -> "Yên tĩnh (phòng ngủ / thư viện)" to R.color.accent
-                                dbInt < 60 -> "Vừa phải (văn phòng / nói chuyện)" to R.color.accent_cyan
-                                dbInt < 75 -> "Hơi ồn (quán cà phê / quạt lớn)" to R.color.warn
-                                else -> "Ồn lớn (giao thông / loa mạnh)" to R.color.danger
+                                dbInt < 40 -> LangManager.tr("Yên tĩnh (phòng ngủ / thư viện)") to R.color.accent
+                                dbInt < 60 -> LangManager.tr("Vừa phải (văn phòng / nói chuyện)") to R.color.accent_cyan
+                                dbInt < 75 -> LangManager.tr("Hơi ồn (quán cà phê / quạt lớn)") to R.color.warn
+                                else -> LangManager.tr("Ồn lớn (giao thông / loa mạnh)") to R.color.danger
                             }
                             tvDbLabel.text = label
                             tvDbLabel.setTextColor(ContextCompat.getColor(this, colorRes))
@@ -2300,7 +2300,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
         stopBlinkLoop()
         val encoded = text.mapNotNull { morseMap[it] }.joinToString(" ")
-        tvMorsePreview.text = encoded.ifEmpty { "Không có ký tự hợp lệ (dùng A-Z, 0-9)" }
+        tvMorsePreview.text = encoded.ifEmpty { LangManager.tr("Không có ký tự hợp lệ (dùng A-Z, 0-9)") }
         if (encoded.isEmpty()) return
 
         isBlinking = true
@@ -2409,7 +2409,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         val status = batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
         val chargingText = if (status == BatteryManager.BATTERY_STATUS_CHARGING ||
             status == BatteryManager.BATTERY_STATUS_FULL
-        ) "Đang sạc" else "Dùng pin"
+        ) LangManager.tr("Đang sạc") else LangManager.tr("Dùng pin")
 
         val refreshRate = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             display?.refreshRate ?: 60f
@@ -2419,19 +2419,19 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
 
         val allSensors = sensorManager.getSensorList(Sensor.TYPE_ALL)
-        val hasBaro = if (pressureSensor != null) "Có" else "Không"
+        val hasBaro = if (pressureSensor != null) LangManager.tr("Có") else LangManager.tr("Không")
 
         tvDeviceSpecs.text = buildString {
-            appendLine("• Thiết bị: ${Build.MANUFACTURER} ${Build.MODEL}")
-            appendLine("• Hệ điều hành: Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
-            appendLine("• Màn hình: ${String.format(Locale.getDefault(), "%.0f Hz", refreshRate)}")
-            appendLine("• Pin: $pct% ($chargingText) • Nhiệt độ: ${String.format(Locale.getDefault(), "%.1f°C", tempC)}")
-            appendLine("• Áp suất kế (Barometer): $hasBaro")
-            append("• Tổng số cảm biến: ${allSensors.size}")
+            appendLine(LangManager.tr("• Thiết bị: ${Build.MANUFACTURER} ${Build.MODEL}"))
+            appendLine(LangManager.tr("• Hệ điều hành: Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"))
+            appendLine(LangManager.tr("• Màn hình: ${String.format(Locale.getDefault(), "%.0f Hz", refreshRate)}"))
+            appendLine(LangManager.tr("• Pin: $pct% ($chargingText) • Nhiệt độ: ${String.format(Locale.getDefault(), "%.1f°C", tempC)}"))
+            appendLine(LangManager.tr("• Áp suất kế (Barometer): $hasBaro"))
+            append(LangManager.tr("• Tổng số cảm biến: ${allSensors.size}"))
         }
 
         val keyNames = allSensors.take(16).joinToString("\n") { s -> "• ${s.name}" }
-        val extra = if (allSensors.size > 16) "\n... và ${allSensors.size - 16} cảm biến khác" else ""
+        val extra = if (allSensors.size > 16) LangManager.tr("\n... và ${allSensors.size - 16} cảm biến khác") else ""
         tvSensorList.text = keyNames + extra
     }
 
@@ -2492,13 +2492,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private fun completeF1Reaction() {
         val reactionMs = (SystemClock.elapsedRealtimeNanos() - f1GoNs) / 1_000_000L
         f1State = 3
-        val actionHint = if (f1TriggerMode == 1) "Giữ tay để thử lại" else "Chạm để thử lại"
+        val actionHint = if (f1TriggerMode == 1) LangManager.tr("Giữ tay để thử lại") else LangManager.tr("Chạm để thử lại")
         tvF1Result.text = "$reactionMs ms"
         tvF1Result.setTextColor(ContextCompat.getColor(this, R.color.accent))
         tvF1Hint.text = when {
-            reactionMs < 200 -> "Phản xạ cấp tay đua! $actionHint"
-            reactionMs < 260 -> "Rất nhanh! $actionHint"
-            else -> "Ổn rồi! $actionHint"
+            reactionMs < 200 -> LangManager.tr("Phản xạ cấp tay đua! $actionHint")
+            reactionMs < 260 -> LangManager.tr("Rất nhanh! $actionHint")
+            else -> LangManager.tr("Ổn rồi! $actionHint")
         }
         if (reactionMs < f1BestMs) {
             f1BestMs = reactionMs
@@ -2509,8 +2509,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun updateF1IdleHint() {
-        val trig = if (f1TriggerMode == 1) "Giữ tay trên ô để bắt đầu • Thả tay khi có tín hiệu!" else "Chạm vào đây để bắt đầu • Chạm nhanh khi có tín hiệu!"
-        val src = if (f1SourceMode == 1) " (âm thanh riêng)" else " (5 đèn + bíp)"
+        val trig = if (f1TriggerMode == 1) LangManager.tr("Giữ tay trên ô để bắt đầu • Thả tay khi có tín hiệu!") else LangManager.tr("Chạm vào đây để bắt đầu • Chạm nhanh khi có tín hiệu!")
+        val src = if (f1SourceMode == 1) LangManager.tr(" (âm thanh riêng)") else LangManager.tr(" (5 đèn + bíp)")
         tvF1Hint.text = trig + src
     }
 
@@ -3001,7 +3001,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private fun handleGpsUpdate(location: Location) {
         val acc = if (location.hasAccuracy()) location.accuracy else 999f
-        tvSpeedAcc.text = String.format(Locale.getDefault(), "Sai số GPS: ±%.0f m", acc)
+        tvSpeedAcc.text = LangManager.tr(String.format(Locale.getDefault(), "Sai số GPS: ±%.0f m", acc))
         tvSpeedCoords.text = String.format(Locale.getDefault(), "%.5f, %.5f", location.latitude, location.longitude)
 
         if (acc > 25f) {
@@ -3041,7 +3041,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         val spd = formatSpeed(lastSpeedMs)
         val unit = tvSpeedUnit.text.toString()
         val dist = String.format(Locale.getDefault(), "%.2f km", totalDistM / 1000.0)
-        return "$spd $unit  •  Quãng đường: $dist"
+        return LangManager.tr("$spd $unit  •  Quãng đường: $dist")
     }
 
     // --- NOISE WAV RECORDER HELPERS ---
@@ -3175,13 +3175,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             values.clear()
             values.put(MediaStore.Audio.Media.IS_PENDING, 0)
             contentResolver.update(uri, values, null, null)
-            "Đã lưu: Music/Tools/$fileName"
+            LangManager.tr("Đã lưu: Music/Tools/$fileName")
         } else {
             val dir = File(getExternalFilesDir(Environment.DIRECTORY_MUSIC), "Tools")
             if (!dir.exists()) dir.mkdirs()
             val dst = File(dir, fileName)
             src.copyTo(dst, overwrite = true)
-            "Đã lưu: ${dst.absolutePath}"
+            LangManager.tr("Đã lưu: ${dst.absolutePath}")
         }
     }
 
