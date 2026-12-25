@@ -2877,7 +2877,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             val faces = arrayOf("⚀", "⚁", "⚂", "⚃", "⚄", "⚅")
             val rolls = List(diceCount) { Random.nextInt(1, 7) }
             tvDiceFaces.text = rolls.joinToString(" ") { faces[it - 1] }
-            tvDiceDetail.text = LangManager.tr("Chi tiết: ${rolls.joinToString(") + ")}"
+            tvDiceDetail.text = LangManager.tr("Chi tiết: ${rolls.joinToString(" + ")}")
             tvDiceTotal.text = LangManager.tr("Tổng: ${rolls.sum()}")
         }
 
@@ -2909,7 +2909,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             tvRandNumber.text = picked.toString()
             randHistory.add(0, picked)
             if (randHistory.size > 15) randHistory.removeAt(randHistory.lastIndex)
-            tvRandHistory.text = LangManager.tr("Lịch sử: ${randHistory.joinToString("), ")}"
+            tvRandHistory.text = LangManager.tr("Lịch sử: ${randHistory.joinToString(", ")}")
         }
         btnResetNumber.setOnClickListener {
             buzzClick(true)
