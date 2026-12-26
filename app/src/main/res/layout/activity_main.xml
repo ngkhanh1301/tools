@@ -1149,7 +1149,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:lineSpacingExtra="4dp"
-                        android:text="• 0 – 50 lux: Tối / phòng ngủ\n• 100 – 300 lux: Phòng khách / sinh hoạt\n• 300 – 650 lux: Bàn làm việc, đọc sách chuẩn\n• 1000+ lux: Ngoài trời / rất sáng"
+                        android:text="• 0 – 50 lux: Tối / phòng ngủ\n• 50 – 100 lux: Hành lang / đèn ngủ\n• 100 – 300 lux: Phòng khách / sinh hoạt\n• 300 – 650 lux: Bàn làm việc, đọc sách chuẩn\n• 1000+ lux: Ngoài trời / rất sáng"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -1229,8 +1229,8 @@
                     <com.example.pocketsensor.VibrationGraphView
                         android:id="@+id/vibrationGraphView"
                         android:layout_width="match_parent"
-                        android:layout_height="220dp"
-                        android:layout_marginTop="16dp" />
+                        android:layout_height="170dp"
+                        android:layout_marginTop="10dp" />
 
                     <TextView
                         android:id="@+id/tvVibStatus"
@@ -1287,15 +1287,15 @@
                         android:layout_height="wrap_content"
                         android:text="Bảng đối chiếu độ rung thực tế"
                         android:textColor="@color/text_primary"
-                        android:textSize="14sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="6dp"
                         android:background="@drawable/bg_inner_box"
-                        android:lineSpacingExtra="6dp"
+                        android:lineSpacingExtra="3dp"
                         android:padding="12dp"
                         android:text="• 0.0 – 0.3 m/s² : Mặt bàn yên tĩnh, gần như không rung&#10;• 0.3 – 1.5 m/s² : Bước chân gần, điện thoại rung nhẹ&#10;• 1.5 – 3.0 m/s² : Quạt chạy, xe tải đi ngang, máy giặt vắt&#10;• 3.0 – 5.0 m/s² : Rung rõ rệt, đặt sát loa bass hoặc động cơ&#10;• Trên 5.0 m/s² : Rung rất mạnh, va chạm hoặc gõ trực tiếp"
                         android:textColor="@color/text_secondary"
@@ -2931,11 +2931,11 @@
                                 android:background="@drawable/bg_inner_box"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingHorizontal="14dp"
+                                android:paddingHorizontal="10dp"
                                 android:paddingVertical="10dp">
 
                                 <TextView
-                                    android:layout_width="28dp"
+                                    android:layout_width="18dp"
                                     android:layout_height="wrap_content"
                                     android:text="0"
                                     android:textColor="@color/text_primary"
@@ -2948,9 +2948,12 @@
                                     android:layout_weight="1"
                                     android:fontFamily="monospace"
                                     android:gravity="end"
-                                    android:text="— — — — —"
+                                    android:maxLines="1"
+                                    android:singleLine="true"
+                                    android:letterSpacing="0.06"
+                                    android:text="—————"
                                     android:textColor="@color/accent_cyan"
-                                    android:textSize="16sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                             <View android:layout_width="8dp" android:layout_height="1dp" />
@@ -2961,11 +2964,11 @@
                                 android:background="@drawable/bg_inner_box"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingHorizontal="14dp"
+                                android:paddingHorizontal="10dp"
                                 android:paddingVertical="10dp">
 
                                 <TextView
-                                    android:layout_width="28dp"
+                                    android:layout_width="18dp"
                                     android:layout_height="wrap_content"
                                     android:text="1"
                                     android:textColor="@color/text_primary"
@@ -2978,9 +2981,12 @@
                                     android:layout_weight="1"
                                     android:fontFamily="monospace"
                                     android:gravity="end"
-                                    android:text="· — — — —"
+                                    android:maxLines="1"
+                                    android:singleLine="true"
+                                    android:letterSpacing="0.06"
+                                    android:text="·————"
                                     android:textColor="@color/accent_cyan"
-                                    android:textSize="16sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                         </LinearLayout>
@@ -2992,11 +2998,11 @@
                                 android:background="@drawable/bg_inner_box"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingHorizontal="14dp"
+                                android:paddingHorizontal="10dp"
                                 android:paddingVertical="10dp">
 
                                 <TextView
-                                    android:layout_width="28dp"
+                                    android:layout_width="18dp"
                                     android:layout_height="wrap_content"
                                     android:text="2"
                                     android:textColor="@color/text_primary"
@@ -3009,9 +3015,12 @@
                                     android:layout_weight="1"
                                     android:fontFamily="monospace"
                                     android:gravity="end"
-                                    android:text="· · — — —"
+                                    android:maxLines="1"
+                                    android:singleLine="true"
+                                    android:letterSpacing="0.06"
+                                    android:text="··———"
                                     android:textColor="@color/accent_cyan"
-                                    android:textSize="16sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                             <View android:layout_width="8dp" android:layout_height="1dp" />
@@ -3022,11 +3031,11 @@
                                 android:background="@drawable/bg_inner_box"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingHorizontal="14dp"
+                                android:paddingHorizontal="10dp"
                                 android:paddingVertical="10dp">
 
                                 <TextView
-                                    android:layout_width="28dp"
+                                    android:layout_width="18dp"
                                     android:layout_height="wrap_content"
                                     android:text="3"
                                     android:textColor="@color/text_primary"
@@ -3039,9 +3048,12 @@
                                     android:layout_weight="1"
                                     android:fontFamily="monospace"
                                     android:gravity="end"
-                                    android:text="· · · — —"
+                                    android:maxLines="1"
+                                    android:singleLine="true"
+                                    android:letterSpacing="0.06"
+                                    android:text="···——"
                                     android:textColor="@color/accent_cyan"
-                                    android:textSize="16sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                         </LinearLayout>
@@ -3053,11 +3065,11 @@
                                 android:background="@drawable/bg_inner_box"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingHorizontal="14dp"
+                                android:paddingHorizontal="10dp"
                                 android:paddingVertical="10dp">
 
                                 <TextView
-                                    android:layout_width="28dp"
+                                    android:layout_width="18dp"
                                     android:layout_height="wrap_content"
                                     android:text="4"
                                     android:textColor="@color/text_primary"
@@ -3070,9 +3082,12 @@
                                     android:layout_weight="1"
                                     android:fontFamily="monospace"
                                     android:gravity="end"
-                                    android:text="· · · · —"
+                                    android:maxLines="1"
+                                    android:singleLine="true"
+                                    android:letterSpacing="0.06"
+                                    android:text="····—"
                                     android:textColor="@color/accent_cyan"
-                                    android:textSize="16sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                             <View android:layout_width="8dp" android:layout_height="1dp" />
@@ -3083,11 +3098,11 @@
                                 android:background="@drawable/bg_inner_box"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingHorizontal="14dp"
+                                android:paddingHorizontal="10dp"
                                 android:paddingVertical="10dp">
 
                                 <TextView
-                                    android:layout_width="28dp"
+                                    android:layout_width="18dp"
                                     android:layout_height="wrap_content"
                                     android:text="5"
                                     android:textColor="@color/text_primary"
@@ -3100,9 +3115,12 @@
                                     android:layout_weight="1"
                                     android:fontFamily="monospace"
                                     android:gravity="end"
-                                    android:text="· · · · ·"
+                                    android:maxLines="1"
+                                    android:singleLine="true"
+                                    android:letterSpacing="0.06"
+                                    android:text="·····"
                                     android:textColor="@color/accent_cyan"
-                                    android:textSize="16sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                         </LinearLayout>
@@ -3114,11 +3132,11 @@
                                 android:background="@drawable/bg_inner_box"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingHorizontal="14dp"
+                                android:paddingHorizontal="10dp"
                                 android:paddingVertical="10dp">
 
                                 <TextView
-                                    android:layout_width="28dp"
+                                    android:layout_width="18dp"
                                     android:layout_height="wrap_content"
                                     android:text="6"
                                     android:textColor="@color/text_primary"
@@ -3131,9 +3149,12 @@
                                     android:layout_weight="1"
                                     android:fontFamily="monospace"
                                     android:gravity="end"
-                                    android:text="— · · · ·"
+                                    android:maxLines="1"
+                                    android:singleLine="true"
+                                    android:letterSpacing="0.06"
+                                    android:text="—····"
                                     android:textColor="@color/accent_cyan"
-                                    android:textSize="16sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                             <View android:layout_width="8dp" android:layout_height="1dp" />
@@ -3144,11 +3165,11 @@
                                 android:background="@drawable/bg_inner_box"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingHorizontal="14dp"
+                                android:paddingHorizontal="10dp"
                                 android:paddingVertical="10dp">
 
                                 <TextView
-                                    android:layout_width="28dp"
+                                    android:layout_width="18dp"
                                     android:layout_height="wrap_content"
                                     android:text="7"
                                     android:textColor="@color/text_primary"
@@ -3161,9 +3182,12 @@
                                     android:layout_weight="1"
                                     android:fontFamily="monospace"
                                     android:gravity="end"
-                                    android:text="— — · · ·"
+                                    android:maxLines="1"
+                                    android:singleLine="true"
+                                    android:letterSpacing="0.06"
+                                    android:text="——···"
                                     android:textColor="@color/accent_cyan"
-                                    android:textSize="16sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                         </LinearLayout>
@@ -3175,11 +3199,11 @@
                                 android:background="@drawable/bg_inner_box"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingHorizontal="14dp"
+                                android:paddingHorizontal="10dp"
                                 android:paddingVertical="10dp">
 
                                 <TextView
-                                    android:layout_width="28dp"
+                                    android:layout_width="18dp"
                                     android:layout_height="wrap_content"
                                     android:text="8"
                                     android:textColor="@color/text_primary"
@@ -3192,9 +3216,12 @@
                                     android:layout_weight="1"
                                     android:fontFamily="monospace"
                                     android:gravity="end"
-                                    android:text="— — — · ·"
+                                    android:maxLines="1"
+                                    android:singleLine="true"
+                                    android:letterSpacing="0.06"
+                                    android:text="———··"
                                     android:textColor="@color/accent_cyan"
-                                    android:textSize="16sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                             <View android:layout_width="8dp" android:layout_height="1dp" />
@@ -3205,11 +3232,11 @@
                                 android:background="@drawable/bg_inner_box"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingHorizontal="14dp"
+                                android:paddingHorizontal="10dp"
                                 android:paddingVertical="10dp">
 
                                 <TextView
-                                    android:layout_width="28dp"
+                                    android:layout_width="18dp"
                                     android:layout_height="wrap_content"
                                     android:text="9"
                                     android:textColor="@color/text_primary"
@@ -3222,9 +3249,12 @@
                                     android:layout_weight="1"
                                     android:fontFamily="monospace"
                                     android:gravity="end"
-                                    android:text="— — — — ·"
+                                    android:maxLines="1"
+                                    android:singleLine="true"
+                                    android:letterSpacing="0.06"
+                                    android:text="————·"
                                     android:textColor="@color/accent_cyan"
-                                    android:textSize="16sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                         </LinearLayout>
@@ -3244,14 +3274,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:text="Đặt vật cần đo sát cạnh màn hình • Kéo vạch vàng để xem số đo"
+                    android:text="Đặt sát cạnh • Kéo vạch để đo"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
                 <com.example.pocketsensor.RulerView
                     android:id="@+id/rulerView"
                     android:layout_width="match_parent"
-                    android:layout_height="680dp" />
+                    android:layout_height="610dp" />
             </LinearLayout>
 
                         <!-- TAB 8: ĐO ỐC VÍT (M2 - M12 & TÙY CHỈNH) -->
@@ -3280,7 +3310,8 @@
                         android:id="@+id/tvScrewSpec"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="M6 • Thân 6.0 mm • Bước ren thô 1.0 mm • Cờ-lê 10 mm"
+                        android:maxLines="1"
+                        android:text="M6 • Ø6.0 • Ren 1.0 • Cờ-lê 10 mm"
                         android:textColor="@color/accent"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -4764,7 +4795,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:gravity="center"
-                        android:text="Bấm Bắt đầu để dùng GPS vệ tinh (không cần mạng)"
+                        android:text="Bấm Bắt đầu để dùng GPS offline"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
 
@@ -4891,6 +4922,7 @@
                         android:layout_marginTop="16dp"
                         android:text="+1"
                         android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
                         android:textSize="36sp"
                         android:textStyle="bold"
                         app:backgroundTint="@color/accent"
@@ -5008,7 +5040,7 @@
                         android:id="@+id/tvCoinResult"
                         android:layout_width="170dp"
                         android:layout_height="170dp"
-                        android:background="@drawable/bg_inner_box"
+                        android:background="@drawable/bg_coin_circle"
                         android:gravity="center"
                         android:text="TUNG?"
                         android:textColor="@color/warn"
@@ -6014,7 +6046,7 @@
                             android:layout_marginEnd="6dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_inner_box"
-                            android:hint="Nhập HEX (#10B981)"
+                            android:hint="#10B981"
                             android:importantForAutofill="no"
                             android:inputType="textNoSuggestions"
                             android:maxLength="7"
