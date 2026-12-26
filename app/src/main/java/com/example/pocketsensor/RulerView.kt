@@ -118,7 +118,7 @@ class RulerView @JvmOverloads constructor(
     }
 
     private val readoutLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#F59E0B")
+        color = ContextCompat.getColor(context, R.color.canvas_marker_text)
         textSize = 28f
         textAlign = Paint.Align.LEFT
         isFakeBoldText = true
@@ -237,7 +237,12 @@ class RulerView @JvmOverloads constructor(
             val paint = if (mm % 10 == 0) majorTickPaint else tickPaint
             canvas.drawLine(0f, y, len, y, paint)
             if (mm % 10 == 0 && mm > 0) {
-                canvas.drawText("${mm / 10} cm", len + 10f, y + 9f, textPaint)
+                val cmLabel = "${mm / 10} cm"
+                val tx = len + 16f
+                val tw = textPaint.measureText(cmLabel)
+                diagBadgeRect.set(tx - 6f, y - 16f, tx + tw + 6f, y + 16f)
+                canvas.drawRoundRect(diagBadgeRect, 8f, 8f, readoutBgPaint)
+                canvas.drawText(cmLabel, tx, y + 9f, textPaint)
             }
         }
 

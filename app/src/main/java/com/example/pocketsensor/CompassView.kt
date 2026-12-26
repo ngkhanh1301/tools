@@ -114,14 +114,25 @@ class CompassView @JvmOverloads constructor(
         textPaint.textSize = (radius * 0.17f).coerceIn(28f, 48f)
         val fontOffset = -(textPaint.descent() + textPaint.ascent()) / 2f
 
-        textPaint.color = Color.parseColor("#EF4444")
-        canvas.drawText("B", cx, cy - labelR + fontOffset, textPaint)
-        textPaint.color = ContextCompat.getColor(context, R.color.canvas_text)
-        canvas.drawText(LangManager.tr("Đ"), cx + labelR, cy + fontOffset, textPaint)
-        textPaint.color = Color.parseColor("#10B981")
-        canvas.drawText("N", cx, cy + labelR + fontOffset, textPaint)
-        textPaint.color = ContextCompat.getColor(context, R.color.canvas_text)
-        canvas.drawText("T", cx - labelR, cy + fontOffset, textPaint)
+        val lblN = if (LangManager.isEnglish) "N" else "B"
+        val lblE = if (LangManager.isEnglish) "E" else "Đ"
+        val lblS = if (LangManager.isEnglish) "S" else "N"
+        val lblW = if (LangManager.isEnglish) "W" else "T"
+        val defaultTextColor = ContextCompat.getColor(context, R.color.canvas_text)
+
+        fun drawUpright(text: String, x: Float, y: Float, color: Int) {
+            canvas.save()
+            canvas.translate(x, y)
+            canvas.rotate(azimuthDeg)
+            textPaint.color = color
+            canvas.drawText(text, 0f, fontOffset, textPaint)
+            canvas.restore()
+        }
+
+        drawUpright(lblN, cx, cy - labelR, Color.parseColor("#EF4444"))
+        drawUpright(lblE, cx + labelR, cy, defaultTextColor)
+        drawUpright(lblS, cx, cy + labelR, Color.parseColor("#06B6D4"))
+        drawUpright(lblW, cx - labelR, cy, defaultTextColor)
 
         // Kim chỉ Bắc (đỏ) và Nam (xám)
         val needleLen = radius * 0.48f

@@ -154,8 +154,8 @@ object LangManager {
         }
         if (s.contains(" (5 đèn + bíp)")) s = s.replace(" (5 đèn + bíp)", " (5 lights + beep)")
         if (s.contains(" (âm thanh riêng)")) s = s.replace(" (âm thanh riêng)", " (custom sound)")
-        if (s.contains("• Thân ") && s.contains("Cờ-lê")) {
-            s = s.replace("Thân ", "Dia ").replace("Bước ren thô ", "Pitch ").replace("Cờ-lê ", "Wrench ")
+        if (s.contains("Cờ-lê")) {
+            s = s.replace("Thân ", "Ø").replace("Bước ren thô ", "Pitch ").replace("Ren ", "Pitch ").replace("Cờ-lê ", "Wrench ")
         }
         if (s.contains("không trang bị cảm biến áp suất")) {
             return "No barometer sensor on this device.\nActivates automatically on supported phones."
@@ -238,8 +238,8 @@ object LangManager {
         "Phần cứng • Cảm biến" to "Hardware • Sensors",
 
         // Ruler
-        "Đặt vật cần đo sát cạnh màn hình • Kéo vạch vàng để xem số đo" to
-            "Align object to edge • Drag handles to measure",
+        "Đặt sát cạnh • Kéo vạch để đo" to
+            "Align to edge • Drag to measure",
 
         // Protractor
         "Góc hiện tại" to "Current",
@@ -266,8 +266,8 @@ object LangManager {
         "Mẹo: Đặt nhẹ ốc/bu-lông lên màn hình (nên có dán cường lực để tránh xước)." to
             "Tip: Rest bolt gently on screen (use a protector).",
         "Tùy chỉnh" to "Custom",
-        "M6 • Thân 6.0 mm • Bước ren thô 1.0 mm • Cờ-lê 10 mm" to
-            "M6 • Dia 6.0 mm • Pitch 1.0 mm • Wrench 10 mm",
+        "M6 • Ø6.0 • Ren 1.0 • Cờ-lê 10 mm" to
+            "M6 • Ø6.0 • Pitch 1.0 • Wrench 10 mm",
 
         // Compass
         "0° — Bắc" to "0° — N",
@@ -305,8 +305,8 @@ object LangManager {
         "Tọa độ: --" to "Coords: --",
         "Giữ GPS chạy nền khi tắt màn (hiện thông báo)" to
             "Keep GPS running in background (notification)",
-        "Bấm Bắt đầu để dùng GPS vệ tinh (không cần mạng)" to
-            "Tap Start for offline satellite GPS",
+        "Bấm Bắt đầu để dùng GPS offline" to
+            "Tap Start for offline GPS",
         "Đang dò tín hiệu vệ tinh GPS..." to "Searching for GPS satellites...",
         "Đang theo dõi..." to "Tracking...",
         "Đang dò vệ tinh GPS... (ra ngoài trời sẽ nhanh hơn)" to
@@ -359,8 +359,8 @@ object LangManager {
         "CƯỜNG ĐỘ ÁNH SÁNG" to "LIGHT INTENSITY",
         "Đang đọc cảm biến..." to "Reading sensor...",
         "Mức tham khảo nhanh" to "Quick reference",
-        "• 0 – 50 lux: Tối / phòng ngủ\n• 100 – 300 lux: Phòng khách / sinh hoạt\n• 300 – 650 lux: Bàn làm việc, đọc sách chuẩn\n• 1000+ lux: Ngoài trời / rất sáng" to
-            "• 0 – 50 lux: Dark / bedroom\n• 100 – 300 lux: Living room\n• 300 – 650 lux: Desk & reading\n• 1000+ lux: Outdoors / bright",
+        "• 0 – 50 lux: Tối / phòng ngủ\n• 50 – 100 lux: Hành lang / đèn ngủ\n• 100 – 300 lux: Phòng khách / sinh hoạt\n• 300 – 650 lux: Bàn làm việc, đọc sách chuẩn\n• 1000+ lux: Ngoài trời / rất sáng" to
+            "• 0 – 50 lux: Dark / bedroom\n• 50 – 100 lux: Hallway / night light\n• 100 – 300 lux: Living room\n• 300 – 650 lux: Desk & reading\n• 1000+ lux: Outdoors / bright",
         "Rất tối — hợp phòng ngủ" to "Very dark — bedroom",
         "Dịu — sinh hoạt nhẹ" to "Dim — ambient",
         "Đủ sáng — học & làm việc tốt" to "Ideal — study & work",
@@ -580,6 +580,7 @@ object LangManager {
         "Adagio (Chậm)" to "Adagio (Slow)",
         "Andante (Vừa chậm)" to "Andante (Easy)",
         "Moderato (Vừa)" to "Moderato",
+        "Allegro (Nhanh)" to "Allegro (Fast)",
         "Vivace (Rất nhanh)" to "Vivace (Fast)",
         "Presto (Cực nhanh)" to "Presto (Max)",
 

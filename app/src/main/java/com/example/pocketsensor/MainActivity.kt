@@ -44,6 +44,13 @@ import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.graphics.Typeface
+import android.text.Editable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.TextWatcher
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -1327,6 +1334,22 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             morseUseVibrate = !morseUseVibrate
             refreshMorseModeButtons()
         }
+        fun updateMorsePreviewText() {
+            val raw = etMorseInput.text?.toString()?.trim()?.uppercase(Locale.US).orEmpty()
+            if (raw.isEmpty()) {
+                tvMorsePreview.text = LangManager.tr("Mã Morse sẽ hiện ở đây")
+            } else {
+                val enc = encodeMorse(raw)
+                tvMorsePreview.text = enc.ifEmpty { LangManager.tr("Không có ký tự hợp lệ (dùng A-Z, 0-9)") }
+            }
+        }
+        etMorseInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) { updateMorsePreviewText() }
+        })
+        updateMorsePreviewText()
+
         btnSendMorse.setOnClickListener {
             buzzClick(light = true)
             val text = etMorseInput.text.toString().trim().uppercase(Locale.US)
@@ -1344,15 +1367,15 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
         // Screw Gauge (M2..M12 + custom 1.0..25.0 mm)
         val screwPresets = listOf(
-            Triple(R.id.btnM2, 2.0f, LangManager.tr("M2 • Thân 2.0 mm • Bước ren thô 0.4 mm • Cờ-lê 4 mm")),
-            Triple(R.id.btnM25, 2.5f, LangManager.tr("M2.5 • Thân 2.5 mm • Bước ren thô 0.45 mm • Cờ-lê 5 mm")),
-            Triple(R.id.btnM3, 3.0f, LangManager.tr("M3 • Thân 3.0 mm • Bước ren thô 0.5 mm • Cờ-lê 5.5 mm")),
-            Triple(R.id.btnM4, 4.0f, LangManager.tr("M4 • Thân 4.0 mm • Bước ren thô 0.7 mm • Cờ-lê 7 mm")),
-            Triple(R.id.btnM5, 5.0f, LangManager.tr("M5 • Thân 5.0 mm • Bước ren thô 0.8 mm • Cờ-lê 8 mm")),
-            Triple(R.id.btnM6, 6.0f, LangManager.tr("M6 • Thân 6.0 mm • Bước ren thô 1.0 mm • Cờ-lê 10 mm")),
-            Triple(R.id.btnM8, 8.0f, LangManager.tr("M8 • Thân 8.0 mm • Bước ren thô 1.25 mm • Cờ-lê 13 mm")),
-            Triple(R.id.btnM10, 10.0f, LangManager.tr("M10 • Thân 10.0 mm • Bước ren thô 1.5 mm • Cờ-lê 17 mm")),
-            Triple(R.id.btnM12, 12.0f, LangManager.tr("M12 • Thân 12.0 mm • Bước ren thô 1.75 mm • Cờ-lê 19 mm"))
+            Triple(R.id.btnM2, 2.0f, LangManager.tr("M2 • Ø2.0 • Ren 0.4 • Cờ-lê 4 mm")),
+            Triple(R.id.btnM25, 2.5f, LangManager.tr("M2.5 • Ø2.5 • Ren 0.45 • Cờ-lê 5 mm")),
+            Triple(R.id.btnM3, 3.0f, LangManager.tr("M3 • Ø3.0 • Ren 0.5 • Cờ-lê 5.5 mm")),
+            Triple(R.id.btnM4, 4.0f, LangManager.tr("M4 • Ø4.0 • Ren 0.7 • Cờ-lê 7 mm")),
+            Triple(R.id.btnM5, 5.0f, LangManager.tr("M5 • Ø5.0 • Ren 0.8 • Cờ-lê 8 mm")),
+            Triple(R.id.btnM6, 6.0f, LangManager.tr("M6 • Ø6.0 • Ren 1.0 • Cờ-lê 10 mm")),
+            Triple(R.id.btnM8, 8.0f, LangManager.tr("M8 • Ø8.0 • Ren 1.25 • Cờ-lê 13 mm")),
+            Triple(R.id.btnM10, 10.0f, LangManager.tr("M10 • Ø10.0 • Ren 1.5 • Cờ-lê 17 mm")),
+            Triple(R.id.btnM12, 12.0f, LangManager.tr("M12 • Ø12.0 • Ren 1.75 • Cờ-lê 19 mm"))
         )
         val activeBtnBg = ContextCompat.getColor(this, R.color.accent)
         val inactiveBtnBg = ContextCompat.getColor(this, R.color.btn_secondary)
@@ -1619,18 +1642,32 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             Triple(R.id.btnChess10_0, 10, 0),
             Triple(R.id.btnChess15_10, 15, 10)
         )
+        fun syncChessPresetHighlight() {
+            val curM = etChessMinutes.text.toString().trim().toIntOrNull()
+            val curInc = etChessInc.text.toString().trim().toIntOrNull()
+            chessPresets.forEach { (otherId, m, inc) ->
+                val active = (curM == m && curInc == inc)
+                findViewById<MaterialButton>(otherId).setBackgroundColor(
+                    ContextCompat.getColor(this, if (active) R.color.accent else R.color.btn_secondary)
+                )
+            }
+        }
         chessPresets.forEach { (id, m, inc) ->
             findViewById<MaterialButton>(id).setOnClickListener {
                 buzzClick(light = true)
                 etChessMinutes.setText("$m")
                 etChessInc.setText("$inc")
-                chessPresets.forEach { (otherId, _, _) ->
-                    findViewById<MaterialButton>(otherId).setBackgroundColor(
-                        ContextCompat.getColor(this, if (otherId == id) R.color.accent else R.color.btn_secondary)
-                    )
-                }
+                syncChessPresetHighlight()
             }
         }
+        val chessWatcher = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) { syncChessPresetHighlight() }
+        }
+        etChessMinutes.addTextChangedListener(chessWatcher)
+        etChessInc.addTextChangedListener(chessWatcher)
+        syncChessPresetHighlight()
         findViewById<MaterialButton>(R.id.btnStartChess).setOnClickListener {
             val mins = etChessMinutes.text.toString().toIntOrNull()?.coerceIn(1, 180) ?: 5
             val inc = etChessInc.text.toString().toIntOrNull()?.coerceIn(0, 60) ?: 0
@@ -1778,6 +1815,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         tvHeaderSubtitle.visibility = View.GONE
 
         registerSensorsForActiveTab()
+        if (index == 6) {
+            val rawM = etMorseInput.text?.toString()?.trim()?.uppercase(Locale.US).orEmpty()
+            tvMorsePreview.text = if (rawM.isEmpty()) LangManager.tr("Mã Morse sẽ hiện ở đây") else encodeMorse(rawM).ifEmpty { LangManager.tr("Không có ký tự hợp lệ (dùng A-Z, 0-9)") }
+        }
         if (index == 15) updateDeviceInfoPanel()
         mainScrollView.post {
             mainScrollView.scrollTo(0, 0)
@@ -2285,6 +2326,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         } catch (_: Exception) {
         }
     }
+
+    private fun encodeMorse(text: String): String =
+        text.mapNotNull { morseMap[it] }.joinToString(" ")
 
     private fun startMorsePattern(text: String, loop: Boolean) {
         if (!morseUseFlash && !morseUseBeep && !morseUseVibrate) {
@@ -2909,7 +2953,20 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             tvRandNumber.text = picked.toString()
             randHistory.add(0, picked)
             if (randHistory.size > 15) randHistory.removeAt(randHistory.lastIndex)
-            tvRandHistory.text = LangManager.tr("Lịch sử: ${randHistory.joinToString(", ")}")
+            run {
+                val prefix = if (LangManager.isEnglish) "History: " else "Lịch sử: "
+                val sb = SpannableStringBuilder(prefix)
+                randHistory.forEachIndexed { idx, num ->
+                    if (idx > 0) sb.append(", ")
+                    val start = sb.length
+                    sb.append(num.toString())
+                    if (idx == 0) {
+                        sb.setSpan(StyleSpan(Typeface.BOLD), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        sb.setSpan(ForegroundColorSpan(ContextCompat.getColor(this, R.color.text_primary)), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    }
+                }
+                tvRandHistory.text = sb
+            }
         }
         btnResetNumber.setOnClickListener {
             buzzClick(true)
@@ -3524,7 +3581,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             metroBpm < 76 -> LangManager.tr("Adagio (Chậm)")
             metroBpm < 108 -> LangManager.tr("Andante (Vừa chậm)")
             metroBpm < 120 -> LangManager.tr("Moderato (Vừa)")
-            metroBpm < 156 -> "Allegro (Nhanh)"
+            metroBpm < 156 -> LangManager.tr("Allegro (Nhanh)")
             metroBpm < 176 -> LangManager.tr("Vivace (Rất nhanh)")
             else -> LangManager.tr("Presto (Cực nhanh)")
         }
