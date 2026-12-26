@@ -4,7 +4,7 @@
 
 Thay vì cài cả chục app lẻ, **Tools** gom hơn **30 công cụ nhỏ** vào **19 thẻ menu gọn gàng** — phục vụ từ **đo đạc học tập, học nhạc, phối màu làm slide** đến **bấm giờ Rubik, cờ vua, đọ phản xạ F1 và bốc số giờ ra chơi**.
 
-### Điểm nổi bật của bản chốt (v20.1)
+### Điểm nổi bật
 - **Song ngữ Việt / Anh (`VI` / `EN`):** Nút chuyển ngôn ngữ ngay cạnh nút Sáng/Tối trên thanh tiêu đề, tự lưu lựa chọn và dịch gọn mọi mục menu lẫn giao diện bên trong.
 - **Giao diện Sáng & Tối AMOLED (`#000000`):** Nút **Mặt trời / Mặt trăng** chuyển chế độ tức thì, tự nhớ vị trí cuộn trang chủ khi quay lại.
 - **Hoàn toàn ngoại tuyến & riêng tư:** Không tài khoản, không quảng cáo, không gửi dữ liệu ra ngoài. Android chỉ hỏi quyền Camera / Micro / Vị trí đúng lúc bạn mở công cụ cần dùng.
@@ -53,7 +53,7 @@ Thay vì cài cả chục app lẻ, **Tools** gom hơn **30 công cụ nhỏ** v
 
 ## Cách tải & cài đặt (cho bạn bè)
 
-1. Mở mục **Releases** ở cột bên phải trang chủ repo → chọn bản **Latest (`v20.1`)**.
+1. Mở mục **Releases** ở cột bên phải trang chủ repo → chọn bản **Latest (`v20.2`)**.
 2. Tải trực tiếp file **`.apk`** trong mục **Assets** về điện thoại Android *(không cần đăng nhập GitHub)*.
 3. Chạm vào file `.apk` để cài đặt (cho phép *"Cài đặt ứng dụng không rõ nguồn gốc"* nếu Android hỏi).
 
