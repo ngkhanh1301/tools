@@ -26,6 +26,7 @@
     <color name="canvas_text">#F8FAFC</color>
     <color name="canvas_text_muted">#94A3B8</color>
     <color name="canvas_badge_bg">#E60B1120</color>
+    <color name="canvas_marker_text">#F59E0B</color>
     <color name="canvas_readout_bg">#EB111827</color>
 
     <!-- Chess clock (Original Dark Mode preserved 100%) -->
