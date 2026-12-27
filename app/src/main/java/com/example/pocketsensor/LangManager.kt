@@ -651,6 +651,19 @@ object LangManager {
         "Gương lõm" to "Cc. Mirror",
         "Gương lồi" to "Cv. Mirror",
         "Tính & vẽ" to "Solve & Draw",
-        "Về mặc định" to "Reset"
+        "Về mặc định" to "Reset",
+        "+ Thêm quang cụ" to "+ Add Element",
+        "Thêm quang cụ" to "Add Element",
+        "Hủy" to "Cancel",
+        "Vật mũi tên AB" to "Object Arrow AB",
+        "Thấu kính hội tụ" to "Convex Lens",
+        "Thấu kính phân kỳ" to "Concave Lens",
+        "Gương phẳng" to "Flat Mirror",
+        "Gương cầu lõm" to "Concave Mirror",
+        "Gương cầu lồi" to "Convex Mirror",
+        "Mắt (thị trường)" to "Eye (FOV)",
+        "Đang chọn: Vật mũi tên AB" to "Selected: Object Arrow AB",
+        "Chiều cao vật h: 4.0 cm" to "Object height h: 4.0 cm",
+        "Tiêu cự f: 12.0 cm" to "Focal f: 12.0 cm"
     )
 }

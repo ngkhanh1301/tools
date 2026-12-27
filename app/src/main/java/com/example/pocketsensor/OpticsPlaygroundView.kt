@@ -17,9 +17,10 @@ class OpticsPlaygroundView @JvmOverloads constructor(
 
     enum class Mode { PLAYGROUND, REFRACTION, PRISM, SOLVER }
     enum class ElemType {
+        OBJECT_ARROW,
         CONVEX_LENS, CONCAVE_LENS,
         FLAT_MIRROR, CONCAVE_MIRROR, CONVEX_MIRROR,
-        PRISM, EYE, SOURCE_POINT, SOURCE_BEAM
+        PRISM, EYE
     }
     enum class SourceKind { RAY, POINT, BEAM }
     enum class SolverType { CONVEX_LENS, CONCAVE_LENS, CONCAVE_MIRROR, CONVEX_MIRROR }
@@ -27,19 +28,19 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     data class OpticsElement(
         val id: Int,
         var type: ElemType,
-        var x: Float,          // normalized [0..1] width
-        var y: Float,          // normalized [0..1] height
+        var x: Float,              // normalized [0..1]
+        var y: Float,              // normalized [0..1] (for OBJECT_ARROW, this is base A!)
         var angleDeg: Float = 0f,
-        var length: Float = 0.36f,  // fraction of min(w,h)
-        var focal: Float = 0.20f,   // normalized to width (positive magnitude)
+        var length: Float = 0.56f, // fraction of min(w,h) for lens/mirror/prism
+        var heightCm: Float = 4.0f, // object AB height in cm
+        var focalCm: Float = 12.0f, // positive magnitude in cm
         var prismAngleDeg: Float = 60f,
-        var ior: Float = 1.50f
+        var ior: Float = 1.52f
     )
 
     var mode: Mode = Mode.PLAYGROUND
         set(value) { field = value; invalidate() }
 
-    // Playground options
     var showPrincipalAxis: Boolean = true
         set(value) { field = value; invalidate() }
     var showGround: Boolean = false
@@ -47,7 +48,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     var snapEnabled: Boolean = true
     var showFieldOfView: Boolean = true
         set(value) { field = value; invalidate() }
-    var disperseWhiteLight: Boolean = false
+    var disperseWhiteLight: Boolean = true
         set(value) { field = value; invalidate() }
 
     val elements = mutableListOf<OpticsElement>()
@@ -60,8 +61,8 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     var refN2: Float = 1.33f
     var refIncidenceDeg: Float = 40f
     var refSourceKind: SourceKind = SourceKind.RAY
-    var refSourceHeight: Float = 6.0f  // cm
-    var refDepth: Float = 8.0f         // cm
+    var refSourceHeight: Float = 6.0f
+    var refDepth: Float = 8.0f
 
     // Prism mode parameters
     var prismApexDeg: Float = 60f
@@ -83,24 +84,40 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     private var draggingSolverObj = false
     private var dragOffsetX = 0f
     private var dragOffsetY = 0f
+    private var snappedAxis = false
+    private var snappedGround = false
+
+    private val axisYNorm = 0.52f
+    private val groundYNorm = 0.84f
 
     // Paints
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 1f }
     private val axisPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        strokeWidth = 2f
-        pathEffect = DashPathEffect(floatArrayOf(12f, 8f), 0f)
+        strokeWidth = 2.2f
+        pathEffect = DashPathEffect(floatArrayOf(14f, 8f), 0f)
     }
-    private val groundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 4f }
+    private val groundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 4.5f }
     private val elementPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 5f
         strokeCap = Paint.Cap.ROUND
     }
+    private val arrowSolidPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 5.5f
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val arrowDashedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 5f
+        strokeCap = Paint.Cap.ROUND
+        pathEffect = DashPathEffect(floatArrayOf(12f, 8f), 0f)
+    }
     private val prismFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val rayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 3.2f
+        strokeWidth = 3.0f
         strokeCap = Paint.Cap.ROUND
     }
     private val rayDashedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -125,10 +142,26 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     fun loadDefaultPlayground() {
         elements.clear()
         nextId = 1
-        elements.add(OpticsElement(nextId++, ElemType.SOURCE_BEAM, 0.10f, 0.50f, angleDeg = 0f, length = 0.24f))
-        elements.add(OpticsElement(nextId++, ElemType.CONVEX_LENS, 0.42f, 0.50f, angleDeg = 0f, length = 0.62f, focal = 0.18f))
-        elements.add(OpticsElement(nextId++, ElemType.FLAT_MIRROR, 0.78f, 0.50f, angleDeg = -28f, length = 0.56f))
-        selectedId = elements.last().id
+        elements.add(
+            OpticsElement(
+                id = nextId++,
+                type = ElemType.OBJECT_ARROW,
+                x = 0.22f,
+                y = axisYNorm,
+                heightCm = 4.0f
+            )
+        )
+        elements.add(
+            OpticsElement(
+                id = nextId++,
+                type = ElemType.CONVEX_LENS,
+                x = 0.52f,
+                y = axisYNorm,
+                length = 0.68f,
+                focalCm = 12.0f
+            )
+        )
+        selectedId = elements.first().id
         onSelectionChanged?.invoke(getSelected())
         invalidate()
     }
@@ -141,20 +174,20 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     }
 
     fun addElement(type: ElemType) {
-        val defaultY = if (showPrincipalAxis) 0.50f else 0.48f
+        val defaultY = if (showPrincipalAxis) axisYNorm else 0.52f
         val xPos = when (type) {
-            ElemType.SOURCE_POINT, ElemType.SOURCE_BEAM -> 0.14f
-            ElemType.EYE -> 0.24f
-            else -> (0.35f + (elements.size % 4) * 0.13f).coerceIn(0.20f, 0.85f)
+            ElemType.OBJECT_ARROW -> 0.20f
+            ElemType.EYE -> 0.16f
+            else -> (0.48f + (elements.size % 3) * 0.14f).coerceIn(0.26f, 0.86f)
         }
         val elem = OpticsElement(
             id = nextId++,
             type = type,
             x = xPos,
             y = defaultY,
-            angleDeg = if (type == ElemType.FLAT_MIRROR) -15f else 0f,
-            length = if (type == ElemType.PRISM) 0.44f else 0.54f,
-            focal = 0.18f
+            length = if (type == ElemType.PRISM) 0.44f else 0.64f,
+            heightCm = 4.0f,
+            focalCm = 12.0f
         )
         elements.add(elem)
         selectedId = elem.id
@@ -162,11 +195,12 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         invalidate()
     }
 
-    fun deleteSelected() {
-        elements.removeAll { it.id == selectedId }
+    fun deleteSelected(): Boolean {
+        val removed = elements.removeAll { it.id == selectedId }
         selectedId = elements.lastOrNull()?.id ?: -1
         onSelectionChanged?.invoke(getSelected())
         invalidate()
+        return removed
     }
 
     fun getSelected(): OpticsElement? = elements.firstOrNull { it.id == selectedId }
@@ -182,6 +216,8 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         fovPaint.color = Color.argb(38, 139, 92, 246)
     }
 
+    private fun pxPerCm(w: Float): Float = (w * 0.42f) / 30f
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val w = width.toFloat().coerceAtLeast(1f)
@@ -192,16 +228,30 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 if (mode == Mode.PLAYGROUND) {
-                    val hit = elements.asReversed().minByOrNull { hypot(it.x * w - x, it.y * h - y) }
-                    if (hit != null && hypot(hit.x * w - x, hit.y * h - y) < 88f) {
-                        draggingId = hit.id
-                        selectedId = hit.id
-                        dragOffsetX = hit.x * w - x
-                        dragOffsetY = hit.y * h - y
-                        onSelectionChanged?.invoke(hit)
-                        parent?.requestDisallowInterceptTouchEvent(true)
-                        invalidate()
-                        return true
+                    val hit = elements.asReversed().minByOrNull { el ->
+                        val cy = if (el.type == ElemType.OBJECT_ARROW) {
+                            el.y * h - el.heightCm * pxPerCm(w) * 0.9f
+                        } else {
+                            el.y * h
+                        }
+                        hypot(el.x * w - x, cy - y)
+                    }
+                    if (hit != null) {
+                        val hitCy = if (hit.type == ElemType.OBJECT_ARROW) {
+                            hit.y * h - hit.heightCm * pxPerCm(w) * 0.9f
+                        } else {
+                            hit.y * h
+                        }
+                        if (hypot(hit.x * w - x, hitCy - y) < 98f) {
+                            draggingId = hit.id
+                            selectedId = hit.id
+                            dragOffsetX = hit.x * w - x
+                            dragOffsetY = hit.y * h - y
+                            onSelectionChanged?.invoke(hit)
+                            parent?.requestDisallowInterceptTouchEvent(true)
+                            invalidate()
+                            return true
+                        }
                     }
                 } else if (mode == Mode.SOLVER) {
                     draggingSolverObj = true
@@ -213,11 +263,18 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             MotionEvent.ACTION_MOVE -> {
                 if (mode == Mode.PLAYGROUND && draggingId != -1) {
                     val elem = elements.firstOrNull { it.id == draggingId } ?: return false
-                    var nx = ((x + dragOffsetX) / w).coerceIn(0.05f, 0.95f)
-                    var ny = ((y + dragOffsetY) / h).coerceIn(0.08f, 0.92f)
+                    var nx = ((x + dragOffsetX) / w).coerceIn(0.06f, 0.94f)
+                    var ny = ((y + dragOffsetY) / h).coerceIn(0.14f, 0.92f)
+                    snappedAxis = false
+                    snappedGround = false
                     if (snapEnabled) {
-                        if (showPrincipalAxis && abs(ny - 0.50f) < 0.045f) ny = 0.50f
-                        if (showGround && abs(ny - 0.84f) < 0.045f) ny = 0.84f
+                        if (showPrincipalAxis && abs(ny - axisYNorm) < 0.065f) {
+                            ny = axisYNorm
+                            snappedAxis = true
+                        } else if (showGround && abs(ny - groundYNorm) < 0.065f) {
+                            ny = groundYNorm
+                            snappedGround = true
+                        }
                     }
                     elem.x = nx
                     elem.y = ny
@@ -231,7 +288,10 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 draggingId = -1
                 draggingSolverObj = false
+                snappedAxis = false
+                snappedGround = false
                 parent?.requestDisallowInterceptTouchEvent(false)
+                invalidate()
             }
         }
         return super.onTouchEvent(event)
@@ -239,8 +299,8 @@ class OpticsPlaygroundView @JvmOverloads constructor(
 
     private fun updateSolverDrag(touchX: Float, w: Float) {
         val cx = w * 0.50f
-        val pxPerCm = (w * 0.42f) / 30f
-        val dist = ((cx - touchX) / pxPerCm).coerceIn(2f, 38f)
+        val ppc = pxPerCm(w)
+        val dist = ((cx - touchX) / ppc).coerceIn(2f, 38f)
         solverObjDistCm = (round(dist * 2f) / 2f)
         onSolverDragged?.invoke(solverObjDistCm)
         invalidate()
@@ -253,7 +313,6 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         if (w <= 0f || h <= 0f) return
         refreshThemeColors()
 
-        // Background + subtle grid
         canvas.drawRect(0f, 0f, w, h, bgPaint)
         val step = (min(w, h) / 10f).coerceAtLeast(36f)
         var gx = step
@@ -269,17 +328,56 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         }
     }
 
+    /** Draw a sharp, clean arrow from (x, yBase) to (x, yTip) */
+    private fun drawSharpArrow(
+        canvas: Canvas,
+        x: Float,
+        yBase: Float,
+        yTip: Float,
+        color: Int,
+        dashed: Boolean,
+        labelBase: String,
+        labelTip: String
+    ) {
+        val dir = if (yTip < yBase) -1f else 1f
+        val shaftPaint = if (dashed) arrowDashedPaint else arrowSolidPaint
+        shaftPaint.color = color
+        canvas.drawLine(x, yBase, x, yTip, shaftPaint)
+
+        // Crisp filled triangle arrowhead
+        val headH = 22f
+        val headW = 11f
+        val headPath = Path().apply {
+            moveTo(x, yTip)
+            lineTo(x - headW, yTip - dir * headH)
+            lineTo(x + headW, yTip - dir * headH)
+            close()
+        }
+        fillPaint.color = color
+        canvas.drawPath(headPath, fillPaint)
+
+        val lPaint = smallTextPaint.apply { this.color = color; isFakeBoldText = true }
+        val baseOffset = if (dir < 0) 26f else -10f
+        val tipOffset = if (dir < 0) -12f else 28f
+        canvas.drawText(labelBase, x - 12f, yBase + baseOffset, lPaint)
+        canvas.drawText(labelTip, x - 12f, yTip + tipOffset, lPaint)
+        lPaint.isFakeBoldText = false
+    }
+
     private fun drawPlayground(canvas: Canvas, w: Float, h: Float) {
-        val minDim = min(w, h)
+        val axisY = h * axisYNorm
+        val groundY = h * groundYNorm
+        val ppc = pxPerCm(w)
+
         if (showPrincipalAxis) {
-            val ay = h * 0.50f
-            canvas.drawLine(0f, ay, w, ay, axisPaint)
-            canvas.drawText(if (LangManager.isEnglish) "Axis" else "Trục chính", 14f, ay - 10f, smallTextPaint)
+            axisPaint.color = if (snappedAxis) Color.parseColor("#10B981") else ContextCompat.getColor(context, R.color.canvas_tick)
+            canvas.drawLine(0f, axisY, w, axisY, axisPaint)
+            canvas.drawText(if (LangManager.isEnglish) "Axis" else "Trục chính", 14f, axisY - 10f, smallTextPaint)
         }
         if (showGround) {
-            val gy = h * 0.84f
-            canvas.drawLine(0f, gy, w, gy, groundPaint)
-            canvas.drawText(if (LangManager.isEnglish) "Ground" else "Mặt đất", 14f, gy - 10f, smallTextPaint)
+            groundPaint.color = if (snappedGround) Color.parseColor("#10B981") else ContextCompat.getColor(context, R.color.canvas_stroke)
+            canvas.drawLine(0f, groundY, w, groundY, groundPaint)
+            canvas.drawText(if (LangManager.isEnglish) "Ground" else "Mặt đất", 14f, groundY - 10f, smallTextPaint)
         }
 
         // Field of view cone from EYE to first FLAT_MIRROR
@@ -291,66 +389,122 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             }
         }
 
-        // Trace rays from all sources
-        val wavelengths = if (disperseWhiteLight) {
-            listOf(
-                Color.parseColor("#EF4444") to -0.04f,
-                Color.parseColor("#F59E0B") to -0.015f,
-                Color.parseColor("#10B981") to 0.0f,
-                Color.parseColor("#3B82F6") to 0.02f,
-                Color.parseColor("#8B5CF6") to 0.045f
-            )
+        // Clean image formation for first OBJECT_ARROW and nearest optical element to its right
+        val obj = elements.firstOrNull { it.type == ElemType.OBJECT_ARROW }
+        val optics = elements.filter {
+            it.type == ElemType.CONVEX_LENS ||
+                it.type == ElemType.CONCAVE_LENS ||
+                it.type == ElemType.FLAT_MIRROR ||
+                it.type == ElemType.CONCAVE_MIRROR ||
+                it.type == ElemType.CONVEX_MIRROR
+        }.sortedBy { it.x }
+
+        var readout = if (LangManager.isEnglish) {
+            "Tap \"+ Add Element\" or drag objects"
         } else {
-            listOf(Color.parseColor("#F59E0B") to 0f)
+            "Bấm \"+ Thêm quang cụ\" hoặc kéo vật thể"
         }
 
-        var rayCount = 0
-        for (src in elements) {
-            when (src.type) {
-                ElemType.SOURCE_POINT -> {
-                    val sx = src.x * w
-                    val sy = src.y * h
-                    val baseRad = Math.toRadians(src.angleDeg.toDouble())
-                    for (k in -3..3) {
-                        val ang = baseRad + Math.toRadians(k * 9.0)
-                        for ((color, dn) in wavelengths) {
-                            traceRay(canvas, w, h, sx, sy, cos(ang).toFloat(), sin(ang).toFloat(), color, dn, 0)
-                            rayCount++
-                        }
-                    }
+        if (obj != null && optics.isNotEmpty()) {
+            val opt = optics.firstOrNull { it.x >= obj.x } ?: optics.first()
+            val objX = obj.x * w
+            val objBaseY = obj.y * h
+            val objHpx = obj.heightCm * ppc * 1.85f
+            val objTipY = (objBaseY - objHpx).coerceIn(24f, h - 24f)
+
+            val optX = opt.x * w
+            val optY = opt.y * h
+            val dPx = abs(optX - objX).coerceAtLeast(8f)
+            val dCm = dPx / ppc
+
+            if (opt.type == ElemType.FLAT_MIRROR) {
+                // Plane mirror: virtual upright image symmetric across mirror
+                val imgX = optX + (optX - objX)
+                drawRaySegment(canvas, objX, objTipY, optX, objTipY, Color.parseColor("#F59E0B"), dashed = false)
+                drawRaySegment(canvas, optX, objTipY, imgX, objTipY, Color.parseColor("#8B5CF6"), dashed = true)
+                drawRaySegment(canvas, objX, objTipY, optX, optY, Color.parseColor("#06B6D4"), dashed = false)
+                drawRaySegment(canvas, optX, optY, imgX, objTipY, Color.parseColor("#06B6D4"), dashed = true)
+                drawSharpArrow(canvas, imgX, objBaseY, objTipY, Color.parseColor("#8B5CF6"), dashed = true, "A'", "B'")
+                readout = if (LangManager.isEnglish) {
+                    "Flat Mirror • d = %.1f cm • d' = -%.1f cm • h = %.1f cm • Virtual"
+                        .format(dCm, dCm, obj.heightCm)
+                } else {
+                    "Gương phẳng • d = %.1f cm • d' = -%.1f cm • h = %.1f cm • Ảnh ảo"
+                        .format(dCm, dCm, obj.heightCm)
                 }
-                ElemType.SOURCE_BEAM -> {
-                    val sx = src.x * w
-                    val sy = src.y * h
-                    val rad = Math.toRadians(src.angleDeg.toDouble())
-                    val dx = cos(rad).toFloat()
-                    val dy = sin(rad).toFloat()
-                    val nx = -dy
-                    val ny = dx
-                    val halfSpan = src.length * minDim * 0.5f
-                    for (k in -2..2) {
-                        val off = (k / 2f) * halfSpan
-                        for ((color, dn) in wavelengths) {
-                            traceRay(canvas, w, h, sx + nx * off, sy + ny * off, dx, dy, color, dn, 0)
-                            rayCount++
-                        }
+            } else {
+                val isLens = opt.type == ElemType.CONVEX_LENS || opt.type == ElemType.CONCAVE_LENS
+                val isConverging = opt.type == ElemType.CONVEX_LENS || opt.type == ElemType.CONCAVE_MIRROR
+                val fCm = if (isConverging) opt.focalCm else -opt.focalCm
+                val fPx = abs(fCm) * ppc
+
+                // Draw focal points F, F'
+                fillPaint.color = Color.parseColor("#EF4444")
+                canvas.drawCircle(optX - fPx, optY, 6f, fillPaint)
+                canvas.drawCircle(optX + fPx, optY, 6f, fillPaint)
+                smallTextPaint.color = Color.parseColor("#EF4444")
+                canvas.drawText("F", optX - fPx - 7f, optY + 28f, smallTextPaint)
+                canvas.drawText("F'", optX + fPx - 9f, optY + 28f, smallTextPaint)
+
+                val denom = (1f / fCm) - (1f / dCm)
+                if (abs(denom) < 0.005f) {
+                    readout = if (LangManager.isEnglish) "Image at ∞ (d = f)" else "Ảnh ở vô cực (d = f)"
+                } else {
+                    val dPrimeCm = 1f / denom
+                    val k = -dPrimeCm / dCm
+                    val imgHcm = obj.heightCm * k
+                    val imgX = if (isLens) optX + dPrimeCm * ppc else optX - dPrimeCm * ppc
+                    val imgTipY = (optY - (objTipY - optY) * k).let { raw ->
+                        if (optBaseDiff(objBaseY, optY) < 4f) optY - (objBaseY - objTipY) * k else raw
+                    }.coerceIn(22f, h - 22f)
+                    val isReal = dPrimeCm > 0f
+
+                    // Ray 1 (amber): parallel to axis -> focal point -> image tip
+                    drawRaySegment(canvas, objX, objTipY, optX, objTipY, Color.parseColor("#F59E0B"), dashed = false)
+                    drawRaySegment(canvas, optX, objTipY, imgX, imgTipY, Color.parseColor("#F59E0B"), dashed = !isReal)
+
+                    // Ray 2 (cyan): through optical center O -> image tip
+                    drawRaySegment(canvas, objX, objTipY, optX, optY, Color.parseColor("#06B6D4"), dashed = false)
+                    drawRaySegment(canvas, optX, optY, imgX, imgTipY, Color.parseColor("#06B6D4"), dashed = !isReal)
+
+                    // Draw image arrow (dashed if virtual!)
+                    val imgBaseY = if (abs(objBaseY - optY) < 4f) optY else objBaseY
+                    drawSharpArrow(canvas, imgX, imgBaseY, imgTipY, Color.parseColor("#8B5CF6"), dashed = !isReal, "A'", "B'")
+
+                    val nature = if (LangManager.isEnglish) {
+                        "${if (isReal) "Real" else "Virtual"} • ${if (k < 0) "Inverted" else "Upright"}"
+                    } else {
+                        "${if (isReal) "Ảnh thật" else "Ảnh ảo"} • ${if (k < 0) "Ngược chiều" else "Cùng chiều"}"
                     }
+                    readout = "d=%.1f • d'=%.1f • f=%.1f • k=%.2f • h'=%.1f cm • %s"
+                        .format(dCm, dPrimeCm, opt.focalCm, k, imgHcm, nature)
                 }
-                else -> Unit
+            }
+        } else if (obj != null) {
+            readout = if (LangManager.isEnglish) {
+                "Object AB • h = %.1f cm • Add a lens or mirror".format(obj.heightCm)
+            } else {
+                "Vật AB • h = %.1f cm • Thêm thấu kính hoặc gương".format(obj.heightCm)
             }
         }
 
-        // Draw all optical elements on top
+        // Draw all elements on top
         for (el in elements) {
-            drawElement(canvas, w, h, el, el.id == selectedId)
+            drawElement(canvas, w, h, el, el.id == selectedId, ppc)
         }
 
-        val info = if (LangManager.isEnglish) {
-            "Objects: ${elements.size} • Rays: $rayCount • Drag to move"
-        } else {
-            "Vật thể: ${elements.size} • Tia: $rayCount • Kéo để di chuyển"
-        }
-        onReadoutUpdated?.invoke(info)
+        onReadoutUpdated?.invoke(readout)
+    }
+
+    private fun optBaseDiff(a: Float, b: Float): Float = abs(a - b)
+
+    private fun drawRaySegment(
+        canvas: Canvas, x1: Float, y1: Float, x2: Float, y2: Float,
+        color: Int, dashed: Boolean
+    ) {
+        val p = if (dashed) rayDashedPaint else rayPaint
+        p.color = color
+        canvas.drawLine(x1, y1, x2, y2, p)
     }
 
     private fun drawMirrorFieldOfView(
@@ -365,10 +519,8 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val p1x = mx - tx * half; val p1y = my - ty * half
         val p2x = mx + tx * half; val p2y = my + ty * half
 
-        // Normal to mirror
         var nx = -ty; var ny = tx
         if ((ex - mx) * nx + (ey - my) * ny < 0f) { nx = -nx; ny = -ny }
-        // Mirror image of eye
         val dist = (ex - mx) * nx + (ey - my) * ny
         val imgX = ex - 2f * dist * nx
         val imgY = ey - 2f * dist * ny
@@ -376,7 +528,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         fun extend(ax: Float, ay: Float, bx: Float, by: Float): Pair<Float, Float> {
             val d = hypot(bx - ax, by - ay).coerceAtLeast(1f)
             val ux = (bx - ax) / d; val uy = (by - ay) / d
-            return (bx + ux * w * 1.2f) to (by + uy * w * 1.2f)
+            return (bx + ux * w * 1.1f) to (by + uy * w * 1.1f)
         }
         val (e1x, e1y) = extend(imgX, imgY, p1x, p1y)
         val (e2x, e2y) = extend(imgX, imgY, p2x, p2y)
@@ -389,139 +541,12 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             close()
         }
         canvas.drawPath(cone, fovPaint)
-        rayDashedPaint.color = Color.parseColor("#8B5CF6")
-        canvas.drawLine(imgX, imgY, p1x, p1y, rayDashedPaint)
-        canvas.drawLine(imgX, imgY, p2x, p2y, rayDashedPaint)
-        canvas.drawLine(p1x, p1y, e1x, e1y, rayDashedPaint)
-        canvas.drawLine(p2x, p2y, e2x, e2y, rayDashedPaint)
-        canvas.drawCircle(imgX, imgY, 7f, fillPaint.apply { color = Color.parseColor("#8B5CF6") })
-    }
-
-    private fun traceRay(
-        canvas: Canvas, w: Float, h: Float,
-        ox: Float, oy: Float, dx0: Float, dy0: Float,
-        color: Int, deltaN: Float, depth: Int
-    ) {
-        if (depth > 8) return
-        val len = hypot(dx0, dy0).coerceAtLeast(1e-5f)
-        val dx = dx0 / len; val dy = dy0 / len
-        val minDim = min(w, h)
-
-        var bestT = Float.MAX_VALUE
-        var hitEl: OpticsElement? = null
-        var hitX = 0f; var hitY = 0f
-        var hitNx = 0f; var hitNy = 0f
-        var hitSegPos = 0f // signed distance from element center
-
-        for (el in elements) {
-            if (el.type == ElemType.SOURCE_POINT || el.type == ElemType.SOURCE_BEAM || el.type == ElemType.EYE) continue
-            val cx = el.x * w; val cy = el.y * h
-            val half = el.length * minDim * 0.5f
-
-            if (el.type == ElemType.PRISM) {
-                val verts = prismVertices(cx, cy, el.length * minDim, el.prismAngleDeg, el.angleDeg)
-                for (i in 0 until 3) {
-                    val a = verts[i]; val b = verts[(i + 1) % 3]
-                    val hit = intersectSegment(ox, oy, dx, dy, a.x, a.y, b.x, b.y) ?: continue
-                    if (hit.first in 2f..bestT) {
-                        bestT = hit.first
-                        hitEl = el
-                        hitX = ox + dx * bestT; hitY = oy + dy * bestT
-                        val ex = b.x - a.x; val ey = b.y - a.y
-                        val elen = hypot(ex, ey).coerceAtLeast(1f)
-                        hitNx = -ey / elen; hitNy = ex / elen
-                    }
-                }
-            } else {
-                val rad = Math.toRadians((el.angleDeg + 90f).toDouble())
-                val tx = cos(rad).toFloat(); val ty = sin(rad).toFloat()
-                val p1x = cx - tx * half; val p1y = cy - ty * half
-                val p2x = cx + tx * half; val p2y = cy + ty * half
-                val hit = intersectSegment(ox, oy, dx, dy, p1x, p1y, p2x, p2y) ?: continue
-                if (hit.first in 2f..bestT) {
-                    bestT = hit.first
-                    hitEl = el
-                    hitX = ox + dx * bestT; hitY = oy + dy * bestT
-                    hitNx = -ty; hitNy = tx
-                    hitSegPos = (hitX - cx) * tx + (hitY - cy) * ty
-                }
-            }
-        }
-
-        rayPaint.color = color
-        if (hitEl == null) {
-            canvas.drawLine(ox, oy, ox + dx * w * 1.5f, oy + dy * w * 1.5f, rayPaint)
-            return
-        }
-
-        canvas.drawLine(ox, oy, hitX, hitY, rayPaint)
-
-        // Ensure normal opposes incoming ray
-        var nx = hitNx; var ny = hitNy
-        if (dx * nx + dy * ny > 0f) { nx = -nx; ny = -ny }
-        val dot = dx * nx + dy * ny
-
-        when (hitEl.type) {
-            ElemType.FLAT_MIRROR -> {
-                val rx = dx - 2f * dot * nx
-                val ry = dy - 2f * dot * ny
-                traceRay(canvas, w, h, hitX + rx * 2f, hitY + ry * 2f, rx, ry, color, deltaN, depth + 1)
-            }
-            ElemType.CONCAVE_MIRROR, ElemType.CONVEX_MIRROR -> {
-                val fPx = hitEl.focal * w
-                val sign = if (hitEl.type == ElemType.CONCAVE_MIRROR) -1f else 1f
-                val tx = -ny; val ty = nx
-                val slopeAngle = atan(sign * hitSegPos / (2f * fPx).coerceAtLeast(10f))
-                val cA = cos(slopeAngle); val sA = sin(slopeAngle)
-                val cnx = nx * cA - ny * sA
-                val cny = nx * sA + ny * cA
-                val ndot = dx * cnx + dy * cny
-                val rx = dx - 2f * ndot * cnx
-                val ry = dy - 2f * ndot * cny
-                traceRay(canvas, w, h, hitX + rx * 2f, hitY + ry * 2f, rx, ry, color, deltaN, depth + 1)
-            }
-            ElemType.CONVEX_LENS, ElemType.CONCAVE_LENS -> {
-                val fPx = hitEl.focal * w * (1f + deltaN * 1.6f)
-                val sign = if (hitEl.type == ElemType.CONVEX_LENS) -1f else 1f
-                val lensAngle = atan(sign * hitSegPos / fPx.coerceAtLeast(12f))
-                val cA = cos(lensAngle); val sA = sin(lensAngle)
-                val outX = dx * cA - dy * sA
-                val outY = dx * sA + dy * cA
-                traceRay(canvas, w, h, hitX + outX * 2f, hitY + outY * 2f, outX, outY, color, deltaN, depth + 1)
-            }
-            ElemType.PRISM -> {
-                val nGlass = (hitEl.ior + deltaN).coerceIn(1.1f, 2.5f)
-                val entering = depth % 2 == 0
-                val ratio = if (entering) 1f / nGlass else nGlass
-                val cosI = (-dot).coerceIn(0f, 1f)
-                val sin2T = ratio * ratio * (1f - cosI * cosI)
-                if (sin2T > 1f) {
-                    // Total internal reflection
-                    val rx = dx - 2f * dot * nx
-                    val ry = dy - 2f * dot * ny
-                    traceRay(canvas, w, h, hitX + rx * 2f, hitY + ry * 2f, rx, ry, color, deltaN, depth + 1)
-                } else {
-                    val cosT = sqrt(1f - sin2T)
-                    val tx = ratio * dx + (ratio * cosI - cosT) * nx
-                    val ty = ratio * dy + (ratio * cosI - cosT) * ny
-                    traceRay(canvas, w, h, hitX + tx * 2f, hitY + ty * 2f, tx, ty, color, deltaN, depth + 1)
-                }
-            }
-            else -> Unit
-        }
-    }
-
-    private fun intersectSegment(
-        ox: Float, oy: Float, dx: Float, dy: Float,
-        x1: Float, y1: Float, x2: Float, y2: Float
-    ): Pair<Float, Float>? {
-        val sx = x2 - x1; val sy = y2 - y1
-        val denom = dx * sy - dy * sx
-        if (abs(denom) < 1e-5f) return null
-        val t = ((x1 - ox) * sy - (y1 - oy) * sx) / denom
-        val u = ((x1 - ox) * dy - (y1 - oy) * dx) / denom
-        if (t > 0f && u in 0f..1f) return t to u
-        return null
+        drawRaySegment(canvas, imgX, imgY, p1x, p1y, Color.parseColor("#8B5CF6"), true)
+        drawRaySegment(canvas, imgX, imgY, p2x, p2y, Color.parseColor("#8B5CF6"), true)
+        drawRaySegment(canvas, p1x, p1y, e1x, e1y, Color.parseColor("#8B5CF6"), true)
+        drawRaySegment(canvas, p2x, p2y, e2x, e2y, Color.parseColor("#8B5CF6"), true)
+        fillPaint.color = Color.parseColor("#8B5CF6")
+        canvas.drawCircle(imgX, imgY, 7f, fillPaint)
     }
 
     private fun prismVertices(cx: Float, cy: Float, size: Float, apexDeg: Float, rotDeg: Float): Array<PointF> {
@@ -540,34 +565,34 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         }
     }
 
-    private fun drawElement(canvas: Canvas, w: Float, h: Float, el: OpticsElement, selected: Boolean) {
+    private fun drawElement(canvas: Canvas, w: Float, h: Float, el: OpticsElement, selected: Boolean, ppc: Float) {
         val cx = el.x * w; val cy = el.y * h
         val half = el.length * min(w, h) * 0.5f
 
+        val isSnapped = showPrincipalAxis && abs(el.y - axisYNorm) < 0.005f ||
+            showGround && abs(el.y - groundYNorm) < 0.005f
+
         if (selected) {
-            fillPaint.color = Color.argb(40, 139, 92, 246)
-            canvas.drawCircle(cx, cy, 42f, fillPaint)
+            fillPaint.color = Color.argb(38, 139, 92, 246)
+            val selY = if (el.type == ElemType.OBJECT_ARROW) cy - el.heightCm * ppc * 0.9f else cy
+            canvas.drawCircle(cx, selY, 36f, fillPaint)
         }
 
         when (el.type) {
-            ElemType.SOURCE_POINT -> {
-                fillPaint.color = Color.parseColor("#F59E0B")
-                canvas.drawCircle(cx, cy, 14f, fillPaint)
-                canvas.drawText("S", cx - 8f, cy - 22f, textPaint)
-            }
-            ElemType.SOURCE_BEAM -> {
-                canvas.save()
-                canvas.translate(cx, cy)
-                canvas.rotate(el.angleDeg)
-                fillPaint.color = Color.parseColor("#F59E0B")
-                canvas.drawRoundRect(-14f, -half, 6f, half, 8f, 8f, fillPaint)
-                canvas.restore()
+            ElemType.OBJECT_ARROW -> {
+                val tipY = (cy - el.heightCm * ppc * 1.85f).coerceIn(24f, h - 24f)
+                drawSharpArrow(canvas, cx, cy, tipY, Color.parseColor("#F59E0B"), dashed = false, "A", "B")
+                if (isSnapped) {
+                    fillPaint.color = Color.parseColor("#10B981")
+                    canvas.drawCircle(cx, cy, 6f, fillPaint)
+                }
             }
             ElemType.EYE -> {
                 elementPaint.color = Color.parseColor("#8B5CF6")
                 canvas.drawOval(cx - 22f, cy - 13f, cx + 22f, cy + 13f, elementPaint)
                 fillPaint.color = Color.parseColor("#8B5CF6")
                 canvas.drawCircle(cx, cy, 6f, fillPaint)
+                smallTextPaint.color = Color.parseColor("#8B5CF6")
                 canvas.drawText(if (LangManager.isEnglish) "Eye" else "Mắt", cx - 18f, cy - 20f, smallTextPaint)
             }
             ElemType.PRISM -> {
@@ -590,7 +615,6 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                     ElemType.CONVEX_LENS -> {
                         elementPaint.color = Color.parseColor("#06B6D4")
                         canvas.drawLine(0f, -half, 0f, half, elementPaint)
-                        // Outward arrowheads
                         canvas.drawLine(-10f, -half + 14f, 0f, -half, elementPaint)
                         canvas.drawLine(10f, -half + 14f, 0f, -half, elementPaint)
                         canvas.drawLine(-10f, half - 14f, 0f, half, elementPaint)
@@ -599,7 +623,6 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                     ElemType.CONCAVE_LENS -> {
                         elementPaint.color = Color.parseColor("#3B82F6")
                         canvas.drawLine(0f, -half, 0f, half, elementPaint)
-                        // Inward arrowheads
                         canvas.drawLine(-10f, -half - 10f, 0f, -half, elementPaint)
                         canvas.drawLine(10f, -half - 10f, 0f, -half, elementPaint)
                         canvas.drawLine(-10f, half + 10f, 0f, half, elementPaint)
@@ -617,17 +640,21 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                     }
                     ElemType.CONCAVE_MIRROR -> {
                         elementPaint.color = Color.parseColor("#10B981")
-                        val rect = RectF(-36f, -half, 18f, half)
-                        canvas.drawArc(rect, -75f, 150f, false, elementPaint)
+                        canvas.drawArc(RectF(-34f, -half, 18f, half), -75f, 150f, false, elementPaint)
                     }
                     ElemType.CONVEX_MIRROR -> {
                         elementPaint.color = Color.parseColor("#10B981")
-                        val rect = RectF(-18f, -half, 36f, half)
-                        canvas.drawArc(rect, 105f, 150f, false, elementPaint)
+                        canvas.drawArc(RectF(-18f, -half, 34f, half), 105f, 150f, false, elementPaint)
                     }
                     else -> Unit
                 }
                 canvas.restore()
+                if (isSnapped) {
+                    fillPaint.color = Color.parseColor("#10B981")
+                    canvas.drawCircle(cx, cy, 6f, fillPaint)
+                }
+                smallTextPaint.color = ContextCompat.getColor(context, R.color.canvas_text_muted)
+                canvas.drawText("O", cx + 10f, cy + 24f, smallTextPaint)
             }
         }
     }
@@ -635,10 +662,8 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     private fun drawRefraction(canvas: Canvas, w: Float, h: Float) {
         val midY = h * 0.48f
         val midX = w * 0.50f
-        // Lower medium tint
         fillPaint.color = Color.argb(42, 6, 182, 212)
         canvas.drawRect(0f, midY, w, h, fillPaint)
-        // Interface & normal
         groundPaint.color = Color.parseColor("#06B6D4")
         canvas.drawLine(0f, midY, w, midY, groundPaint)
         canvas.drawLine(midX, 20f, midX, h - 20f, axisPaint)
@@ -656,35 +681,23 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val srcX = midX - (tan(iRad) * refSourceHeight * scale).toFloat().coerceIn(-w * 0.45f, w * 0.45f)
         val srcY = (midY - refSourceHeight * scale).coerceAtLeast(24f)
 
-        // Incoming ray
         rayPaint.color = Color.parseColor("#F59E0B")
         if (refSourceKind == SourceKind.BEAM) {
-            for (off in listOf(-26f, 0f, 26f)) {
-                canvas.drawLine(srcX + off, srcY, midX + off, midY, rayPaint)
-            }
-        } else {
-            canvas.drawLine(srcX, srcY, midX, midY, rayPaint)
-        }
+            for (off in listOf(-26f, 0f, 26f)) canvas.drawLine(srcX + off, srcY, midX + off, midY, rayPaint)
+        } else canvas.drawLine(srcX, srcY, midX, midY, rayPaint)
         if (refSourceKind == SourceKind.POINT) {
             fillPaint.color = Color.parseColor("#F59E0B")
             canvas.drawCircle(srcX, srcY, 10f, fillPaint)
         }
 
-        // Reflected ray
-        val reflX = midX + (midX - srcX)
-        val reflY = srcY
-        rayDashedPaint.color = Color.parseColor("#EF4444")
-        canvas.drawLine(midX, midY, reflX, reflY, rayDashedPaint)
-
+        drawRaySegment(canvas, midX, midY, midX + (midX - srcX), srcY, Color.parseColor("#EF4444"), true)
         val lenInc = hypot(refSourceHeight, (refSourceHeight * tan(iRad)).toFloat())
         if (isTIR) {
             val crit = Math.toDegrees(asin((refN2 / refN1).coerceIn(0f, 1f).toDouble()))
-            val msg = if (LangManager.isEnglish) {
-                "Total Internal Reflection! (i_c = %.1f°) • L₁ = %.2f cm".format(crit, lenInc)
-            } else {
-                "Phản xạ toàn phần! (i_gh = %.1f°) • L₁ = %.2f cm".format(crit, lenInc)
-            }
-            onReadoutUpdated?.invoke(msg)
+            onReadoutUpdated?.invoke(
+                if (LangManager.isEnglish) "TIR! (i_c=%.1f°) • L₁=%.2f cm".format(crit, lenInc)
+                else "Phản xạ toàn phần! (i_gh=%.1f°) • L₁=%.2f cm".format(crit, lenInc)
+            )
         } else {
             val bottomY = (midY + refDepth * scale).coerceAtMost(h - 18f)
             val shadowX = (tan(rRad) * refDepth).toFloat()
@@ -696,22 +709,14 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                 for (off in listOf(-26f, 0f, 26f)) {
                     canvas.drawLine(midX + off, midY, (endX + off).coerceAtMost(w - 10f), bottomY, rayPaint)
                 }
-            } else {
-                canvas.drawLine(midX, midY, endX, bottomY, rayPaint)
-            }
-            // Highlight bottom shadow segment
+            } else canvas.drawLine(midX, midY, endX, bottomY, rayPaint)
             canvas.drawLine(midX, bottomY, endX, bottomY, Paint().apply {
-                color = Color.parseColor("#8B5CF6")
-                strokeWidth = 8f
+                color = Color.parseColor("#8B5CF6"); strokeWidth = 8f
             })
-            val msg = if (LangManager.isEnglish) {
-                "i = %.1f° • r = %.1f° • Shadow = %.2f cm • L₁ = %.2f • L₂ = %.2f cm • d' = %.2f cm"
-                    .format(refIncidenceDeg, rDeg, shadowX, lenInc, lenRef, apparentDepth)
-            } else {
-                "i = %.1f° • r = %.1f° • Bóng = %.2f cm • L₁ = %.2f • L₂ = %.2f cm • d' = %.2f cm"
-                    .format(refIncidenceDeg, rDeg, shadowX, lenInc, lenRef, apparentDepth)
-            }
-            onReadoutUpdated?.invoke(msg)
+            onReadoutUpdated?.invoke(
+                if (LangManager.isEnglish) "i=%.1f° • r=%.1f° • Shadow=%.2f cm • L₁=%.2f • L₂=%.2f • d'=%.2f cm".format(refIncidenceDeg, rDeg, shadowX, lenInc, lenRef, apparentDepth)
+                else "i=%.1f° • r=%.1f° • Bóng=%.2f cm • L₁=%.2f • L₂=%.2f • d'=%.2f cm".format(refIncidenceDeg, rDeg, shadowX, lenInc, lenRef, apparentDepth)
+            )
         }
     }
 
@@ -720,28 +725,20 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val size = min(w, h) * 0.68f
         val verts = prismVertices(cx, cy, size, prismApexDeg, 0f)
         val path = Path().apply {
-            moveTo(verts[0].x, verts[0].y)
-            lineTo(verts[1].x, verts[1].y)
-            lineTo(verts[2].x, verts[2].y)
-            close()
+            moveTo(verts[0].x, verts[0].y); lineTo(verts[1].x, verts[1].y); lineTo(verts[2].x, verts[2].y); close()
         }
         canvas.drawPath(path, prismFillPaint)
         elementPaint.color = Color.parseColor("#06B6D4")
         canvas.drawPath(path, elementPaint)
 
-        // Compute entry point on left face midpoint
         val pInX = (verts[0].x + verts[1].x) * 0.5f
         val pInY = (verts[0].y + verts[1].y) * 0.5f
         val faceRad = atan2(verts[1].y - verts[0].y, verts[1].x - verts[0].x)
-        val n1Rad = faceRad + Math.PI / 2.0 // outward left normal is +pi/2? verify: verts[0] top -> verts[1] bottom-left
+        val n1Rad = faceRad + Math.PI / 2.0
         val nx1 = -cos(n1Rad).toFloat(); val ny1 = -sin(n1Rad).toFloat()
         val i1Rad = Math.toRadians(prismIncidenceDeg.toDouble())
-
         val inAng = atan2(ny1.toDouble(), nx1.toDouble()) + i1Rad
-        val srcX = pInX - (cos(inAng) * w * 0.35f).toFloat()
-        val srcY = pInY - (sin(inAng) * w * 0.35f).toFloat()
-        rayPaint.color = Color.parseColor("#F8FAFC")
-        canvas.drawLine(srcX, srcY, pInX, pInY, rayPaint)
+        drawRaySegment(canvas, pInX - (cos(inAng) * w * 0.35f).toFloat(), pInY - (sin(inAng) * w * 0.35f).toFloat(), pInX, pInY, Color.parseColor("#94A3B8"), false)
 
         val bands = if (prismDisperse) {
             listOf(
@@ -759,37 +756,37 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             val r1 = asin((sin(i1Rad) / n).coerceIn(-1.0, 1.0))
             val r2 = Math.toRadians(prismApexDeg.toDouble()) - r1
             val sinI2 = n * sin(r2)
-            // Trace ray inside prism to right face
             val insideAng = atan2(ny1.toDouble(), nx1.toDouble()) + Math.PI + r1
             val idx = cos(insideAng).toFloat(); val idy = sin(insideAng).toFloat()
             val hit = intersectSegment(pInX, pInY, idx, idy, verts[0].x, verts[0].y, verts[2].x, verts[2].y)
             val pOutX = if (hit != null) pInX + idx * hit.first else pInX + idx * size * 0.5f
             val pOutY = if (hit != null) pInY + idy * hit.first else pInY + idy * size * 0.5f
-
-            rayPaint.color = col
-            canvas.drawLine(pInX, pInY, pOutX, pOutY, rayPaint)
-
+            drawRaySegment(canvas, pInX, pInY, pOutX, pOutY, col, false)
             if (abs(sinI2) <= 1.0) {
                 val i2 = asin(sinI2)
                 val D = Math.toDegrees(i1Rad + i2) - prismApexDeg
                 val outAng = atan2(verts[2].y - verts[0].y, verts[2].x - verts[0].x) - Math.PI / 2.0 + i2
-                val ex = pOutX + (cos(outAng) * w * 0.45f).toFloat()
-                val ey = pOutY + (sin(outAng) * w * 0.45f).toFloat()
-                canvas.drawLine(pOutX, pOutY, ex, ey, rayPaint)
-                if (dn == 0f) {
-                    summary = "r₁=%.1f° • r₂=%.1f° • i₂=%.1f° • D=%.1f°"
-                        .format(Math.toDegrees(r1), Math.toDegrees(r2), Math.toDegrees(i2), D)
-                }
-            } else if (dn == 0f) {
-                summary = if (LangManager.isEnglish) "TIR inside prism!" else "Phản xạ toàn phần trong lăng kính!"
-            }
+                drawRaySegment(canvas, pOutX, pOutY, pOutX + (cos(outAng) * w * 0.45f).toFloat(), pOutY + (sin(outAng) * w * 0.45f).toFloat(), col, false)
+                if (dn == 0f) summary = "r₁=%.1f° • r₂=%.1f° • i₂=%.1f° • D=%.1f°".format(Math.toDegrees(r1), Math.toDegrees(r2), Math.toDegrees(i2), D)
+            } else if (dn == 0f) summary = if (LangManager.isEnglish) "TIR inside prism!" else "Phản xạ toàn phần!"
         }
         onReadoutUpdated?.invoke(summary)
     }
 
+    private fun intersectSegment(ox: Float, oy: Float, dx: Float, dy: Float, x1: Float, y1: Float, x2: Float, y2: Float): Pair<Float, Float>? {
+        val sx = x2 - x1; val sy = y2 - y1
+        val denom = dx * sy - dy * sx
+        if (abs(denom) < 1e-5f) return null
+        val t = ((x1 - ox) * sy - (y1 - oy) * sx) / denom
+        val u = ((x1 - ox) * dy - (y1 - oy) * dx) / denom
+        if (t > 0f && u in 0f..1f) return t to u
+        return null
+    }
+
     private fun drawSolverMode(canvas: Canvas, w: Float, h: Float) {
         val cx = w * 0.50f; val cy = h * 0.55f
-        val pxPerCm = (w * 0.42f) / 30f
+        val ppc = pxPerCm(w)
+        axisPaint.color = ContextCompat.getColor(context, R.color.canvas_tick)
         canvas.drawLine(0f, cy, w, cy, axisPaint)
 
         val isLens = solverType == SolverType.CONVEX_LENS || solverType == SolverType.CONCAVE_LENS
@@ -798,32 +795,21 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val d = solverObjDistCm.coerceAtLeast(1f)
         val halfLen = h * 0.36f
 
-        // Draw lens or mirror at center
         elementPaint.color = if (isLens) Color.parseColor("#06B6D4") else Color.parseColor("#10B981")
         canvas.drawLine(cx, cy - halfLen, cx, cy + halfLen, elementPaint)
 
-        // Mark focal points
-        val fPx = abs(f) * pxPerCm
+        val fPx = abs(f) * ppc
         fillPaint.color = Color.parseColor("#EF4444")
-        canvas.drawCircle(cx - fPx, cy, 7f, fillPaint)
-        canvas.drawCircle(cx + fPx, cy, 7f, fillPaint)
-        canvas.drawText("F", cx - fPx - 8f, cy + 32f, smallTextPaint)
-        canvas.drawText("F'", cx + fPx - 8f, cy + 32f, smallTextPaint)
+        canvas.drawCircle(cx - fPx, cy, 6f, fillPaint)
+        canvas.drawCircle(cx + fPx, cy, 6f, fillPaint)
+        smallTextPaint.color = Color.parseColor("#EF4444")
+        canvas.drawText("F", cx - fPx - 8f, cy + 28f, smallTextPaint)
+        canvas.drawText("F'", cx + fPx - 8f, cy + 28f, smallTextPaint)
 
-        // Draw object AB
-        val objX = cx - d * pxPerCm
-        val objH = solverObjHeightCm * pxPerCm * 1.8f
-        val objTopY = (cy - objH).coerceIn(24f, cy - 20f)
-        val objPaint = Paint().apply {
-            color = Color.parseColor("#F59E0B")
-            strokeWidth = 6f
-            strokeCap = Paint.Cap.ROUND
-        }
-        canvas.drawLine(objX, cy, objX, objTopY, objPaint)
-        canvas.drawText("A", objX - 10f, cy + 30f, textPaint)
-        canvas.drawText("B", objX - 10f, objTopY - 12f, textPaint)
+        val objX = cx - d * ppc
+        val objTopY = (cy - solverObjHeightCm * ppc * 1.85f).coerceIn(24f, cy - 20f)
+        drawSharpArrow(canvas, objX, cy, objTopY, Color.parseColor("#F59E0B"), dashed = false, "A", "B")
 
-        // Compute image distance d'
         val denom = (1f / f) - (1f / d)
         if (abs(denom) < 0.002f) {
             onReadoutUpdated?.invoke(if (LangManager.isEnglish) "Image at ∞ (d = f)" else "Ảnh ở vô cực (d = f)")
@@ -832,34 +818,22 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val dPrime = 1f / denom
         val k = -dPrime / d
         val imgH = solverObjHeightCm * k
-        val imgX = if (isLens) cx + dPrime * pxPerCm else cx - dPrime * pxPerCm
-        val imgTopY = (cy - imgH * pxPerCm * 1.8f).coerceIn(20f, h - 20f)
+        val imgX = if (isLens) cx + dPrime * ppc else cx - dPrime * ppc
+        val imgTopY = (cy - imgH * ppc * 1.85f).coerceIn(22f, h - 22f)
         val isReal = dPrime > 0f
 
-        // 2 principal rays
-        rayPaint.color = Color.parseColor("#F59E0B")
-        canvas.drawLine(objX, objTopY, cx, objTopY, rayPaint)
-        canvas.drawLine(cx, objTopY, imgX, imgTopY, if (isReal) rayPaint else rayDashedPaint.apply { color = Color.parseColor("#F59E0B") })
+        drawRaySegment(canvas, objX, objTopY, cx, objTopY, Color.parseColor("#F59E0B"), false)
+        drawRaySegment(canvas, cx, objTopY, imgX, imgTopY, Color.parseColor("#F59E0B"), !isReal)
+        drawRaySegment(canvas, objX, objTopY, cx, cy, Color.parseColor("#06B6D4"), false)
+        drawRaySegment(canvas, cx, cy, imgX, imgTopY, Color.parseColor("#06B6D4"), !isReal)
 
-        rayPaint.color = Color.parseColor("#06B6D4")
-        canvas.drawLine(objX, objTopY, cx, cy, rayPaint)
-        canvas.drawLine(cx, cy, imgX, imgTopY, if (isReal) rayPaint else rayDashedPaint.apply { color = Color.parseColor("#06B6D4") })
-
-        // Draw image A'B'
-        val imgPaint = Paint().apply {
-            color = Color.parseColor("#8B5CF6")
-            strokeWidth = 6f
-            if (!isReal) pathEffect = DashPathEffect(floatArrayOf(12f, 8f), 0f)
-        }
-        canvas.drawLine(imgX, cy, imgX, imgTopY, imgPaint)
-        canvas.drawText("A'", imgX - 12f, cy + 30f, smallTextPaint)
-        canvas.drawText("B'", imgX - 12f, imgTopY - 10f, smallTextPaint)
+        drawSharpArrow(canvas, imgX, cy, imgTopY, Color.parseColor("#8B5CF6"), dashed = !isReal, "A'", "B'")
 
         val nature = if (LangManager.isEnglish) {
             "${if (isReal) "Real" else "Virtual"} • ${if (k < 0) "Inverted" else "Upright"}"
         } else {
             "${if (isReal) "Ảnh thật" else "Ảnh ảo"} • ${if (k < 0) "Ngược chiều" else "Cùng chiều"}"
         }
-        onReadoutUpdated?.invoke("d' = %.1f cm • k = %.2f • h' = %.1f cm • %s".format(dPrime, k, imgH, nature))
+        onReadoutUpdated?.invoke("d'=%.1f cm • k=%.2f • h'=%.1f cm • %s".format(dPrime, k, imgH, nature))
     }
 }

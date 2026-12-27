@@ -10,6 +10,7 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
@@ -26,8 +27,10 @@ class PhysicsActivity : AppCompatActivity() {
     private lateinit var btnToggleAxis: MaterialButton
     private lateinit var btnToggleGround: MaterialButton
     private lateinit var btnToggleFov: MaterialButton
-    private lateinit var btnToggleDisperse: MaterialButton
 
+    private lateinit var tvSelectedName: TextView
+    private lateinit var tvHeightLabel: TextView
+    private lateinit var seekHeight: SeekBar
     private lateinit var tvAngleLabel: TextView
     private lateinit var seekAngle: SeekBar
     private lateinit var tvFocalLabel: TextView
@@ -116,21 +119,63 @@ class PhysicsActivity : AppCompatActivity() {
         }
     }
 
+    private fun elementLabel(type: OpticsPlaygroundView.ElemType): String = when (type) {
+        OpticsPlaygroundView.ElemType.OBJECT_ARROW -> LangManager.tr("Vật mũi tên AB")
+        OpticsPlaygroundView.ElemType.CONVEX_LENS -> LangManager.tr("Thấu kính hội tụ")
+        OpticsPlaygroundView.ElemType.CONCAVE_LENS -> LangManager.tr("Thấu kính phân kỳ")
+        OpticsPlaygroundView.ElemType.FLAT_MIRROR -> LangManager.tr("Gương phẳng")
+        OpticsPlaygroundView.ElemType.CONCAVE_MIRROR -> LangManager.tr("Gương cầu lõm")
+        OpticsPlaygroundView.ElemType.CONVEX_MIRROR -> LangManager.tr("Gương cầu lồi")
+        OpticsPlaygroundView.ElemType.PRISM -> LangManager.tr("Lăng kính")
+        OpticsPlaygroundView.ElemType.EYE -> LangManager.tr("Mắt (thị trường)")
+    }
+
+    private fun showAddElementDialog() {
+        val types = arrayOf(
+            OpticsPlaygroundView.ElemType.OBJECT_ARROW,
+            OpticsPlaygroundView.ElemType.CONVEX_LENS,
+            OpticsPlaygroundView.ElemType.CONCAVE_LENS,
+            OpticsPlaygroundView.ElemType.FLAT_MIRROR,
+            OpticsPlaygroundView.ElemType.CONCAVE_MIRROR,
+            OpticsPlaygroundView.ElemType.CONVEX_MIRROR,
+            OpticsPlaygroundView.ElemType.PRISM,
+            OpticsPlaygroundView.ElemType.EYE
+        )
+        val labels = types.map { elementLabel(it) }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(LangManager.tr("Thêm quang cụ"))
+            .setItems(labels) { _, which ->
+                opticsView.addElement(types[which])
+            }
+            .setNegativeButton(LangManager.tr("Hủy"), null)
+            .show()
+    }
+
     private fun setupPlaygroundControls() {
-        findViewById<MaterialButton>(R.id.btnAddConvexLens).setOnClickListener { opticsView.addElement(OpticsPlaygroundView.ElemType.CONVEX_LENS) }
-        findViewById<MaterialButton>(R.id.btnAddConcaveLens).setOnClickListener { opticsView.addElement(OpticsPlaygroundView.ElemType.CONCAVE_LENS) }
-        findViewById<MaterialButton>(R.id.btnAddFlatMirror).setOnClickListener { opticsView.addElement(OpticsPlaygroundView.ElemType.FLAT_MIRROR) }
-        findViewById<MaterialButton>(R.id.btnAddConcaveMirror).setOnClickListener { opticsView.addElement(OpticsPlaygroundView.ElemType.CONCAVE_MIRROR) }
-        findViewById<MaterialButton>(R.id.btnAddConvexMirror).setOnClickListener { opticsView.addElement(OpticsPlaygroundView.ElemType.CONVEX_MIRROR) }
-        findViewById<MaterialButton>(R.id.btnAddPrism).setOnClickListener { opticsView.addElement(OpticsPlaygroundView.ElemType.PRISM) }
-        findViewById<MaterialButton>(R.id.btnAddEye).setOnClickListener { opticsView.addElement(OpticsPlaygroundView.ElemType.EYE) }
-        findViewById<MaterialButton>(R.id.btnAddSourcePt).setOnClickListener { opticsView.addElement(OpticsPlaygroundView.ElemType.SOURCE_POINT) }
-        findViewById<MaterialButton>(R.id.btnAddSourceBeam).setOnClickListener { opticsView.addElement(OpticsPlaygroundView.ElemType.SOURCE_BEAM) }
+        findViewById<MaterialButton>(R.id.btnAddElement).setOnClickListener {
+            showAddElementDialog()
+        }
+
+        findViewById<MaterialButton>(R.id.btnOptDelete).setOnClickListener {
+            val removed = opticsView.deleteSelected()
+            Toast.makeText(
+                this,
+                if (removed) {
+                    if (LangManager.isEnglish) "Element deleted" else "Đã xóa quang cụ"
+                } else {
+                    if (LangManager.isEnglish) "Select an element first" else "Chưa chọn quang cụ để xóa"
+                },
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+
+        findViewById<MaterialButton>(R.id.btnOptDefault).setOnClickListener {
+            opticsView.loadDefaultPlayground()
+        }
 
         btnToggleAxis = findViewById(R.id.btnToggleAxis)
         btnToggleGround = findViewById(R.id.btnToggleGround)
         btnToggleFov = findViewById(R.id.btnToggleFov)
-        btnToggleDisperse = findViewById(R.id.btnToggleDisperse)
 
         btnToggleAxis.setOnClickListener {
             opticsView.showPrincipalAxis = !opticsView.showPrincipalAxis
@@ -144,15 +189,28 @@ class PhysicsActivity : AppCompatActivity() {
             opticsView.showFieldOfView = !opticsView.showFieldOfView
             stylePill(btnToggleFov, opticsView.showFieldOfView)
         }
-        btnToggleDisperse.setOnClickListener {
-            opticsView.disperseWhiteLight = !opticsView.disperseWhiteLight
-            stylePill(btnToggleDisperse, opticsView.disperseWhiteLight)
-        }
 
+        tvSelectedName = findViewById(R.id.tvOptSelectedName)
+        tvHeightLabel = findViewById(R.id.tvOptHeightLabel)
+        seekHeight = findViewById(R.id.seekOptHeight)
         tvAngleLabel = findViewById(R.id.tvOptAngleLabel)
         seekAngle = findViewById(R.id.seekOptAngle)
         tvFocalLabel = findViewById(R.id.tvOptFocalLabel)
         seekFocal = findViewById(R.id.seekOptFocal)
+
+        seekHeight.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                if (suppressSeek) return
+                val el = opticsView.getSelected() ?: return
+                if (el.type == OpticsPlaygroundView.ElemType.OBJECT_ARROW) {
+                    el.heightCm = 1.0f + p / 10f
+                    tvHeightLabel.text = (if (LangManager.isEnglish) "Object height h: %.1f cm" else "Chiều cao vật h: %.1f cm").format(el.heightCm)
+                    opticsView.invalidate()
+                }
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) = Unit
+            override fun onStopTrackingTouch(sb: SeekBar?) = Unit
+        })
 
         seekAngle.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
@@ -176,34 +234,69 @@ class PhysicsActivity : AppCompatActivity() {
                     el.ior = 1.15f + (p / 100f) * 1.15f
                     tvFocalLabel.text = (if (LangManager.isEnglish) "Index n: %.2f" else "Chiết suất n: %.2f").format(el.ior)
                 } else {
-                    el.focal = 0.08f + (p / 100f) * 0.30f
-                    tvFocalLabel.text = (if (LangManager.isEnglish) "Focal f: %.0f%%" else "Tiêu cự f: %.0f%%").format(el.focal * 100f)
+                    el.focalCm = 4.0f + (p / 100f) * 26.0f
+                    tvFocalLabel.text = (if (LangManager.isEnglish) "Focal f: %.1f cm" else "Tiêu cự f: %.1f cm").format(el.focalCm)
                 }
                 opticsView.invalidate()
             }
             override fun onStartTrackingTouch(sb: SeekBar?) = Unit
             override fun onStopTrackingTouch(sb: SeekBar?) = Unit
         })
-
-        findViewById<MaterialButton>(R.id.btnOptDelete).setOnClickListener { opticsView.deleteSelected() }
-        findViewById<MaterialButton>(R.id.btnOptClear).setOnClickListener { opticsView.clearPlayground() }
-        findViewById<MaterialButton>(R.id.btnOptDefault).setOnClickListener { opticsView.loadDefaultPlayground() }
     }
 
     private fun syncSelectedSliders(el: OpticsPlaygroundView.OpticsElement?) {
         if (!::seekAngle.isInitialized) return
         suppressSeek = true
-        if (el != null) {
-            seekAngle.progress = (el.angleDeg.toInt() + 90).coerceIn(0, 180)
-            tvAngleLabel.text = if (LangManager.isEnglish) "Angle: ${el.angleDeg.toInt()}°" else "Góc xoay: ${el.angleDeg.toInt()}°"
+
+        if (el == null) {
+            tvSelectedName.text = if (LangManager.isEnglish) "Selected: None" else "Chưa chọn quang cụ"
+            tvHeightLabel.visibility = View.GONE
+            seekHeight.visibility = View.GONE
+            tvFocalLabel.visibility = View.GONE
+            seekFocal.visibility = View.GONE
+            tvAngleLabel.visibility = View.GONE
+            seekAngle.visibility = View.GONE
+            suppressSeek = false
+            return
+        }
+
+        val prefix = if (LangManager.isEnglish) "Selected: " else "Đang chọn: "
+        tvSelectedName.text = prefix + elementLabel(el.type)
+
+        val showHeight = el.type == OpticsPlaygroundView.ElemType.OBJECT_ARROW
+        val showFocal = el.type == OpticsPlaygroundView.ElemType.CONVEX_LENS ||
+            el.type == OpticsPlaygroundView.ElemType.CONCAVE_LENS ||
+            el.type == OpticsPlaygroundView.ElemType.CONCAVE_MIRROR ||
+            el.type == OpticsPlaygroundView.ElemType.CONVEX_MIRROR ||
+            el.type == OpticsPlaygroundView.ElemType.PRISM
+        val showAngle = el.type != OpticsPlaygroundView.ElemType.OBJECT_ARROW &&
+            el.type != OpticsPlaygroundView.ElemType.EYE
+
+        tvHeightLabel.visibility = if (showHeight) View.VISIBLE else View.GONE
+        seekHeight.visibility = if (showHeight) View.VISIBLE else View.GONE
+        tvFocalLabel.visibility = if (showFocal) View.VISIBLE else View.GONE
+        seekFocal.visibility = if (showFocal) View.VISIBLE else View.GONE
+        tvAngleLabel.visibility = if (showAngle) View.VISIBLE else View.GONE
+        seekAngle.visibility = if (showAngle) View.VISIBLE else View.GONE
+
+        if (showHeight) {
+            seekHeight.progress = ((el.heightCm - 1.0f) * 10f).toInt().coerceIn(0, 70)
+            tvHeightLabel.text = (if (LangManager.isEnglish) "Object height h: %.1f cm" else "Chiều cao vật h: %.1f cm").format(el.heightCm)
+        }
+        if (showFocal) {
             if (el.type == OpticsPlaygroundView.ElemType.PRISM) {
                 seekFocal.progress = (((el.ior - 1.15f) / 1.15f) * 100f).toInt().coerceIn(0, 100)
                 tvFocalLabel.text = (if (LangManager.isEnglish) "Index n: %.2f" else "Chiết suất n: %.2f").format(el.ior)
             } else {
-                seekFocal.progress = (((el.focal - 0.08f) / 0.30f) * 100f).toInt().coerceIn(0, 100)
-                tvFocalLabel.text = (if (LangManager.isEnglish) "Focal f: %.0f%%" else "Tiêu cự f: %.0f%%").format(el.focal * 100f)
+                seekFocal.progress = (((el.focalCm - 4.0f) / 26.0f) * 100f).toInt().coerceIn(0, 100)
+                tvFocalLabel.text = (if (LangManager.isEnglish) "Focal f: %.1f cm" else "Tiêu cự f: %.1f cm").format(el.focalCm)
             }
         }
+        if (showAngle) {
+            seekAngle.progress = (el.angleDeg.toInt() + 90).coerceIn(0, 180)
+            tvAngleLabel.text = if (LangManager.isEnglish) "Angle: ${el.angleDeg.toInt()}°" else "Góc xoay: ${el.angleDeg.toInt()}°"
+        }
+
         suppressSeek = false
     }
 

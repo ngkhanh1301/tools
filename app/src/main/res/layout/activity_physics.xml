@@ -209,275 +209,68 @@
                 android:orientation="vertical"
                 android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="THÊM QUANG CỤ"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:scrollbars="none">
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddConvexLens"
-                            android:layout_width="wrap_content"
-                            android:layout_height="38dp"
-                            android:layout_marginEnd="6dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="10dp"
-                            android:text="+ TK hội tụ"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12sp"
-                            app:backgroundTint="@color/btn_secondary"
-                            app:cornerRadius="10dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddConcaveLens"
-                            android:layout_width="wrap_content"
-                            android:layout_height="38dp"
-                            android:layout_marginEnd="6dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="10dp"
-                            android:text="+ TK phân kỳ"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12sp"
-                            app:backgroundTint="@color/btn_secondary"
-                            app:cornerRadius="10dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddFlatMirror"
-                            android:layout_width="wrap_content"
-                            android:layout_height="38dp"
-                            android:layout_marginEnd="6dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="10dp"
-                            android:text="+ Gương phẳng"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12sp"
-                            app:backgroundTint="@color/btn_secondary"
-                            app:cornerRadius="10dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddConcaveMirror"
-                            android:layout_width="wrap_content"
-                            android:layout_height="38dp"
-                            android:layout_marginEnd="6dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="10dp"
-                            android:text="+ Gương lõm"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12sp"
-                            app:backgroundTint="@color/btn_secondary"
-                            app:cornerRadius="10dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddConvexMirror"
-                            android:layout_width="wrap_content"
-                            android:layout_height="38dp"
-                            android:layout_marginEnd="6dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="10dp"
-                            android:text="+ Gương lồi"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12sp"
-                            app:backgroundTint="@color/btn_secondary"
-                            app:cornerRadius="10dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddPrism"
-                            android:layout_width="wrap_content"
-                            android:layout_height="38dp"
-                            android:layout_marginEnd="6dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="10dp"
-                            android:text="+ Lăng kính"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12sp"
-                            app:backgroundTint="@color/btn_secondary"
-                            app:cornerRadius="10dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddEye"
-                            android:layout_width="wrap_content"
-                            android:layout_height="38dp"
-                            android:layout_marginEnd="6dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="10dp"
-                            android:text="+ Mắt (thị trường)"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12sp"
-                            app:backgroundTint="@color/btn_secondary"
-                            app:cornerRadius="10dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddSourcePt"
-                            android:layout_width="wrap_content"
-                            android:layout_height="38dp"
-                            android:layout_marginEnd="6dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="10dp"
-                            android:text="+ Điểm sáng"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12sp"
-                            app:backgroundTint="@color/btn_secondary"
-                            app:cornerRadius="10dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddSourceBeam"
-                            android:layout_width="wrap_content"
-                            android:layout_height="38dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="10dp"
-                            android:text="+ Chùm tia"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12sp"
-                            app:backgroundTint="@color/btn_secondary"
-                            app:cornerRadius="10dp" />
-                    </LinearLayout>
-                </HorizontalScrollView>
-
-                <!-- Toggles -->
+                <!-- Clean Action Row: + Add Element, Delete, Reset -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
                     android:orientation="horizontal"
-                    android:weightSum="4">
+                    android:weightSum="3.5">
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnToggleAxis"
+                        android:id="@+id/btnAddElement"
                         android:layout_width="0dp"
-                        android:layout_height="36dp"
-                        android:layout_marginEnd="3dp"
-                        android:layout_weight="1"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1.5"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:paddingHorizontal="2dp"
-                        android:text="Trục chính"
+                        android:paddingHorizontal="6dp"
+                        android:text="+ Thêm quang cụ"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
-                        android:textSize="10.5sp"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
                         app:backgroundTint="#8B5CF6"
-                        app:cornerRadius="9dp" />
+                        app:cornerRadius="11dp" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnToggleGround"
+                        android:id="@+id/btnOptDelete"
                         android:layout_width="0dp"
-                        android:layout_height="36dp"
-                        android:layout_marginHorizontal="3dp"
+                        android:layout_height="42dp"
+                        android:layout_marginHorizontal="4dp"
                         android:layout_weight="1"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:paddingHorizontal="2dp"
-                        android:text="Mặt đất"
+                        android:paddingHorizontal="6dp"
+                        android:text="Xóa chọn"
+                        android:textAllCaps="false"
+                        android:textColor="#EF4444"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/btn_secondary"
+                        app:cornerRadius="11dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOptDefault"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="6dp"
+                        android:text="Đặt lại"
                         android:textAllCaps="false"
                         android:textColor="@color/text_primary"
-                        android:textSize="10.5sp"
+                        android:textSize="12sp"
                         app:backgroundTint="@color/btn_secondary"
-                        app:cornerRadius="9dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnToggleFov"
-                        android:layout_width="0dp"
-                        android:layout_height="36dp"
-                        android:layout_marginHorizontal="3dp"
-                        android:layout_weight="1"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:paddingHorizontal="2dp"
-                        android:text="Thị trường"
-                        android:textAllCaps="false"
-                        android:textColor="#FFFFFF"
-                        android:textSize="10.5sp"
-                        app:backgroundTint="#8B5CF6"
-                        app:cornerRadius="9dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnToggleDisperse"
-                        android:layout_width="0dp"
-                        android:layout_height="36dp"
-                        android:layout_marginStart="3dp"
-                        android:layout_weight="1"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:paddingHorizontal="2dp"
-                        android:text="Tán sắc"
-                        android:textAllCaps="false"
-                        android:textColor="@color/text_primary"
-                        android:textSize="10.5sp"
-                        app:backgroundTint="@color/btn_secondary"
-                        app:cornerRadius="9dp" />
+                        app:cornerRadius="11dp" />
                 </LinearLayout>
 
-                <!-- Selected element controls -->
-                <TextView
-                    android:id="@+id/tvOptAngleLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Góc xoay: 0°"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <SeekBar
-                    android:id="@+id/seekOptAngle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:max="180"
-                    android:progress="90" />
-
-                <TextView
-                    android:id="@+id/tvOptFocalLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Tiêu cự / Chiết suất"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <SeekBar
-                    android:id="@+id/seekOptFocal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:max="100"
-                    android:progress="40" />
-
+                <!-- Toggles -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -486,50 +279,122 @@
                     android:weightSum="3">
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnOptDelete"
+                        android:id="@+id/btnToggleAxis"
                         android:layout_width="0dp"
-                        android:layout_height="40dp"
+                        android:layout_height="36dp"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
-                        android:text="Xóa chọn"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingHorizontal="4dp"
+                        android:text="Trục chính"
                         android:textAllCaps="false"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp"
-                        app:backgroundTint="@color/btn_secondary"
-                        app:cornerRadius="10dp" />
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        app:backgroundTint="#8B5CF6"
+                        app:cornerRadius="9dp" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnOptClear"
+                        android:id="@+id/btnToggleGround"
                         android:layout_width="0dp"
-                        android:layout_height="40dp"
+                        android:layout_height="36dp"
                         android:layout_marginHorizontal="4dp"
                         android:layout_weight="1"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
-                        android:text="Xóa hết"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingHorizontal="4dp"
+                        android:text="Mặt đất"
                         android:textAllCaps="false"
                         android:textColor="@color/text_primary"
-                        android:textSize="12sp"
+                        android:textSize="11sp"
                         app:backgroundTint="@color/btn_secondary"
-                        app:cornerRadius="10dp" />
+                        app:cornerRadius="9dp" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnOptDefault"
+                        android:id="@+id/btnToggleFov"
                         android:layout_width="0dp"
-                        android:layout_height="40dp"
+                        android:layout_height="36dp"
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
-                        android:text="Mặc định"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingHorizontal="4dp"
+                        android:text="Thị trường"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
-                        android:textSize="12sp"
+                        android:textSize="11sp"
                         app:backgroundTint="#8B5CF6"
-                        app:cornerRadius="10dp" />
+                        app:cornerRadius="9dp" />
                 </LinearLayout>
+
+                <!-- Selected element controls -->
+                <TextView
+                    android:id="@+id/tvOptSelectedName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Đang chọn: Vật mũi tên AB"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvOptHeightLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Chiều cao vật h: 4.0 cm"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <SeekBar
+                    android:id="@+id/seekOptHeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="70"
+                    android:progress="30" />
+
+                <TextView
+                    android:id="@+id/tvOptFocalLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Tiêu cự f: 12.0 cm"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <SeekBar
+                    android:id="@+id/seekOptFocal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="100"
+                    android:progress="31"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvOptAngleLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Góc xoay: 0°"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <SeekBar
+                    android:id="@+id/seekOptAngle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="180"
+                    android:progress="90"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <!-- PANEL 1: REFRACTION (Lưỡng chất phẳng) -->
