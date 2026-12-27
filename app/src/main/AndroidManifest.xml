@@ -48,6 +48,11 @@
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            android:name=".PhysicsActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="false" />
+
+        <activity
             android:name=".ChessClockActivity"
             android:exported="false"
             android:screenOrientation="portrait" />

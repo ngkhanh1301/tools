@@ -1106,6 +1106,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
         setupV5Tools()
         setupMetronomeAndColorPicker()
+        findViewById<LinearLayout>(R.id.cardPhysics).setOnClickListener {
+            buzzClick(true)
+            startActivity(Intent(this, PhysicsActivity::class.java))
+        }
 
         updateLangToggleLabel()
         btnLangToggle.setOnClickListener {
