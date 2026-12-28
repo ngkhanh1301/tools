@@ -961,13 +961,17 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             if (bothSides) {
                 val ls = leftStages.lastOrNull()
                 val rs = rightStages.lastOrNull()
+                val lCm = if (leftTarget != null && rightTarget != null) {
+                    abs(rightTarget.nx - leftTarget.nx) * w / ppc
+                } else 0f
                 val m = listOf(
-                    ReadoutMetric("<i>d'</i><sub>T</sub>", ls?.let { "%.1f cm".format(it.imgDistCm) } ?: "∞", "#EC4899"),
-                    ReadoutMetric("<i>k</i><sub>T</sub>", ls?.let { "%.2f".format(it.k) } ?: "—", "#EC4899"),
-                    ReadoutMetric("<i>d'</i><sub>P</sub>", rs?.let { "%.1f cm".format(it.imgDistCm) } ?: "∞", "#06B6D4"),
-                    ReadoutMetric("<i>k</i><sub>P</sub>", rs?.let { "%.2f".format(it.k) } ?: "—", "#06B6D4")
+                    ReadoutMetric("<i>O₁O₂ = L</i>", "%.1f cm".format(lCm), "#8B5CF6"),
+                    ReadoutMetric("<i>d</i><sub><small>1</small></sub>", ls?.let { "%.1f cm".format(it.objDistCm) } ?: "—", "#EC4899"),
+                    ReadoutMetric("<i>d'</i><sub><small>1</small></sub>", ls?.let { "%.1f cm".format(it.imgDistCm) } ?: "∞", "#EC4899"),
+                    ReadoutMetric("<i>d</i><sub><small>2</small></sub>", rs?.let { "%.1f cm".format(it.objDistCm) } ?: "—", "#06B6D4"),
+                    ReadoutMetric("<i>d'</i><sub><small>2</small></sub>", rs?.let { "%.1f cm".format(it.imgDistCm) } ?: "∞", "#06B6D4")
                 )
-                val badge = if (LangManager.isEnglish) "Dual-side optics" else "Hệ quang cụ hai phía"
+                val badge = if (LangManager.isEnglish) "Dual-side optics • L = %.1f cm".format(lCm) else "Hệ quang cụ hai phía • L = %.1f cm".format(lCm)
                 onMetricsUpdated?.invoke(m, badge, "#8B5CF6")
             } else {
                 val stages = if (rightStages.isNotEmpty()) rightStages else leftStages
@@ -976,15 +980,25 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                     val nature = if (LangManager.isEnglish) {
                         "${if (finalSt.isReal) "Real image" else "Virtual image"} • ${if (finalSt.k < 0) "Inverted" else "Upright"}"
                     } else {
-                        "${if (finalSt.isReal) "Ảnh thật" else "Ảnh ảo"} • ${if (finalSt.k < 0) "Ngược chiều" else "Cùng chiều"}"
+                        if (LangManager.isEnglish) "${if (finalSt.isReal) "Real image" else "Virtual image"} • ${if (finalSt.k < 0) "Inverted" else "Upright"}" else "${if (finalSt.isReal) "Ảnh thật" else "Ảnh ảo"} • ${if (finalSt.k < 0) "Ngược chiều" else "Cùng chiều"}"
                     }
                     val badgeColor = if (finalSt.isReal) "#10B981" else "#A78BFA"
-                    val m = if (stages.size > 1) {
+                    val m = if (stages.size >= 2) {
+                        val st1 = stages[0]
+                        val st2 = stages[1]
+                        val dirSign = if (rightStages.isNotEmpty()) 1f else -1f
+                        val sortedOpt = nonObjElements
+                            .filter { it.type != ElemType.EYE && it.type != ElemType.PRISM }
+                            .filter { if (dirSign > 0f) it.nx > obj.nx + 0.005f else it.nx < obj.nx - 0.005f }
+                            .sortedBy { abs(it.nx - obj.nx) }
+                        val lCm = if (sortedOpt.size >= 2) abs(sortedOpt[1].nx - sortedOpt[0].nx) * w / ppc else 0f
                         listOf(
-                            ReadoutMetric("<i>d'</i>", "%.1f cm".format(finalSt.imgDistCm), "#A78BFA"),
-                            ReadoutMetric("<i>k</i>", "%.2f".format(finalSt.k), "#F59E0B"),
-                            ReadoutMetric("<i>h'</i>", "%.1f cm".format(finalSt.heightCm), "#06B6D4"),
-                            ReadoutMetric("<i>N</i>", "${stages.size}", "#10B981")
+                            ReadoutMetric("<i>O₁O₂ = L</i>", "%.1f cm".format(lCm), "#8B5CF6"),
+                            ReadoutMetric("<i>d</i><sub><small>1</small></sub>", "%.1f cm".format(st1.objDistCm), "#F59E0B"),
+                            ReadoutMetric("<i>d'</i><sub><small>1</small></sub>", "%.1f cm".format(st1.imgDistCm), "#EC4899"),
+                            ReadoutMetric("<i>d</i><sub><small>2</small></sub>", "%.1f cm".format(st2.objDistCm), "#06B6D4"),
+                            ReadoutMetric("<i>d'</i><sub><small>2</small></sub>", "%.1f cm".format(st2.imgDistCm), "#A78BFA"),
+                            ReadoutMetric("<i>k</i>", "%.2f".format(finalSt.k), "#10B981")
                         )
                     } else if (finalSt.isFlatMirror) {
                         listOf(
@@ -1569,7 +1583,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val nature = if (LangManager.isEnglish) {
             "${if (isReal) "Real image" else "Virtual image"} • ${if (k < 0) "Inverted" else "Upright"}"
         } else {
-            "${if (isReal) "Ảnh thật" else "Ảnh ảo"} • ${if (k < 0) "Ngược chiều" else "Cùng chiều"}"
+            if (LangManager.isEnglish) "${if (isReal) "Real image" else "Virtual image"} • ${if (k < 0) "Inverted" else "Upright"}" else "${if (isReal) "Ảnh thật" else "Ảnh ảo"} • ${if (k < 0) "Ngược chiều" else "Cùng chiều"}"
         }
         onMetricsUpdated?.invoke(
             listOf(

@@ -373,8 +373,8 @@ class MagnetFieldView @JvmOverloads constructor(
         // Bottom direction pill (always shown clearly!)
         val dirTxt = when {
             iAbs <= 0.05f -> if (LangManager.isEnglish) "No current (I = 0 A)" else "Không có dòng điện (I = 0 A)"
-            rightIsN -> if (LangManager.isEnglish) "Current I = %.1f A  (+ → N right)".format(iAbs) else "Dòng I = %.1f A  (+ trái → cực N phải)".format(iAbs)
-            else -> if (LangManager.isEnglish) "Current I = %.1f A  (+ ← N left)".format(iAbs) else "Dòng I = %.1f A  (+ phải → cực N trái)".format(iAbs)
+            rightIsN -> if (LangManager.isEnglish) "I = %.1f A • Front ↓ (N right)".format(iAbs) else "Dòng I = %.1f A • Mặt trước ↓ (cực N phải)".format(iAbs)
+            else -> if (LangManager.isEnglish) "I = %.1f A • Front ↑ (N left)".format(iAbs) else "Dòng I = %.1f A • Mặt trước ↑ (cực N trái)".format(iAbs)
         }
         drawChip(canvas, dirTxt, cx, h - 22f, amberI)
     }

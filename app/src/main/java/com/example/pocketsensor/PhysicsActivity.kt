@@ -221,35 +221,15 @@ class PhysicsActivity : AppCompatActivity() {
         allowSigned: Boolean = false,
         onApply: (Float) -> Unit
     ) {
-        val input = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or
-                (if (allowSigned) InputType.TYPE_NUMBER_FLAG_SIGNED else 0)
-            setText(if (currentValue % 1f == 0f) currentValue.toInt().toString() else "%.2f".format(currentValue))
-            setSelection(text.length)
-            setPadding(48, 32, 48, 24)
-        }
-        AlertDialog.Builder(this)
-            .setTitle(title)
-            .setMessage(
-                if (LangManager.isEnglish) "Range: $minVal – $maxVal"
-                else "Khoảng hợp lệ: $minVal – $maxVal"
-            )
-            .setView(input)
-            .setPositiveButton(if (LangManager.isEnglish) "Apply" else "Áp dụng") { _, _ ->
-                val raw = input.text.toString().replace(',', '.').toFloatOrNull()
-                if (raw == null || raw < minVal || raw > maxVal) {
-                    Toast.makeText(
-                        this,
-                        if (LangManager.isEnglish) "Enter a number between $minVal and $maxVal"
-                        else "Nhập số từ $minVal đến $maxVal nhé",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                } else {
-                    onApply(raw)
-                }
-            }
-            .setNegativeButton(LangManager.tr("Hủy"), null)
-            .show()
+        ModernInputDialog.showNumber(
+            context = this,
+            title = title,
+            currentValue = currentValue,
+            minVal = minVal,
+            maxVal = maxVal,
+            allowSigned = allowSigned,
+            onApply = onApply
+        )
     }
 
     private fun elementLabel(type: OpticsPlaygroundView.ElemType): String = when (type) {

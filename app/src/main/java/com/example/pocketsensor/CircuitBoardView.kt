@@ -160,6 +160,23 @@ class CircuitBoardView @JvmOverloads constructor(
 
     fun getSelected(): CircuitComp? = components.firstOrNull { it.id == selectedId }
 
+    fun getDisplayTag(comp: CircuitComp): String {
+        val base = when (comp.type) {
+            CompType.BATTERY -> "E"
+            CompType.RESISTOR -> "R"
+            CompType.RHEOSTAT -> "Rb"
+            CompType.BULB -> if (LangManager.isEnglish) "B" else "Đ"
+            CompType.SWITCH -> "K"
+            CompType.AMMETER -> "A"
+            CompType.VOLTMETER -> "V"
+            CompType.WIRE -> return ""
+        }
+        val same = components.filter { it.type == comp.type }
+        if (same.size <= 1) return base
+        val idx = same.indexOfFirst { it.id == comp.id } + 1
+        return "$base$idx"
+    }
+
     private fun padX(w: Float) = w * 0.10f
     private fun padY(h: Float) = h * 0.14f
     private fun cellW(w: Float) = (w - 2f * padX(w)) / (cols - 1)
@@ -499,7 +516,7 @@ class CircuitBoardView @JvmOverloads constructor(
                 canvas.drawLine(8f, -22f, 8f, 22f, wirePaint)
                 wirePaint.strokeWidth = 5f
                 canvas.restore()
-                drawLabel(canvas, "${c.voltageV.toInt()}V", mx, my + 34f, Color.parseColor("#EF4444"))
+                val eTag = getDisplayTag(c); drawLabel(canvas, "$eTag: ${c.voltageV.toInt()}V", mx, my + 34f, Color.parseColor("#EF4444"))
             }
             CompType.RESISTOR, CompType.RHEOSTAT -> {
                 canvas.drawLine(x1, y1, x1 + (x2 - x1) * 0.25f, y1 + (y2 - y1) * 0.25f, wirePaint)
@@ -515,7 +532,7 @@ class CircuitBoardView @JvmOverloads constructor(
                     canvas.drawLine(-10f, -22f, 10f, 18f, wirePaint)
                 }
                 canvas.restore()
-                drawLabel(canvas, "%.1fΩ".format(c.resistance), mx, my - 24f, Color.parseColor("#06B6D4"))
+                val rTag = getDisplayTag(c); drawLabel(canvas, "$rTag: %.1fΩ".format(c.resistance), mx, my - 24f, Color.parseColor("#06B6D4"))
             }
             CompType.BULB -> {
                 canvas.drawLine(x1, y1, x1 + (x2 - x1) * 0.35f, y1 + (y2 - y1) * 0.35f, wirePaint)
@@ -531,7 +548,7 @@ class CircuitBoardView @JvmOverloads constructor(
                 canvas.drawCircle(mx, my, 20f, wirePaint)
                 canvas.drawLine(mx - 12f, my - 12f, mx + 12f, my + 12f, wirePaint)
                 canvas.drawLine(mx - 12f, my + 12f, mx + 12f, my - 12f, wirePaint)
-                drawLabel(canvas, "%.1fW".format(c.liveP), mx, my - 28f, Color.parseColor("#F59E0B"))
+                val bTag = getDisplayTag(c); drawLabel(canvas, "$bTag: %.1fW".format(c.liveP), mx, my - 28f, Color.parseColor("#F59E0B"))
             }
             CompType.SWITCH -> {
                 canvas.drawLine(x1, y1, x1 + (x2 - x1) * 0.30f, y1 + (y2 - y1) * 0.30f, wirePaint)
@@ -547,7 +564,7 @@ class CircuitBoardView @JvmOverloads constructor(
                 fillPaint.color = wirePaint.color
                 canvas.drawCircle(s1x, s1y, 5f, fillPaint)
                 canvas.drawCircle(s2x, s2y, 5f, fillPaint)
-                drawLabel(canvas, "K", mx + 22f, my + 6f, wirePaint.color)
+                drawLabel(canvas, getDisplayTag(c), mx + 22f, my + 6f, wirePaint.color)
             }
             CompType.AMMETER, CompType.VOLTMETER -> {
                 val isA = c.type == CompType.AMMETER
@@ -562,7 +579,7 @@ class CircuitBoardView @JvmOverloads constructor(
                 val letter = if (isA) "A" else "V"
                 canvas.drawText(letter, mx - 7f, my + 7f, textPaint)
                 val valStr = if (isA) "%.2fA".format(abs(c.liveI)) else "%.1fV".format(c.liveU)
-                drawLabel(canvas, valStr, mx, my + 34f, col)
+                drawLabel(canvas, "${getDisplayTag(c)}: $valStr", mx, my + 34f, col)
             }
         }
 

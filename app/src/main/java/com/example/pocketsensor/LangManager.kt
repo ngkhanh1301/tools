@@ -692,8 +692,8 @@ object LangManager {
         "Nam châm" to "Magnet",
         "Ống dây" to "Solenoid",
         "Cảm ứng" to "Induction",
-        "Chiều +I (→)" to "Dir +I (→)",
-        "Chiều −I (←)" to "Dir −I (←)",
+        "Dòng ↓ (xuống)" to "Current ↓ (down)",
+        "Dòng ↑ (lên)" to "Current ↑ (up)",
         "Đảo cực nam châm (N ↔ S)" to "Flip Magnet Poles (N ↔ S)",
         "Kéo kim la bàn quanh nam châm" to "Drag the compass around the magnet"
     )

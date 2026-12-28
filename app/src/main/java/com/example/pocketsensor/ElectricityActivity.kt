@@ -294,7 +294,7 @@ class ElectricityActivity : AppCompatActivity() {
             tvSelectedTitle.text = if (en()) "No part selected" else "Chưa chọn linh kiện"
             return
         }
-        tvSelectedTitle.text = (if (en()) "Selected: " else "Đang chọn: ") + compTypeName(comp.type)
+        val tag = circuitBoard.getDisplayTag(comp); val suffix = if (tag.isNotEmpty()) " ($tag)" else ""; tvSelectedTitle.text = (if (en()) "Selected: " else "Đang chọn: ") + compTypeName(comp.type) + suffix
 
         when (comp.type) {
             CircuitBoardView.CompType.BATTERY -> {
@@ -384,19 +384,14 @@ class ElectricityActivity : AppCompatActivity() {
                 setStroke((1 * dp).toInt(), Color.parseColor("#8B5CF6"))
             }
             setOnClickListener {
-                val input = EditText(this@ElectricityActivity).apply {
-                    inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-                    setText(if (currentVal == currentVal.toInt().toFloat()) currentVal.toInt().toString() else currentVal.toString())
-                    selectAll()
-                }
-                AlertDialog.Builder(this@ElectricityActivity)
-                    .setTitle(label)
-                    .setView(input)
-                    .setPositiveButton(if (en()) "Apply" else "Áp dụng") { _, _ ->
-                        input.text.toString().replace(',', '.').toFloatOrNull()?.let(onCommit)
-                    }
-                    .setNegativeButton(if (en()) "Cancel" else "Hủy", null)
-                    .show()
+                ModernInputDialog.showNumber(
+                    context = this@ElectricityActivity,
+                    title = label,
+                    currentValue = currentVal,
+                    minVal = 0.05f,
+                    maxVal = 10000f,
+                    onApply = onCommit
+                )
             }
         }
         row.addView(tv)
