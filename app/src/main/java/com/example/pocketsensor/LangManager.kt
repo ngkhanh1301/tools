@@ -229,7 +229,7 @@ object LangManager {
         "hPa • Độ cao" to "hPa • Altitude",
         "Đo màu • Phối màu" to "Picker • Palette",
         "Phát & Dịch • Thư viện mã Morse" to "Send & Decode • Library",
-        "Test loa • Đẩy nước" to "Test • Water Eject",
+        "Thử loa • Đẩy nước" to "Test • Water Eject",
         "Chữ neon cuộn ngang" to "Scrolling Banner",
         "Bấm giờ • Phản xạ • Cờ vua" to "Cube • F1 • Chess",
         "Xu • Xúc xắc • Chọn số" to "Coin • Dice • Pick",

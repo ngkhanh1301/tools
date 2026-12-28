@@ -28,6 +28,12 @@ class MechanicsActivity : AppCompatActivity() {
     private lateinit var btnRun: MaterialButton
     private lateinit var btnReset: MaterialButton
     private lateinit var controlsCard: LinearLayout
+    private lateinit var gravZoomBar: View
+    private lateinit var sbGravZoom: SeekBar
+    private val metricLabelViews = mutableListOf<TextView>()
+    private val metricValueViews = mutableListOf<TextView>()
+    private var lastMetricCount = -1
+    private var syncingZoom = false
 
     private var currentTab = 0
     private var isLandscape = false
@@ -65,6 +71,35 @@ class MechanicsActivity : AppCompatActivity() {
         btnRun = findViewById(R.id.btnMechRun)
         btnReset = findViewById(R.id.btnMechReset)
         controlsCard = findViewById(R.id.mechControlsCard)
+        gravZoomBar = findViewById(R.id.gravZoomBar)
+        sbGravZoom = findViewById(R.id.sbGravZoom)
+        val btnZoomIn = findViewById<TextView>(R.id.btnGravZoomIn)
+        val btnZoomOut = findViewById<TextView>(R.id.btnGravZoomOut)
+
+        fun applyZoom(z: Float) {
+            val clamped = z.coerceIn(0.45f, 3.0f)
+            mechView.gravZoom = clamped
+            syncingZoom = true
+            sbGravZoom.progress = (((clamped - 0.45f) / 2.55f) * 255f).roundToInt().coerceIn(0, 255)
+            syncingZoom = false
+            mechView.invalidate()
+        }
+        sbGravZoom.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) {
+                if (!fromUser || syncingZoom) return
+                mechView.gravZoom = 0.45f + (p / 255f) * 2.55f
+                mechView.invalidate()
+            }
+            override fun onStartTrackingTouch(s: SeekBar?) {}
+            override fun onStopTrackingTouch(s: SeekBar?) {}
+        })
+        btnZoomIn.setOnClickListener { applyZoom(mechView.gravZoom + 0.25f) }
+        btnZoomOut.setOnClickListener { applyZoom(mechView.gravZoom - 0.25f) }
+        mechView.onGravZoomChanged = { z ->
+            syncingZoom = true
+            sbGravZoom.progress = (((z - 0.45f) / 2.55f) * 255f).roundToInt().coerceIn(0, 255)
+            syncingZoom = false
+        }
 
         val r1 = findViewById<LinearLayout>(R.id.mechMetricsRow1)
         val r2 = findViewById<LinearLayout>(R.id.mechMetricsRow2)
@@ -123,6 +158,7 @@ class MechanicsActivity : AppCompatActivity() {
             3 -> MechanicsView.Mode.GRAVITY
             else -> MechanicsView.Mode.PROJECTILE
         }
+        gravZoomBar.visibility = if (idx == 3) View.VISIBLE else View.GONE
         buildControls()
         updateRunButtonLabel()
     }
@@ -135,6 +171,19 @@ class MechanicsActivity : AppCompatActivity() {
         statusText: String,
         statusHex: String
     ) {
+        if (lastMetricCount == items.size && metricValueViews.size == items.size) {
+            items.forEachIndexed { i, m ->
+                metricLabelViews[i].text = Html.fromHtml(m.labelHtml, Html.FROM_HTML_MODE_COMPACT)
+                metricLabelViews[i].setTextColor(Color.parseColor(m.accentHex))
+                metricValueViews[i].text = m.value
+            }
+            tvStatus.text = statusText
+            tvStatus.setTextColor(Color.parseColor(statusHex))
+            return
+        }
+        lastMetricCount = items.size
+        metricLabelViews.clear()
+        metricValueViews.clear()
         row1.removeAllViews()
         row2.removeAllViews()
         val dp = resources.displayMetrics.density
@@ -184,6 +233,8 @@ class MechanicsActivity : AppCompatActivity() {
                 }
                 tile.addView(lbl)
                 tile.addView(v)
+                metricLabelViews.add(lbl)
+                metricValueViews.add(v)
                 target.addView(tile)
             }
         }

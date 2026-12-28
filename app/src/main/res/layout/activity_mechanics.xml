@@ -189,11 +189,75 @@
             android:paddingHorizontal="14dp"
             android:paddingBottom="24dp">
 
-            <com.example.pocketsensor.MechanicsView
-                android:id="@+id/mechanicsView"
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="295dp"
-                android:layout_marginBottom="10dp" />
+                android:layout_marginBottom="10dp">
+
+                <com.example.pocketsensor.MechanicsView
+                    android:id="@+id/mechanicsView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <!-- Left-side Zoom Bar for Gravity mode -->
+                <LinearLayout
+                    android:id="@+id/gravZoomBar"
+                    android:layout_width="36dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="start|center_vertical"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_card"
+                    android:alpha="0.92"
+                    android:elevation="4dp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingVertical="6dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/btnGravZoomIn"
+                        android:layout_width="30dp"
+                        android:layout_height="28dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:gravity="center"
+                        android:text="+"
+                        android:textColor="#10B981"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <FrameLayout
+                        android:layout_width="32dp"
+                        android:layout_height="120dp"
+                        android:layout_marginVertical="2dp">
+
+                        <SeekBar
+                            android:id="@+id/sbGravZoom"
+                            android:layout_width="120dp"
+                            android:layout_height="32dp"
+                            android:layout_gravity="center"
+                            android:max="255"
+                            android:progress="55"
+                            android:progressTint="#10B981"
+                            android:rotation="270"
+                            android:thumbTint="#10B981" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/btnGravZoomOut"
+                        android:layout_width="30dp"
+                        android:layout_height="28dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:gravity="center"
+                        android:text="−"
+                        android:textColor="#10B981"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </FrameLayout>
 
             <!-- LaTeX-style metric grid -->
             <LinearLayout

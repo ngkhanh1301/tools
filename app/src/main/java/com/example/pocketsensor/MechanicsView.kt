@@ -29,6 +29,20 @@ class MechanicsView @JvmOverloads constructor(
 
     var onMetricsUpdated: ((List<MechMetric>, String, String) -> Unit)? = null
     var onParamsChangedByTouch: (() -> Unit)? = null
+    var onGravZoomChanged: ((Float) -> Unit)? = null
+    private var lastMetricPostMs = 0L
+    private var metricPostPending = false
+
+    private fun postNotifyMetrics(force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!force && (metricPostPending || now - lastMetricPostMs < 90L)) return
+        metricPostPending = true
+        lastMetricPostMs = now
+        post {
+            metricPostPending = false
+            notifyMetrics()
+        }
+    }
 
     var isRunning: Boolean = false
         private set
@@ -94,6 +108,7 @@ class MechanicsView @JvmOverloads constructor(
         android.view.ScaleGestureDetector(context, object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScale(detector: android.view.ScaleGestureDetector): Boolean {
                 gravZoom = (gravZoom * detector.scaleFactor).coerceIn(0.45f, 3.0f)
+                onGravZoomChanged?.invoke(gravZoom)
                 invalidate()
                 return true
             }
@@ -220,6 +235,7 @@ class MechanicsView @JvmOverloads constructor(
         sparks.clear()
 
         gravZoom = 1.0f
+        onGravZoomChanged?.invoke(gravZoom)
         loadGravityPreset(gravPreset)
         notifyMetrics()
         invalidate()
@@ -347,12 +363,12 @@ class MechanicsView @JvmOverloads constructor(
                     projT += hDt
                     if (projY > projMaxH) projMaxH = projY
                     if (projY <= 0f && projT > 0.04f) {
-                        projY = 0f; projLanded = true; isRunning = false
+                        projY = 0f; projLanded = true; isRunning = false; postNotifyMetrics(force = true)
                         break
                     }
                 }
                 projTrail.add(projX to projY)
-                notifyMetrics()
+                postNotifyMetrics()
             }
             Mode.PENDULUM -> {
                 pendT += dt
@@ -366,7 +382,7 @@ class MechanicsView @JvmOverloads constructor(
                 }
                 waveHistory.addLast(value)
                 if (waveHistory.size > 110) waveHistory.removeFirst()
-                notifyMetrics()
+                postNotifyMetrics()
             }
             Mode.GRAVITY -> {
                 val gm = 18000f * gravMassScale
@@ -387,7 +403,7 @@ class MechanicsView @JvmOverloads constructor(
                     b.trail.addLast(b.x to b.y)
                     if (b.trail.size > 90) b.trail.removeFirst()
                 }
-                notifyMetrics()
+                postNotifyMetrics()
             }
             Mode.COLLISION -> {
                 val sub = 3; val hDt = dt / sub
@@ -419,7 +435,7 @@ class MechanicsView @JvmOverloads constructor(
                 if (colFlashAlpha > 0f) colFlashAlpha = (colFlashAlpha - dt * 2.8f).coerceAtLeast(0f)
                 sparks.forEach { it.x += it.vx * dt; it.y += it.vy * dt; it.life -= dt * 2.4f }
                 sparks.removeAll { it.life <= 0f }
-                notifyMetrics()
+                postNotifyMetrics()
             }
         }
     }
