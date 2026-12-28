@@ -83,7 +83,58 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     var showGround: Boolean = false
         set(value) { field = value; invalidate() }
     var snapEnabled: Boolean = true
-    var showFieldOfView: Boolean = true
+    var showFieldOfView: Boolean = false
+    var viewScale: Float = 1.0f
+    var viewPanX: Float = 0f
+    var viewPanY: Float = 0f
+    private val scaleDetector by lazy {
+        android.view.ScaleGestureDetector(context, object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(detector: android.view.ScaleGestureDetector): Boolean {
+                viewScale = (viewScale * detector.scaleFactor).coerceIn(0.55f, 2.5f)
+                invalidate()
+                return true
+            }
+        })
+    }
+
+    fun getD1Cm(): Float? {
+        val obj = elements.firstOrNull { it.type == ElemType.OBJECT_ARROW } ?: return null
+        val opt = elements.filter { it.type != ElemType.OBJECT_ARROW && it.type != ElemType.EYE && it.type != ElemType.PRISM }
+            .minByOrNull { abs(it.x - obj.x) } ?: return null
+        val w = width.toFloat().coerceAtLeast(360f)
+        val ppc = pxPerCm(w)
+        return abs(opt.x - obj.x) * w / ppc
+    }
+
+    fun setD1Cm(d1: Float) {
+        val obj = elements.firstOrNull { it.type == ElemType.OBJECT_ARROW } ?: return
+        val opt = elements.filter { it.type != ElemType.OBJECT_ARROW && it.type != ElemType.EYE && it.type != ElemType.PRISM }
+            .minByOrNull { abs(it.x - obj.x) } ?: return
+        val w = width.toFloat().coerceAtLeast(360f)
+        val ppc = pxPerCm(w)
+        val sign = if (opt.x >= obj.x) 1f else -1f
+        opt.x = (obj.x + sign * d1 * ppc / w).coerceIn(0.08f, 0.92f)
+        invalidate()
+    }
+
+    fun getLCm(): Float? {
+        val opts = elements.filter { it.type != ElemType.OBJECT_ARROW && it.type != ElemType.EYE && it.type != ElemType.PRISM }
+            .sortedBy { it.x }
+        if (opts.size < 2) return null
+        val w = width.toFloat().coerceAtLeast(360f)
+        val ppc = pxPerCm(w)
+        return abs(opts[1].x - opts[0].x) * w / ppc
+    }
+
+    fun setLCm(lCm: Float) {
+        val opts = elements.filter { it.type != ElemType.OBJECT_ARROW && it.type != ElemType.EYE && it.type != ElemType.PRISM }
+            .sortedBy { it.x }
+        if (opts.size < 2) return
+        val w = width.toFloat().coerceAtLeast(360f)
+        val ppc = pxPerCm(w)
+        opts[1].x = (opts[0].x + lCm * ppc / w).coerceIn(0.08f, 0.94f)
+        invalidate()
+    }
         set(value) { field = value; invalidate() }
 
     val elements = mutableListOf<OpticsElement>()
@@ -157,7 +208,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     private val selectBoxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2.6f
-        color = Color.parseColor("#8B5CF6")
+        color = Color.parseColor("#10B981")
         pathEffect = DashPathEffect(floatArrayOf(9f, 7f), 0f)
     }
     private val arrowSolidPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -208,6 +259,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     }
 
     fun loadDefaultPlayground() {
+        viewScale = 1.0f; viewPanX = 0f; viewPanY = 0f
         elements.clear()
         nextId = 1
         elements.add(
@@ -875,7 +927,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
 
         stages.forEachIndexed { idx, st ->
             val isFinal = idx == stages.lastIndex
-            val col = if (isFinal) Color.parseColor("#8B5CF6") else Color.parseColor("#A78BFA")
+            val col = if (isFinal) Color.parseColor("#10B981") else Color.parseColor("#34D399")
             val alpha = if (isFinal) 255 else 155
             val tag = if (stages.size == 1 && sideLabel.isEmpty()) "" else if (stages.size == 1) sideLabel else "$sideLabel${idx + 1}"
             if (st.x in -40f..(w + 40f) && st.tipX in -40f..(w + 40f)) {
@@ -965,14 +1017,14 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                     abs(rightTarget.x - leftTarget.x) * w / ppc
                 } else 0f
                 val m = listOf(
-                    ReadoutMetric("<i>O₁O₂ = L</i>", "%.1f cm".format(lCm), "#8B5CF6"),
+                    ReadoutMetric("<i>O₁O₂ = L</i>", "%.1f cm".format(lCm), "#10B981"),
                     ReadoutMetric("<i>d</i><sub><small>1</small></sub>", ls?.let { "%.1f cm".format(it.objDistCm) } ?: "—", "#EC4899"),
                     ReadoutMetric("<i>d'</i><sub><small>1</small></sub>", ls?.let { "%.1f cm".format(it.imgDistCm) } ?: "∞", "#EC4899"),
                     ReadoutMetric("<i>d</i><sub><small>2</small></sub>", rs?.let { "%.1f cm".format(it.objDistCm) } ?: "—", "#06B6D4"),
                     ReadoutMetric("<i>d'</i><sub><small>2</small></sub>", rs?.let { "%.1f cm".format(it.imgDistCm) } ?: "∞", "#06B6D4")
                 )
                 val badge = if (LangManager.isEnglish) "Dual-side optics • L = %.1f cm".format(lCm) else "Hệ quang cụ hai phía • L = %.1f cm".format(lCm)
-                onMetricsUpdated?.invoke(m, badge, "#8B5CF6")
+                onMetricsUpdated?.invoke(m, badge, "#10B981")
             } else {
                 val stages = if (rightStages.isNotEmpty()) rightStages else leftStages
                 val finalSt = stages.lastOrNull()
@@ -982,7 +1034,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                     } else {
                         if (LangManager.isEnglish) "${if (finalSt.isReal) "Real image" else "Virtual image"} • ${if (finalSt.k < 0) "Inverted" else "Upright"}" else "${if (finalSt.isReal) "Ảnh thật" else "Ảnh ảo"} • ${if (finalSt.k < 0) "Ngược chiều" else "Cùng chiều"}"
                     }
-                    val badgeColor = if (finalSt.isReal) "#10B981" else "#A78BFA"
+                    val badgeColor = if (finalSt.isReal) "#10B981" else "#34D399"
                     val m = if (stages.size >= 2) {
                         val st1 = stages[0]
                         val st2 = stages[1]
@@ -993,24 +1045,24 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                             .sortedBy { abs(it.x - obj.x) }
                         val lCm = if (sortedOpt.size >= 2) abs(sortedOpt[1].x - sortedOpt[0].x) * w / ppc else 0f
                         listOf(
-                            ReadoutMetric("<i>O₁O₂ = L</i>", "%.1f cm".format(lCm), "#8B5CF6"),
+                            ReadoutMetric("<i>O₁O₂ = L</i>", "%.1f cm".format(lCm), "#10B981"),
                             ReadoutMetric("<i>d</i><sub><small>1</small></sub>", "%.1f cm".format(st1.objDistCm), "#F59E0B"),
                             ReadoutMetric("<i>d'</i><sub><small>1</small></sub>", "%.1f cm".format(st1.imgDistCm), "#EC4899"),
                             ReadoutMetric("<i>d</i><sub><small>2</small></sub>", "%.1f cm".format(st2.objDistCm), "#06B6D4"),
-                            ReadoutMetric("<i>d'</i><sub><small>2</small></sub>", "%.1f cm".format(st2.imgDistCm), "#A78BFA"),
+                            ReadoutMetric("<i>d'</i><sub><small>2</small></sub>", "%.1f cm".format(st2.imgDistCm), "#34D399"),
                             ReadoutMetric("<i>k</i>", "%.2f".format(finalSt.k), "#10B981")
                         )
                     } else if (finalSt.isFlatMirror) {
                         listOf(
                             ReadoutMetric("<i>d</i>", "%.1f cm".format(finalSt.objDistCm), "#F59E0B"),
-                            ReadoutMetric("<i>d'</i>", "%.1f cm".format(finalSt.imgDistCm), "#A78BFA"),
+                            ReadoutMetric("<i>d'</i>", "%.1f cm".format(finalSt.imgDistCm), "#34D399"),
                             ReadoutMetric("<i>h</i>", "%.1f cm".format(finalSt.heightCm), "#06B6D4"),
                             ReadoutMetric("<i>k</i>", "1.00", "#10B981")
                         )
                     } else {
                         listOf(
                             ReadoutMetric("<i>d</i>", "%.1f cm".format(finalSt.objDistCm), "#F59E0B"),
-                            ReadoutMetric("<i>d'</i>", "%.1f cm".format(finalSt.imgDistCm), "#A78BFA"),
+                            ReadoutMetric("<i>d'</i>", "%.1f cm".format(finalSt.imgDistCm), "#34D399"),
                             ReadoutMetric("<i>f</i>", "%.1f cm".format(finalSt.focalCm), "#EF4444"),
                             ReadoutMetric("<i>k</i>", "%.2f".format(finalSt.k), "#06B6D4")
                         )
@@ -1074,11 +1126,11 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             moveTo(p1x, p1y); lineTo(e1x, e1y); lineTo(e2x, e2y); lineTo(p2x, p2y); close()
         }
         canvas.drawPath(cone, fovPaint)
-        drawRaySegment(canvas, imgX, imgY, p1x, p1y, Color.parseColor("#8B5CF6"), true)
-        drawRaySegment(canvas, imgX, imgY, p2x, p2y, Color.parseColor("#8B5CF6"), true)
-        drawRaySegment(canvas, p1x, p1y, e1x, e1y, Color.parseColor("#8B5CF6"), true)
-        drawRaySegment(canvas, p2x, p2y, e2x, e2y, Color.parseColor("#8B5CF6"), true)
-        fillPaint.color = Color.parseColor("#8B5CF6")
+        drawRaySegment(canvas, imgX, imgY, p1x, p1y, Color.parseColor("#10B981"), true)
+        drawRaySegment(canvas, imgX, imgY, p2x, p2y, Color.parseColor("#10B981"), true)
+        drawRaySegment(canvas, p1x, p1y, e1x, e1y, Color.parseColor("#10B981"), true)
+        drawRaySegment(canvas, p2x, p2y, e2x, e2y, Color.parseColor("#10B981"), true)
+        fillPaint.color = Color.parseColor("#10B981")
         canvas.drawCircle(imgX, imgY, 6f, fillPaint)
     }
 
@@ -1136,11 +1188,11 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             }
             ElemType.EYE -> {
                 if (selected) canvas.drawCircle(cx, cy, 34f, selectBoxPaint)
-                elementPaint.color = Color.parseColor("#8B5CF6")
+                elementPaint.color = Color.parseColor("#10B981")
                 canvas.drawOval(cx - 22f, cy - 13f, cx + 22f, cy + 13f, elementPaint)
-                fillPaint.color = Color.parseColor("#8B5CF6")
+                fillPaint.color = Color.parseColor("#10B981")
                 canvas.drawCircle(cx, cy, 6f, fillPaint)
-                smallTextPaint.color = Color.parseColor("#8B5CF6")
+                smallTextPaint.color = Color.parseColor("#10B981")
                 drawClampedText(canvas, if (LangManager.isEnglish) "Eye" else "Mắt", cx - 16f, cy - 20f, w, h, smallTextPaint)
             }
             ElemType.PRISM -> {
@@ -1149,9 +1201,9 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                     moveTo(verts[0].x, verts[0].y); lineTo(verts[1].x, verts[1].y); lineTo(verts[2].x, verts[2].y); close()
                 }
                 canvas.drawPath(path, prismFillPaint)
-                elementPaint.color = if (selected) Color.parseColor("#8B5CF6") else Color.parseColor("#06B6D4")
+                elementPaint.color = if (selected) Color.parseColor("#10B981") else Color.parseColor("#06B6D4")
                 canvas.drawPath(path, elementPaint)
-                if (selected) drawBadge(canvas, if (LangManager.isEnglish) "Prism" else "LK", cx, verts[0].y - 18f, w, h, Color.parseColor("#8B5CF6"))
+                if (selected) drawBadge(canvas, if (LangManager.isEnglish) "Prism" else "LK", cx, verts[0].y - 18f, w, h, Color.parseColor("#10B981"))
                 if (isSnapped) {
                     fillPaint.color = Color.parseColor("#10B981")
                     canvas.drawCircle(cx, cy, 6f, fillPaint)
@@ -1226,7 +1278,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                         ElemType.CONVEX_MIRROR -> if (LangManager.isEnglish) "Cv.M" else "G.lồi"
                         else -> ""
                     }
-                    drawBadge(canvas, sym, cx, cy - half - 22f, w, h, Color.parseColor("#8B5CF6"))
+                    drawBadge(canvas, sym, cx, cy - half - 22f, w, h, Color.parseColor("#10B981"))
                 }
                 if (isSnapped) {
                     fillPaint.color = Color.parseColor("#10B981")
@@ -1335,19 +1387,19 @@ class OpticsPlaygroundView @JvmOverloads constructor(
 
             // Shadow bar & sleek chip
             canvas.drawLine(midX, bottomY, endX, bottomY, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#8B5CF6"); strokeWidth = 8f; strokeCap = Paint.Cap.ROUND
+                color = Color.parseColor("#10B981"); strokeWidth = 8f; strokeCap = Paint.Cap.ROUND
             })
             drawMetricChip(
                 canvas,
                 (if (LangManager.isEnglish) "Shadow %.2f cm" else "Bóng %.2f cm").format(shadowX),
-                (midX + endX) * 0.5f, (bottomY + 26f).coerceAtMost(h - 18f), w, h, Color.parseColor("#A78BFA")
+                (midX + endX) * 0.5f, (bottomY + 26f).coerceAtMost(h - 18f), w, h, Color.parseColor("#34D399")
             )
 
             onMetricsUpdated?.invoke(
                 listOf(
                     ReadoutMetric("<i>i</i>", "%.0f°".format(refIncidenceDeg), "#F59E0B"),
                     ReadoutMetric("<i>r</i>", "%.1f°".format(rDeg), "#10B981"),
-                    ReadoutMetric(if (LangManager.isEnglish) "<i>Shadow</i>" else "<i>Bóng</i>", "%.2f cm".format(shadowX), "#A78BFA"),
+                    ReadoutMetric(if (LangManager.isEnglish) "<i>Shadow</i>" else "<i>Bóng</i>", "%.2f cm".format(shadowX), "#34D399"),
                     ReadoutMetric("<i>L</i><sub>1</sub>", "%.2f cm".format(lenInc), "#F59E0B"),
                     ReadoutMetric("<i>L</i><sub>2</sub>", "%.2f cm".format(lenRef), "#10B981"),
                     ReadoutMetric("<i>d'</i>", "%.2f cm".format(apparentDepth), "#06B6D4")
@@ -1413,7 +1465,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                 Color.parseColor("#EAB308") to -0.008f,
                 Color.parseColor("#10B981") to 0.005f,
                 Color.parseColor("#3B82F6") to 0.022f,
-                Color.parseColor("#8B5CF6") to 0.042f
+                Color.parseColor("#10B981") to 0.042f
             )
         } else {
             listOf(Color.parseColor("#F59E0B") to 0f)
@@ -1492,13 +1544,13 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                     val dDeg = if (useRight) prismIncidenceDeg + i2Deg - prismApexDeg else {
                         Math.toDegrees(abs(atan2(outDy.toDouble(), outDx.toDouble()) - atan2(inDy.toDouble(), inDx.toDouble())))
                     }
-                    drawMetricChip(canvas, "D = %.1f°".format(dDeg), jx + 42f, jy - 46f, w, h, Color.parseColor("#A78BFA"))
+                    drawMetricChip(canvas, "D = %.1f°".format(dDeg), jx + 42f, jy - 46f, w, h, Color.parseColor("#34D399"))
                     drawMetricChip(canvas, "i₂ = %.1f°".format(i2Deg), (jx + min(endX, w - 12f)) * 0.5f + 6f, (jy + min(endY, h - 12f)) * 0.5f + 26f, w, h, col)
                     metricsList = listOf(
                         ReadoutMetric("<i>r</i><sub>1</sub>", "%.1f°".format(r1Deg), "#06B6D4"),
                         ReadoutMetric("<i>r</i><sub>2</sub>", "%.1f°".format(r2Deg), "#10B981"),
                         ReadoutMetric("<i>i</i><sub>2</sub>", "%.1f°".format(i2Deg), "#F59E0B"),
-                        ReadoutMetric("<i>D</i>", "%.1f°".format(dDeg), "#A78BFA")
+                        ReadoutMetric("<i>D</i>", "%.1f°".format(dDeg), "#34D399")
                     )
                     badgeText = "A = %.0f° • i₁ = %.0f° • n = %.2f".format(prismApexDeg, prismIncidenceDeg, prismIor)
                     badgeCol = "#06B6D4"
@@ -1578,7 +1630,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         drawRaySegment(canvas, objX, objTopY, cx, cy, Color.parseColor("#06B6D4"), false)
         drawRaySegment(canvas, cx, cy, imgX, imgTopY, Color.parseColor("#06B6D4"), !isReal)
 
-        drawSharpArrow2D(canvas, imgX, cy, imgX, imgTopY, w, h, Color.parseColor("#8B5CF6"), dashed = !isReal, "A'", "B'")
+        drawSharpArrow2D(canvas, imgX, cy, imgX, imgTopY, w, h, Color.parseColor("#10B981"), dashed = !isReal, "A'", "B'")
 
         val nature = if (LangManager.isEnglish) {
             "${if (isReal) "Real image" else "Virtual image"} • ${if (k < 0) "Inverted" else "Upright"}"
@@ -1588,12 +1640,12 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         onMetricsUpdated?.invoke(
             listOf(
                 ReadoutMetric("<i>d</i>", "%.1f cm".format(d), "#F59E0B"),
-                ReadoutMetric("<i>d'</i>", "%.1f cm".format(dPrime), "#A78BFA"),
+                ReadoutMetric("<i>d'</i>", "%.1f cm".format(dPrime), "#34D399"),
                 ReadoutMetric("<i>k</i>", "%.2f".format(k), "#06B6D4"),
                 ReadoutMetric("<i>h'</i>", "%.1f cm".format(imgH), "#10B981")
             ),
             nature,
-            if (isReal) "#10B981" else "#A78BFA"
+            if (isReal) "#10B981" else "#34D399"
         )
     }
 }

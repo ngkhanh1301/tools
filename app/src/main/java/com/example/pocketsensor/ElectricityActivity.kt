@@ -40,7 +40,7 @@ class ElectricityActivity : AppCompatActivity() {
 
     private var currentCalcMode = 0 // 0=Ohm, 1=Wire, 2=Comb, 3=Source
     private var isLandscape = false
-    private val accentViolet = Color.parseColor("#8B5CF6")
+    private val accentViolet = Color.parseColor("#10B981")
 
     private fun en() = LangManager.isEnglish
 
@@ -373,15 +373,15 @@ class ElectricityActivity : AppCompatActivity() {
         }
         val pill = TextView(this).apply {
             text = "$displayVal ✎"
-            setTextColor(Color.parseColor("#C4B5FD"))
+            setTextColor(Color.parseColor("#6EE7B7"))
             textSize = 12.5f
             setTypeface(null, Typeface.BOLD)
             setPadding((12 * dp).toInt(), (6 * dp).toInt(), (12 * dp).toInt(), (6 * dp).toInt())
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = 10f * dp
-                setColor(Color.parseColor("#2E1065"))
-                setStroke((1 * dp).toInt(), Color.parseColor("#8B5CF6"))
+                setColor(Color.parseColor("#064E3B"))
+                setStroke((1 * dp).toInt(), Color.parseColor("#10B981"))
             }
             setOnClickListener {
                 ModernInputDialog.showNumber(
@@ -495,7 +495,7 @@ class ElectricityActivity : AppCompatActivity() {
                     renderMetrics(
                         r1, r2, tvStatus,
                         listOf(
-                            Triple("<i>R = ρl/S</i>", "%.3f Ω".format(r), "#8B5CF6"),
+                            Triple("<i>R = ρl/S</i>", "%.3f Ω".format(r), "#10B981"),
                             Triple("<i>ρ</i>", "%.2f×10⁻⁸".format(v1), "#06B6D4"),
                             Triple("<i>l / S</i>", "%.1f m/mm²".format(v2 / v3), "#F59E0B")
                         ),
@@ -534,7 +534,7 @@ class ElectricityActivity : AppCompatActivity() {
                         r1, r2, tvStatus,
                         listOf(
                             Triple("<i>I</i>", "%.2f A".format(i), "#06B6D4"),
-                            Triple("<i>U</i><sub><small>N</small></sub>", "%.2f V".format(uN), "#8B5CF6"),
+                            Triple("<i>U</i><sub><small>N</small></sub>", "%.2f V".format(uN), "#10B981"),
                             Triple("<i>P</i><sub><small>N</small></sub>", "%.2f W".format(pN), "#F59E0B"),
                             Triple(if (en()) "<i>η</i>" else "<i>H</i>", "%.1f%%".format(eff), "#10B981")
                         ),

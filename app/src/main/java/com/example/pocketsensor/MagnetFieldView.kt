@@ -56,7 +56,7 @@ class MagnetFieldView @JvmOverloads constructor(
     private val selectPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 3f
-        color = Color.parseColor("#8B5CF6")
+        color = Color.parseColor("#10B981")
         pathEffect = DashPathEffect(floatArrayOf(9f, 6f), 0f)
     }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFakeBoldText = true }
@@ -66,7 +66,7 @@ class MagnetFieldView @JvmOverloads constructor(
     private val blueS = Color.parseColor("#3B82F6")
     private val cyanB = Color.parseColor("#06B6D4")
     private val amberI = Color.parseColor("#F59E0B")
-    private val violet = Color.parseColor("#8B5CF6")
+    private val violet = Color.parseColor("#10B981")
 
     init {
         loadDefault()
@@ -418,7 +418,7 @@ class MagnetFieldView @JvmOverloads constructor(
             ?: elements.firstOrNull { it.type == ElemType.COMPASS }
 
         val list = mutableListOf<MagMetric>()
-        list.add(MagMetric(if (en) "Parts" else "Số dụng cụ", "${elements.size}", "#8B5CF6"))
+        list.add(MagMetric(if (en) "Parts" else "Số dụng cụ", "${elements.size}", "#10B981"))
         if (compass != null) {
             val (bx, by) = totalField(compass.x * w, compass.y * h, w, h)
             val deg = ((-Math.toDegrees(atan2(by, bx).toDouble())).roundToInt() + 360) % 360

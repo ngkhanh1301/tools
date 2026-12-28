@@ -47,7 +47,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Điện &amp; Từ"
+                android:text="Điện từ học"
                 android:textColor="@color/text_primary"
                 android:textSize="21sp"
                 android:textStyle="bold" />
@@ -58,7 +58,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Mạch điện &amp; Từ trường"
+                android:text="Mạch điện • Điện từ"
                 android:textColor="@color/text_secondary"
                 android:textSize="11.5sp" />
         </LinearLayout>
@@ -109,7 +109,7 @@
             android:textColor="#FFFFFF"
             android:textSize="12sp"
             android:textStyle="bold"
-            app:backgroundTint="#8B5CF6"
+            app:backgroundTint="#10B981"
             app:cornerRadius="10dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -249,7 +249,7 @@
                             android:textColor="#FFFFFF"
                             android:textSize="11.5sp"
                             android:textStyle="bold"
-                            app:backgroundTint="#8B5CF6"
+                            app:backgroundTint="#10B981"
                             app:cornerRadius="10dp" />
 
                         <com.google.android.material.button.MaterialButton
@@ -377,7 +377,7 @@
                         android:textColor="#FFFFFF"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        app:backgroundTint="#8B5CF6"
+                        app:backgroundTint="#10B981"
                         app:cornerRadius="10dp" />
 
                     <com.google.android.material.button.MaterialButton
@@ -666,7 +666,7 @@
                         android:textColor="#FFFFFF"
                         android:textSize="13.5sp"
                         android:textStyle="bold"
-                        app:backgroundTint="#8B5CF6"
+                        app:backgroundTint="#10B981"
                         app:cornerRadius="12dp" />
                 </LinearLayout>
 
@@ -782,7 +782,7 @@
                             android:textColor="#FFFFFF"
                             android:textSize="12sp"
                             android:textStyle="bold"
-                            app:backgroundTint="#8B5CF6"
+                            app:backgroundTint="#10B981"
                             app:cornerRadius="10dp" />
 
                         <com.google.android.material.button.MaterialButton

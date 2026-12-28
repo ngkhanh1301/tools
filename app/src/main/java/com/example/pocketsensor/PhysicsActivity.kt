@@ -58,7 +58,7 @@ class PhysicsActivity : AppCompatActivity() {
     private var isLandscape = false
     private var suppressSeek = false
 
-    private val accentViolet = Color.parseColor("#8B5CF6")
+    private val accentViolet = Color.parseColor("#10B981")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -265,7 +265,27 @@ class PhysicsActivity : AppCompatActivity() {
     private fun setupPlaygroundControls() {
         findViewById<MaterialButton>(R.id.btnAddElement).setOnClickListener { showAddElementDialog() }
 
-        findViewById<MaterialButton>(R.id.btnOptDelete).setOnClickListener {
+        findViewById<MaterialButton>(R.id.btnEditD1).setOnClickListener {
+            val cur = opticsView.getD1Cm()
+            if (cur == null) {
+                Toast.makeText(this, if (LangManager.isEnglish) "Add a lens/mirror first" else "Hãy thêm thấu kính/gương trước", Toast.LENGTH_SHORT).show()
+            } else {
+                promptNumberInput(if (LangManager.isEnglish) "Distance d₁ (cm)" else "Khoảng cách d₁ (cm)", cur, 1f, 200f) { v ->
+                    opticsView.setD1Cm(v)
+                }
+            }
+        }
+        findViewById<MaterialButton>(R.id.btnEditL).setOnClickListener {
+            val cur = opticsView.getLCm()
+            if (cur == null) {
+                Toast.makeText(this, if (LangManager.isEnglish) "Add at least 2 lenses/mirrors" else "Cần ít nhất 2 quang cụ để nhập L", Toast.LENGTH_SHORT).show()
+            } else {
+                promptNumberInput(if (LangManager.isEnglish) "Distance L = O₁O₂ (cm)" else "Khoảng cách L = O₁O₂ (cm)", cur, 2f, 250f) { v ->
+                    opticsView.setLCm(v)
+                }
+            }
+        }
+                findViewById<MaterialButton>(R.id.btnOptDelete).setOnClickListener {
             val removed = opticsView.deleteSelected()
             Toast.makeText(
                 this,

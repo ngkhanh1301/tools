@@ -83,7 +83,7 @@ class CircuitBoardView @JvmOverloads constructor(
     private val selectPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 3f
-        color = Color.parseColor("#8B5CF6")
+        color = Color.parseColor("#10B981")
         pathEffect = DashPathEffect(floatArrayOf(9f, 6f), 0f)
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -276,7 +276,7 @@ class CircuitBoardView @JvmOverloads constructor(
             CircuitMetric("<i>I</i>", "%.2f A".format(iMain), "#F59E0B"),
             CircuitMetric("<i>U</i><sub>N</sub>", "%.2f V".format(uExt), "#06B6D4"),
             CircuitMetric("<i>R</i><sub>td</sub>", if (rEq.isFinite()) "%.1f Ω".format(rEq) else "∞", "#10B981"),
-            CircuitMetric("<i>P</i>", "%.2f W".format(totalP), "#A78BFA")
+            CircuitMetric("<i>P</i>", "%.2f W".format(totalP), "#34D399")
         )
         val badge = if (hasActiveCurrent) {
             (if (LangManager.isEnglish) "Closed circuit • η = %.0f%%" else "Mạch kín • Hiệu suất H = %.0f%%").format(eff)
@@ -568,7 +568,7 @@ class CircuitBoardView @JvmOverloads constructor(
             }
             CompType.AMMETER, CompType.VOLTMETER -> {
                 val isA = c.type == CompType.AMMETER
-                val col = if (isA) Color.parseColor("#10B981") else Color.parseColor("#8B5CF6")
+                val col = if (isA) Color.parseColor("#10B981") else Color.parseColor("#10B981")
                 canvas.drawLine(x1, y1, x1 + (x2 - x1) * 0.33f, y1 + (y2 - y1) * 0.33f, wirePaint)
                 canvas.drawLine(x2 - (x2 - x1) * 0.33f, y2 - (y2 - y1) * 0.33f, x2, y2, wirePaint)
                 fillPaint.color = chipBgPaint.color

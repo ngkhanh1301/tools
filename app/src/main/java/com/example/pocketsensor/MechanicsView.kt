@@ -15,7 +15,8 @@ class MechanicsView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
-    enum class Mode { PROJECTILE, PENDULUM, COLLISION }
+    enum class Mode { PROJECTILE, PENDULUM, COLLISION, GRAVITY }
+    enum class GravPreset { SOLAR, EARTH_MOON }
     enum class PendulumType { SIMPLE, SPRING }
 
     data class MechMetric(val labelHtml: String, val value: String, val accentHex: String)
@@ -83,6 +84,58 @@ class MechanicsView @JvmOverloads constructor(
 
     private data class Spark(var x: Float, var y: Float, var vx: Float, var vy: Float, var life: Float)
 
+    // --- Mode 4: Cosmic Gravity ---
+    var gravPreset: GravPreset = GravPreset.SOLAR
+    var gravMassScale: Float = 1.0f
+    var gravSpeedScale: Float = 1.0f
+    var gravShowTrails: Boolean = true
+    var gravShowVectors: Boolean = true
+    private data class Body(
+        var name: String,
+        var x: Float, var y: Float,
+        var vx: Float, var vy: Float,
+        var rPx: Float, var color: Int,
+        val trail: ArrayDeque<Pair<Float, Float>> = ArrayDeque(90)
+    )
+    private val gravBodies = mutableListOf<Body>()
+
+    fun loadGravityPreset(preset: GravPreset = gravPreset) {
+        gravPreset = preset
+        gravBodies.clear()
+        val gm = 18000f * gravMassScale
+        if (preset == GravPreset.SOLAR) {
+            val specs = listOf(
+                Triple("Me", 52f, Color.parseColor("#94A3B8")),
+                Triple("Ve", 78f, Color.parseColor("#F59E0B")),
+                Triple("Ea", 108f, Color.parseColor("#3B82F6")),
+                Triple("Ma", 138f, Color.parseColor("#EF4444"))
+            )
+            specs.forEachIndexed { idx, (name, dist, col) ->
+                val v = sqrt(gm / dist)
+                val ang = idx * 1.4f
+                gravBodies.add(Body(name, cos(ang) * dist, sin(ang) * dist, -sin(ang) * v, cos(ang) * v, if (idx == 2) 7.5f else 5.5f + (idx % 2), col))
+            }
+        } else {
+            val dist = 104f
+            val v = sqrt(gm / dist)
+            gravBodies.add(Body("Moon", dist, 0f, 0f, v, 8.5f, Color.parseColor("#CBD5E1")))
+        }
+        notifyMetrics()
+        invalidate()
+    }
+
+    fun addGravitySatellite() {
+        val gm = 18000f * gravMassScale
+        val dist = (60f + Math.random() * 88f).toFloat()
+        val ang = (Math.random() * Math.PI * 2.0).toFloat()
+        val v = sqrt(gm / dist) * (0.94f + (Math.random() * 0.14f).toFloat())
+        val cols = listOf("#06B6D4", "#34D399", "#F59E0B", "#EC4899", "#A78BFA")
+        val col = Color.parseColor(cols[gravBodies.size % cols.size])
+        gravBodies.add(Body("P${gravBodies.size + 1}", cos(ang) * dist, sin(ang) * dist, -sin(ang) * v, cos(ang) * v, 6f, col))
+        notifyMetrics()
+        invalidate()
+    }
+
     // --- Paints ---
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 1f }
@@ -98,7 +151,7 @@ class MechanicsView @JvmOverloads constructor(
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFakeBoldText = true }
     private val chipBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
 
-    private val violet = Color.parseColor("#8B5CF6")
+    private val violet = Color.parseColor("#10B981")
     private val cyan = Color.parseColor("#06B6D4")
     private val amber = Color.parseColor("#F59E0B")
     private val green = Color.parseColor("#10B981")
@@ -155,6 +208,7 @@ class MechanicsView @JvmOverloads constructor(
         colFlashAlpha = 0f
         sparks.clear()
 
+        loadGravityPreset(gravPreset)
         notifyMetrics()
         invalidate()
     }
@@ -262,6 +316,7 @@ class MechanicsView @JvmOverloads constructor(
             Mode.PROJECTILE -> drawProjectile(canvas, w, h)
             Mode.PENDULUM -> drawPendulum(canvas, w, h)
             Mode.COLLISION -> drawCollision(canvas, w, h)
+            Mode.GRAVITY -> drawGravity(canvas, w, h)
         }
     }
 
@@ -299,6 +354,27 @@ class MechanicsView @JvmOverloads constructor(
                 }
                 waveHistory.addLast(value)
                 if (waveHistory.size > 110) waveHistory.removeFirst()
+                notifyMetrics()
+            }
+            Mode.GRAVITY -> {
+                val gm = 18000f * gravMassScale
+                val sub = 6
+                val hDt = (dt * gravSpeedScale * 1.4f) / sub
+                for (b in gravBodies) {
+                    for (i in 0 until sub) {
+                        val r2 = (b.x * b.x + b.y * b.y).coerceAtLeast(900f)
+                        val r = sqrt(r2)
+                        val aMag = -gm / r2
+                        val ax = aMag * (b.x / r)
+                        val ay = aMag * (b.y / r)
+                        b.vx += ax * hDt
+                        b.vy += ay * hDt
+                        b.x += b.vx * hDt
+                        b.y += b.vy * hDt
+                    }
+                    b.trail.addLast(b.x to b.y)
+                    if (b.trail.size > 90) b.trail.removeFirst()
+                }
                 notifyMetrics()
             }
             Mode.COLLISION -> {
@@ -578,6 +654,47 @@ class MechanicsView @JvmOverloads constructor(
         drawChip(canvas, "$eLabel • ${if (LangManager.isEnglish) "Hits" else "Va"}: $colHits", cx, 28f, violet)
     }
 
+
+    private fun drawGravity(canvas: Canvas, w: Float, h: Float) {
+        val cx = w * 0.5f; val cy = h * 0.5f
+        val starR = if (gravPreset == GravPreset.SOLAR) 20f else 22f
+        val starCol = if (gravPreset == GravPreset.SOLAR) Color.parseColor("#F59E0B") else Color.parseColor("#3B82F6")
+
+        // Subtle star glow
+        fillPaint.color = Color.argb(65, Color.red(starCol), Color.green(starCol), Color.blue(starCol))
+        canvas.drawCircle(cx, cy, starR * 1.65f, fillPaint)
+        fillPaint.color = starCol
+        canvas.drawCircle(cx, cy, starR, fillPaint)
+        textPaint.color = Color.WHITE; textPaint.textSize = 16f; textPaint.textAlign = Paint.Align.CENTER
+        canvas.drawText(if (gravPreset == GravPreset.SOLAR) "☀" else "E", cx, cy + 6f, textPaint)
+
+        for (b in gravBodies) {
+            if (gravShowTrails && b.trail.size > 1) {
+                val tp = Path()
+                tp.moveTo(cx + b.trail.first().first, cy + b.trail.first().second)
+                b.trail.forEach { (tx, ty) -> tp.lineTo(cx + tx, cy + ty) }
+                strokePaint.color = Color.argb(110, Color.red(b.color), Color.green(b.color), Color.blue(b.color))
+                strokePaint.strokeWidth = 2f
+                canvas.drawPath(tp, strokePaint)
+            }
+            val bx = cx + b.x; val by = cy + b.y
+            fillPaint.color = b.color
+            canvas.drawCircle(bx, by, b.rPx, fillPaint)
+            if (gravShowVectors) {
+                val d = hypot(b.x, b.y).coerceAtLeast(1f)
+                // Force vector toward center (amber) & velocity tangent (cyan)
+                drawArrow(canvas, bx, by, bx - (b.x / d) * 24f, by - (b.y / d) * 24f, amber, 2.5f)
+                drawArrow(canvas, bx, by, bx + b.vx * 1.5f, by + b.vy * 1.5f, cyan, 2.5f)
+            }
+        }
+        val title = if (gravPreset == GravPreset.SOLAR) {
+            if (LangManager.isEnglish) "Solar System" else "Hệ Mặt Trời"
+        } else {
+            if (LangManager.isEnglish) "Earth – Moon" else "Trái Đất – Mặt Trăng"
+        }
+        drawChip(canvas, "$title • ${gravBodies.size}", cx, 26f, green)
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val w = width.toFloat(); val h = height.toFloat()
@@ -684,21 +801,21 @@ class MechanicsView @JvmOverloads constructor(
                 val vImpact = sqrt((projV0 * cos(rad)).pow(2) + (projV0 * sin(rad)).pow(2) + 2f * projG * projH0).toFloat()
                 list.add(MechMetric("<i>H</i><sub><small>max</small></sub>", "%.1f m".format(hMax), "#F59E0B"))
                 list.add(MechMetric("<i>L</i>", "%.1f m".format(range), "#06B6D4"))
-                list.add(MechMetric(if (en) "<i>t</i><sub><small>air</small></sub>" else "<i>t</i><sub><small>bay</small></sub>", "%.2f s".format(tFlight), "#8B5CF6"))
+                list.add(MechMetric(if (en) "<i>t</i><sub><small>air</small></sub>" else "<i>t</i><sub><small>bay</small></sub>", "%.2f s".format(tFlight), "#10B981"))
                 list.add(MechMetric(if (en) "<i>v</i><sub><small>end</small></sub>" else "<i>v</i><sub><small>chạm</small></sub>", "%.1f m/s".format(vImpact), "#10B981"))
                 status = when {
                     projLanded -> if (en) "Landed at L = %.1f m • Launch again to compare".format(projX) else "Chạm đất tại L = %.1f m • Bắn lại để so sánh".format(projX)
                     isRunning -> if (en) "Flying • t = %.2f s".format(projT) else "Đang bay • t = %.2f s".format(projT)
                     else -> if (en) "Drag on canvas to aim, or tap Launch" else "Kéo trên hình để ngắm, hoặc nhấn Bắn thử"
                 }
-                statusHex = if (projLanded || isRunning) "#10B981" else "#8B5CF6"
+                statusHex = if (projLanded || isRunning) "#10B981" else "#10B981"
             }
             Mode.PENDULUM -> {
                 if (pendType == PendulumType.SIMPLE) {
                     val omega = sqrt(projG / pendLength.coerceAtLeast(0.1f))
                     val tPeriod = (2f * PI.toFloat()) / omega
                     val energy = pendMass * projG * pendLength * (1f - cos(Math.toRadians(pendAngleDeg.toDouble())).toFloat())
-                    list.add(MechMetric("<i>T</i>", "%.2f s".format(tPeriod), "#8B5CF6"))
+                    list.add(MechMetric("<i>T</i>", "%.2f s".format(tPeriod), "#10B981"))
                     list.add(MechMetric("<i>f</i>", "%.2f Hz".format(1f / tPeriod), "#06B6D4"))
                     list.add(MechMetric("<i>ω</i>", "%.2f rad/s".format(omega), "#F59E0B"))
                     list.add(MechMetric("<i>W</i>", "%.2f J".format(energy), "#10B981"))
@@ -707,11 +824,27 @@ class MechanicsView @JvmOverloads constructor(
                     val omega = sqrt(springK / pendMass.coerceAtLeast(0.1f))
                     val tPeriod = (2f * PI.toFloat()) / omega
                     val energy = 0.5f * springK * springAmp * springAmp
-                    list.add(MechMetric("<i>T</i>", "%.2f s".format(tPeriod), "#8B5CF6"))
+                    list.add(MechMetric("<i>T</i>", "%.2f s".format(tPeriod), "#10B981"))
                     list.add(MechMetric("<i>f</i>", "%.2f Hz".format(1f / tPeriod), "#06B6D4"))
                     list.add(MechMetric("<i>ω</i>", "%.2f rad/s".format(omega), "#F59E0B"))
                     list.add(MechMetric("<i>W</i>", "%.2f J".format(energy), "#10B981"))
                     status = if (en) "Drag mass & release to bounce!" else "Kéo vật lò xo rồi thả tay để dao động!"
+                }
+                statusHex = "#10B981"
+            }
+            Mode.GRAVITY -> {
+                val gm = 18000f * gravMassScale
+                val vMean = if (gravBodies.isNotEmpty()) gravBodies.map { hypot(it.vx, it.vy) }.average().toFloat() else 0f
+                val rRef = if (gravBodies.isNotEmpty()) gravBodies.map { hypot(it.x, it.y) }.average().toFloat() else 100f
+                val tRef = (2f * PI.toFloat() * rRef / vMean.coerceAtLeast(1f))
+                list.add(MechMetric(if (en) "Bodies" else "Thiên thể", "${gravBodies.size}", "#10B981"))
+                list.add(MechMetric("<i>M</i>", "%.1f×".format(gravMassScale), "#F59E0B"))
+                list.add(MechMetric("<i>v̄</i>", "%.1f".format(vMean), "#06B6D4"))
+                list.add(MechMetric("<i>T̄</i>", "%.1f s".format(tRef), "#34D399"))
+                status = if (isRunning) {
+                    if (en) "F = G·M·m / r² • Orbit running" else "F = G·M·m / r² • Đang quay quỹ đạo"
+                } else {
+                    if (en) "Tap Run or add satellites to orbit" else "Nhấn Chạy hoặc thêm vệ tinh mới"
                 }
                 statusHex = "#10B981"
             }
@@ -725,14 +858,14 @@ class MechanicsView @JvmOverloads constructor(
                 val keDiff = 0.5f * (m1 * v1p * v1p + m2 * v2p * v2p) - 0.5f * (m1 * u1 * u1 + m2 * u2 * u2)
                 list.add(MechMetric("<i>v'</i><sub><small>1</small></sub>", "%.2f m/s".format(v1p), "#06B6D4"))
                 list.add(MechMetric("<i>v'</i><sub><small>2</small></sub>", "%.2f m/s".format(v2p), "#EC4899"))
-                list.add(MechMetric("<i>p</i>", "%.2f".format(pTot), "#8B5CF6"))
+                list.add(MechMetric("<i>p</i>", "%.2f".format(pTot), "#10B981"))
                 list.add(MechMetric("<i>ΔW</i><sub><small>đ</small></sub>", "%.2f J".format(keDiff), "#F59E0B"))
                 status = if (colHits > 0) {
                     if (en) "Hits: $colHits • Momentum p = %.2f kg·m/s".format(pTot) else "Số lần va: $colHits • Động lượng p = %.2f".format(pTot)
                 } else {
                     if (en) "Drag blocks or tap Run to smash!" else "Kéo 2 khối hoặc nhấn Chạy để va chạm!"
                 }
-                statusHex = if (colHits > 0) "#10B981" else "#8B5CF6"
+                statusHex = if (colHits > 0) "#10B981" else "#10B981"
             }
         }
         onMetricsUpdated?.invoke(list, status, statusHex)

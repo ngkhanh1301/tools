@@ -24,13 +24,14 @@ class MechanicsActivity : AppCompatActivity() {
     private lateinit var tabProj: MaterialButton
     private lateinit var tabPend: MaterialButton
     private lateinit var tabCol: MaterialButton
+    private lateinit var tabGrav: MaterialButton
     private lateinit var btnRun: MaterialButton
     private lateinit var btnReset: MaterialButton
     private lateinit var controlsCard: LinearLayout
 
     private var currentTab = 0
     private var isLandscape = false
-    private val violet = Color.parseColor("#8B5CF6")
+    private val violet = Color.parseColor("#10B981")
 
     private fun en() = LangManager.isEnglish
 
@@ -60,6 +61,7 @@ class MechanicsActivity : AppCompatActivity() {
         tabProj = findViewById(R.id.tabMechProj)
         tabPend = findViewById(R.id.tabMechPend)
         tabCol = findViewById(R.id.tabMechCol)
+        tabGrav = findViewById(R.id.tabMechGrav)
         btnRun = findViewById(R.id.btnMechRun)
         btnReset = findViewById(R.id.btnMechReset)
         controlsCard = findViewById(R.id.mechControlsCard)
@@ -79,6 +81,7 @@ class MechanicsActivity : AppCompatActivity() {
         tabProj.setOnClickListener { switchTab(0) }
         tabPend.setOnClickListener { switchTab(1) }
         tabCol.setOnClickListener { switchTab(2) }
+        tabGrav.setOnClickListener { switchTab(3) }
 
         btnRun.setOnClickListener {
             mechView.startPause()
@@ -101,7 +104,7 @@ class MechanicsActivity : AppCompatActivity() {
             else -> if (en()) "▶ Run" else "▶ Chạy"
         }
         btnRun.backgroundTintList = ColorStateList.valueOf(
-            Color.parseColor(if (running) "#F59E0B" else "#8B5CF6")
+            Color.parseColor(if (running) "#F59E0B" else "#10B981")
         )
     }
 
@@ -109,7 +112,7 @@ class MechanicsActivity : AppCompatActivity() {
         currentTab = idx
         val secBg = ContextCompat.getColor(this, R.color.btn_secondary)
         val priText = ContextCompat.getColor(this, R.color.text_primary)
-        listOf(tabProj, tabPend, tabCol).forEachIndexed { i, b ->
+        listOf(tabProj, tabPend, tabCol, tabGrav).forEachIndexed { i, b ->
             val act = i == idx
             b.backgroundTintList = ColorStateList.valueOf(if (act) violet else secBg)
             b.setTextColor(if (act) Color.WHITE else priText)
@@ -117,6 +120,7 @@ class MechanicsActivity : AppCompatActivity() {
         mechView.mode = when (idx) {
             1 -> MechanicsView.Mode.PENDULUM
             2 -> MechanicsView.Mode.COLLISION
+            3 -> MechanicsView.Mode.GRAVITY
             else -> MechanicsView.Mode.PROJECTILE
         }
         buildControls()
@@ -241,14 +245,14 @@ class MechanicsActivity : AppCompatActivity() {
         }
         val pill = TextView(this).apply {
             text = "$displayVal ✎"
-            setTextColor(Color.parseColor("#C4B5FD"))
+            setTextColor(Color.parseColor("#6EE7B7"))
             textSize = 11.5f
             setTypeface(null, Typeface.BOLD)
             setPadding((10 * dp).toInt(), (4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt())
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = 9f * dp
-                setColor(Color.parseColor("#2E1065"))
+                setColor(Color.parseColor("#064E3B"))
                 setStroke((1 * dp).toInt(), violet)
             }
             setOnClickListener {
@@ -427,6 +431,44 @@ class MechanicsActivity : AppCompatActivity() {
                 }
                 addSliderRow(if (en()) "Speed v₂" else "Vận tốc v₂", "%.1f m/s".format(mechView.colV2Init), mechView.colV2Init, -8f, 8f, 32, "m/s", true) {
                     mechView.colV2Init = it; mechView.resetSim()
+                }
+            }
+            3 -> { // GRAVITY
+                val pRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    weightSum = 2f
+                    setPadding(0, 0, 0, (6 * dp).toInt())
+                }
+                val isSolar = mechView.gravPreset == MechanicsView.GravPreset.SOLAR
+                pRow.addView(makeChipButton(if (en()) "Solar System" else "Hệ Mặt Trời", isSolar, 4) {
+                    mechView.loadGravityPreset(MechanicsView.GravPreset.SOLAR); buildControls()
+                })
+                pRow.addView(makeChipButton(if (en()) "Earth – Moon" else "Trái Đất – Mặt Trăng", !isSolar, 0) {
+                    mechView.loadGravityPreset(MechanicsView.GravPreset.EARTH_MOON); buildControls()
+                })
+                controlsCard.addView(pRow)
+
+                val actRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    weightSum = 3f
+                    setPadding(0, 0, 0, (6 * dp).toInt())
+                }
+                actRow.addView(makeChipButton(if (en()) "+ Satellite" else "+ Vệ tinh", true, 4) {
+                    mechView.addGravitySatellite()
+                })
+                actRow.addView(makeChipButton(if (en()) "Trails" else "Vệt quỹ đạo", mechView.gravShowTrails, 4) {
+                    mechView.gravShowTrails = !mechView.gravShowTrails; mechView.invalidate(); buildControls()
+                })
+                actRow.addView(makeChipButton(if (en()) "Vectors" else "Vector F,v", mechView.gravShowVectors, 0) {
+                    mechView.gravShowVectors = !mechView.gravShowVectors; mechView.invalidate(); buildControls()
+                })
+                controlsCard.addView(actRow)
+
+                addSliderRow(if (en()) "Central mass M" else "Khối lượng M", "%.1f×".format(mechView.gravMassScale), mechView.gravMassScale, 0.4f, 2.5f, 21, "×") {
+                    mechView.gravMassScale = it; mechView.notifyMetrics()
+                }
+                addSliderRow(if (en()) "Sim speed" else "Tốc độ mô phỏng", "%.1f×".format(mechView.gravSpeedScale), mechView.gravSpeedScale, 0.3f, 3.0f, 27, "×") {
+                    mechView.gravSpeedScale = it
                 }
             }
         }

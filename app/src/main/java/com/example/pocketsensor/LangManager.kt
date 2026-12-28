@@ -607,10 +607,11 @@ object LangManager {
         "• Đang đo" to "• Live",
         // --- PHYSICS & ELECTRICITY (clean unified VI -> EN table) ---
         "VẬT LÝ" to "PHYSICS",
-        "Vật lý" to "Physics",
+        "Quang học" to "Optics",
+        "Phản xạ • Khúc xạ" to "Reflection • Refraction",
         "Quang học Playground" to "Optics Playground",
-        "Điện & Từ" to "Electricity & Magnetism",
-        "Mạch điện & Từ trường" to "Circuits & Magnetic Fields",
+        "Điện từ học" to "Electromagnetism",
+        "Mạch điện • Điện từ" to "Circuits • EM Fields",
 
         // Common controls
         "Xoay ngang" to "Landscape",
@@ -701,10 +702,11 @@ object LangManager {
 
         // Mechanics
         "Cơ học" to "Mechanics",
-        "Ném xiên • Con lắc • Va chạm" to "Projectile • Pendulum • Collision",
+        "Ném xiên • Con lắc • Hấp dẫn" to "Projectile • Pendulum • Gravity",
         "Ném xiên" to "Projectile",
         "Con lắc" to "Pendulum",
         "Va chạm" to "Collision",
+        "Hấp dẫn" to "Gravity",
         "▶ Bắn thử" to "▶ Launch",
         "Nhấn Bắn thử để quan sát quỹ đạo" to "Tap Launch to fire projectile"
     )

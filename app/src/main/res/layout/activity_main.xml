@@ -866,7 +866,7 @@
                     android:layout_marginBottom="8dp"
                     android:letterSpacing="0.08"
                     android:text="VẬT LÝ"
-                    android:textColor="#8B5CF6"
+                    android:textColor="#10B981"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -885,13 +885,13 @@
                     <View
                         android:layout_width="28dp"
                         android:layout_height="4dp"
-                        android:background="#8B5CF6" />
+                        android:background="#10B981" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Vật lý"
+                        android:text="Quang học"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -900,7 +900,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
-                        android:text="Quang học Playground"
+                        android:text="Phản xạ • Khúc xạ"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -921,13 +921,13 @@
                     <View
                         android:layout_width="28dp"
                         android:layout_height="4dp"
-                        android:background="#8B5CF6" />
+                        android:background="#10B981" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Điện &amp; Từ"
+                        android:text="Điện từ học"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -936,7 +936,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
-                        android:text="Mạch điện &amp; Từ trường"
+                        android:text="Mạch điện • Điện từ"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -957,7 +957,7 @@
                     <View
                         android:layout_width="28dp"
                         android:layout_height="4dp"
-                        android:background="#8B5CF6" />
+                        android:background="#10B981" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -972,7 +972,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
-                        android:text="Ném xiên • Con lắc • Va chạm"
+                        android:text="Ném xiên • Con lắc • Hấp dẫn"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -6155,53 +6155,63 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="vertical">
 
                         <EditText
                             android:id="@+id/etColorHexInput"
-                            android:layout_width="0dp"
-                            android:layout_height="42dp"
-                            android:layout_marginEnd="6dp"
-                            android:layout_weight="1"
+                            android:layout_width="match_parent"
+                            android:layout_height="46dp"
                             android:background="@drawable/bg_inner_box"
+                            android:gravity="center"
                             android:hint="#10B981"
                             android:importantForAutofill="no"
                             android:inputType="textNoSuggestions"
                             android:maxLength="7"
-                            android:paddingHorizontal="12dp"
+                            android:paddingHorizontal="14dp"
                             android:textColor="@color/text_primary"
                             android:textColorHint="@color/text_secondary"
-                            android:textSize="13sp" />
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnColorApplyHex"
-                            android:layout_width="wrap_content"
-                            android:layout_height="42dp"
-                            android:layout_marginEnd="6dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="12dp"
-                            android:text="Áp dụng"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12.5sp"
-                            app:backgroundTint="@color/btn_secondary"
-                            app:cornerRadius="10dp" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal"
+                            android:weightSum="2">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnColorCopyHex"
-                            android:layout_width="wrap_content"
-                            android:layout_height="42dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="12dp"
-                            android:text="Chép"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12.5sp"
-                            app:backgroundTint="@color/accent"
-                            app:cornerRadius="10dp" />
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnColorApplyHex"
+                                android:layout_width="0dp"
+                                android:layout_height="42dp"
+                                android:layout_marginEnd="4dp"
+                                android:layout_weight="1"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:text="Áp dụng"
+                                android:textAllCaps="false"
+                                android:textColor="@color/text_primary"
+                                android:textSize="13sp"
+                                android:textStyle="bold"
+                                app:backgroundTint="@color/btn_secondary"
+                                app:cornerRadius="10dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnColorCopyHex"
+                                android:layout_width="0dp"
+                                android:layout_height="42dp"
+                                android:layout_marginStart="4dp"
+                                android:layout_weight="1"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:text="Chép"
+                                android:textAllCaps="false"
+                                android:textColor="#FFFFFF"
+                                android:textSize="13sp"
+                                android:textStyle="bold"
+                                app:backgroundTint="@color/accent"
+                                app:cornerRadius="10dp" />
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
 

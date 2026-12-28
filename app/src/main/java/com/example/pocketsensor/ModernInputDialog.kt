@@ -39,7 +39,7 @@ object ModernInputDialog {
         val textPrimary = ContextCompat.getColor(context, R.color.text_primary)
         val textSecondary = ContextCompat.getColor(context, R.color.text_secondary)
         val btnSecondary = ContextCompat.getColor(context, R.color.btn_secondary)
-        val violet = Color.parseColor("#8B5CF6")
+        val violet = Color.parseColor("#10B981")
 
         val dialog = Dialog(context)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -106,7 +106,7 @@ object ModernInputDialog {
         if (unit.isNotEmpty()) {
             val tvUnit = TextView(context).apply {
                 text = unit
-                setTextColor(Color.parseColor("#C4B5FD"))
+                setTextColor(Color.parseColor("#6EE7B7"))
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                 setTypeface(null, Typeface.BOLD)
                 setPadding((6 * dp).toInt(), 0, 0, 0)
