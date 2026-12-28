@@ -58,6 +58,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".MechanicsActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="false" />
+
+        <activity
             android:name=".ChessClockActivity"
             android:exported="false"
             android:screenOrientation="portrait" />

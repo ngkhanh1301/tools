@@ -1114,6 +1114,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             buzzClick(true)
             startActivity(Intent(this, ElectricityActivity::class.java))
         }
+        findViewById<LinearLayout>(R.id.cardMechanics).setOnClickListener {
+            buzzClick(true)
+            startActivity(Intent(this, MechanicsActivity::class.java))
+        }
 
         updateLangToggleLabel()
         btnLangToggle.setOnClickListener {

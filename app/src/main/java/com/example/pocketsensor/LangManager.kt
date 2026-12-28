@@ -696,6 +696,15 @@ object LangManager {
         "Dòng ↓ (xuống)" to "Current ↓ (down)",
         "Dòng ↑ (lên)" to "Current ↑ (up)",
         "Đảo cực nam châm (N ↔ S)" to "Flip Magnet Poles (N ↔ S)",
-        "Kéo kim la bàn quanh nam châm" to "Drag the compass around the magnet"
+        "Kéo kim la bàn quanh nam châm" to "Drag the compass around the magnet",
+
+        // Mechanics
+        "Cơ học" to "Mechanics",
+        "Ném xiên • Con lắc • Va chạm" to "Projectile • Pendulum • Collision",
+        "Ném xiên" to "Projectile",
+        "Con lắc" to "Pendulum",
+        "Va chạm" to "Collision",
+        "▶ Bắn thử" to "▶ Launch",
+        "Nhấn Bắn thử để quan sát quỹ đạo" to "Tap Launch to fire projectile"
     )
 }
