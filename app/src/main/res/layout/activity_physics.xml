@@ -285,7 +285,7 @@
                         android:maxLines="1"
                         android:minWidth="0dp"
                         android:paddingHorizontal="4dp"
-                        android:text="Xóa chọn"
+                        android:text="Xóa"
                         android:textAllCaps="false"
                         android:textColor="#EF4444"
                         android:textSize="12sp"

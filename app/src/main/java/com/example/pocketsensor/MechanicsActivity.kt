@@ -68,6 +68,9 @@ class MechanicsActivity : AppCompatActivity() {
         val r2 = findViewById<LinearLayout>(R.id.mechMetricsRow2)
         val tvStatus = findViewById<TextView>(R.id.tvMechStatus)
 
+        mechView.onParamsChangedByTouch = {
+            if (!mechView.isRunning) buildControls()
+        }
         mechView.onMetricsUpdated = { metrics, status, colorHex ->
             renderMetrics(r1, r2, tvStatus, metrics, status, colorHex)
             updateRunButtonLabel()
@@ -347,6 +350,19 @@ class MechanicsActivity : AppCompatActivity() {
                 })
                 controlsCard.addView(tRow)
 
+                val dampRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    weightSum = 2f
+                    setPadding(0, 0, 0, (4 * dp).toInt())
+                }
+                dampRow.addView(makeChipButton(if (en()) "No Damping" else "Không cản khí", !mechView.pendDamping, 4) {
+                    mechView.pendDamping = false; mechView.resetSim(); buildControls()
+                })
+                dampRow.addView(makeChipButton(if (en()) "Air Damping" else "Có cản khí", mechView.pendDamping, 0) {
+                    mechView.pendDamping = true; mechView.resetSim(); buildControls()
+                })
+                controlsCard.addView(dampRow)
+
                 if (isSimple) {
                     addSliderRow(if (en()) "String length l" else "Chiều dài dây l", "%.1f m".format(mechView.pendLength), mechView.pendLength, 0.2f, 3.0f, 28, "m") {
                         mechView.pendLength = it; mechView.notifyMetrics(); mechView.invalidate()
@@ -372,17 +388,33 @@ class MechanicsActivity : AppCompatActivity() {
             2 -> { // COLLISION
                 val eRow = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
-                    weightSum = 2f
-                    setPadding(0, 0, 0, (8 * dp).toInt())
+                    weightSum = 3f
+                    setPadding(0, 0, 0, (6 * dp).toInt())
                 }
-                val isElastic = mechView.colRestitution >= 0.9f
-                eRow.addView(makeChipButton(if (en()) "Elastic (e = 1)" else "Đàn hồi (e = 1)", isElastic, 4) {
+                val eVal = mechView.colRestitution
+                eRow.addView(makeChipButton(if (en()) "Elastic" else "Đàn hồi", eVal >= 0.95f, 4) {
                     mechView.colRestitution = 1.0f; mechView.resetSim(); buildControls()
                 })
-                eRow.addView(makeChipButton(if (en()) "Inelastic (e = 0)" else "Va chạm mềm (e = 0)", !isElastic, 0) {
+                eRow.addView(makeChipButton("e = 0.5", eVal in 0.1f..0.9f, 4) {
+                    mechView.colRestitution = 0.5f; mechView.resetSim(); buildControls()
+                })
+                eRow.addView(makeChipButton(if (en()) "Soft (e=0)" else "Mềm (e=0)", eVal <= 0.05f, 0) {
                     mechView.colRestitution = 0.0f; mechView.resetSim(); buildControls()
                 })
                 controlsCard.addView(eRow)
+
+                val wallRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    weightSum = 2f
+                    setPadding(0, 0, 0, (6 * dp).toInt())
+                }
+                wallRow.addView(makeChipButton(if (en()) "Walls: ON" else "Tường bật lại: BẬT", mechView.colWallsEnabled, 4) {
+                    mechView.colWallsEnabled = true; mechView.resetSim(); buildControls()
+                })
+                wallRow.addView(makeChipButton(if (en()) "Walls: OFF" else "Tường bật lại: TẮT", !mechView.colWallsEnabled, 0) {
+                    mechView.colWallsEnabled = false; mechView.resetSim(); buildControls()
+                })
+                controlsCard.addView(wallRow)
 
                 addSliderRow(if (en()) "Mass m₁" else "Khối lượng m₁", "%.1f kg".format(mechView.colM1), mechView.colM1, 0.5f, 10f, 19, "kg") {
                     mechView.colM1 = it; mechView.resetSim()

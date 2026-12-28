@@ -618,6 +618,7 @@ object LangManager {
         "Mặc định" to "Reset",
         "Về mặc định" to "Reset",
         "Xóa chọn" to "Delete",
+        "Xóa" to "Delete",
         "Xóa hết" to "Clear All",
         "Hủy" to "Cancel",
         "Xoay 90°" to "Rotate 90°",

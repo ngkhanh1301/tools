@@ -560,20 +560,13 @@ class ElectricityActivity : AppCompatActivity() {
         solveCalc()
     }
 
-    // --- TAB 3: TỪ TRƯỜNG ---
+    // --- TAB 3: TỪ TRƯỜNG (PLAYGROUND) ---
     private fun setupMagnetTab() {
-        val btnDipole = findViewById<MaterialButton>(R.id.btnMagDipole)
-        val btnSolenoid = findViewById<MaterialButton>(R.id.btnMagSolenoid)
-        val btnInduction = findViewById<MaterialButton>(R.id.btnMagInduction)
-        val boxSolenoid = findViewById<LinearLayout>(R.id.boxSolenoidControls)
-        val boxInduction = findViewById<LinearLayout>(R.id.boxInductionControls)
-
-        val btnDirPos = findViewById<MaterialButton>(R.id.btnSolDirPos)
-        val btnDirNeg = findViewById<MaterialButton>(R.id.btnSolDirNeg)
-
         val r1 = findViewById<LinearLayout>(R.id.magMetricsRow1)
         val r2 = findViewById<LinearLayout>(R.id.magMetricsRow2)
         val tvStatus = findViewById<TextView>(R.id.tvMagStatus)
+        val tvSelTitle = findViewById<TextView>(R.id.tvMagSelTitle)
+        val selBox = findViewById<LinearLayout>(R.id.magSelControls)
 
         magnetView.onMetricsUpdated = { metrics, status, colorHex ->
             renderMetrics(
@@ -583,75 +576,175 @@ class ElectricityActivity : AppCompatActivity() {
             )
         }
 
-        fun updateSolDirButtons() {
-            val secondaryBg = ContextCompat.getColor(this, R.color.btn_secondary)
-            val primaryText = ContextCompat.getColor(this, R.color.text_primary)
-            val pos = magnetView.solenoidDir >= 0
-            btnDirPos.backgroundTintList = ColorStateList.valueOf(if (pos) accentViolet else secondaryBg)
-            btnDirPos.setTextColor(if (pos) Color.WHITE else primaryText)
-            btnDirNeg.backgroundTintList = ColorStateList.valueOf(if (!pos) accentViolet else secondaryBg)
-            btnDirNeg.setTextColor(if (!pos) Color.WHITE else primaryText)
-        }
-
-        btnDirPos.setOnClickListener {
-            magnetView.solenoidDir = 1
-            updateSolDirButtons()
-        }
-        btnDirNeg.setOnClickListener {
-            magnetView.solenoidDir = -1
-            updateSolDirButtons()
-        }
-
-        fun setMagMode(idx: Int) {
-            val secondaryBg = ContextCompat.getColor(this, R.color.btn_secondary)
-            val primaryText = ContextCompat.getColor(this, R.color.text_primary)
-            listOf(btnDipole, btnSolenoid, btnInduction).forEachIndexed { i, b ->
-                val active = i == idx
-                b.backgroundTintList = ColorStateList.valueOf(if (active) accentViolet else secondaryBg)
-                b.setTextColor(if (active) Color.WHITE else primaryText)
+        fun magElemName(t: MagnetFieldView.ElemType): String = if (en()) {
+            when (t) {
+                MagnetFieldView.ElemType.BAR_MAGNET -> "Bar Magnet"
+                MagnetFieldView.ElemType.COMPASS -> "Compass"
+                MagnetFieldView.ElemType.SOLENOID -> "Solenoid"
+                MagnetFieldView.ElemType.WIRE -> "Straight Wire"
             }
-            boxSolenoid.visibility = if (idx == 1) View.VISIBLE else View.GONE
-            boxInduction.visibility = if (idx == 2) View.VISIBLE else View.GONE
-            magnetView.mode = when (idx) {
-                1 -> MagnetFieldView.Mode.SOLENOID
-                2 -> MagnetFieldView.Mode.INDUCTION
-                else -> MagnetFieldView.Mode.MAGNET
+        } else {
+            when (t) {
+                MagnetFieldView.ElemType.BAR_MAGNET -> "Nam châm thanh"
+                MagnetFieldView.ElemType.COMPASS -> "La bàn"
+                MagnetFieldView.ElemType.SOLENOID -> "Ống dây"
+                MagnetFieldView.ElemType.WIRE -> "Dây dẫn thẳng"
             }
         }
 
-        btnDipole.setOnClickListener { setMagMode(0) }
-        btnSolenoid.setOnClickListener { setMagMode(1) }
-        btnInduction.setOnClickListener { setMagMode(2) }
-
-        val tvSolI = findViewById<TextView>(R.id.tvSolenoidI)
-        tvSolI.text = (if (en()) "Current I: %.1f A" else "Cường độ dòng điện I: %.1f A").format(magnetView.solenoidMag)
-        findViewById<SeekBar>(R.id.seekSolenoidI).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
-                val iVal = p * 0.1f
-                magnetView.solenoidMag = iVal
-                tvSolI.text = (if (en()) "Current I: %.1f A" else "Cường độ dòng điện I: %.1f A").format(iVal)
+        fun buildMagEditor(el: MagnetFieldView.MagElem?) {
+            selBox.removeAllViews()
+            if (el == null) {
+                tvSelTitle.text = if (en()) "No part selected" else "Chưa chọn dụng cụ"
+                return
             }
-            override fun onStartTrackingTouch(sb: SeekBar?) {}
-            override fun onStopTrackingTouch(sb: SeekBar?) {}
-        })
+            tvSelTitle.text = (if (en()) "Selected: " else "Đang chọn: ") + "${magElemName(el.type)} (${magnetView.getTag(el)})"
+            val dp = resources.displayMetrics.density
 
-        val tvSolN = findViewById<TextView>(R.id.tvSolenoidN)
-        tvSolN.text = (if (en()) "Turns density n: %d turns/m" else "Mật độ vòng dây n: %d vòng/m").format(magnetView.solenoidTurns)
-        findViewById<SeekBar>(R.id.seekSolenoidN).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
-                val nVal = 100 + p * 100
-                magnetView.solenoidTurns = nVal
-                tvSolN.text = (if (en()) "Turns density n: %d turns/m" else "Mật độ vòng dây n: %d vòng/m").format(nVal)
+            if (el.type == MagnetFieldView.ElemType.COMPASS) {
+                val tv = TextView(this).apply {
+                    text = if (en()) "Compass auto-aligns to total B⃗ field." else "Kim la bàn tự quay theo tổng vector từ trường B⃗."
+                    setTextColor(ContextCompat.getColor(this@ElectricityActivity, R.color.text_secondary))
+                    textSize = 12f
+                }
+                selBox.addView(tv)
+                return
             }
-            override fun onStartTrackingTouch(sb: SeekBar?) {}
-            override fun onStopTrackingTouch(sb: SeekBar?) {}
-        })
 
-        findViewById<MaterialButton>(R.id.btnFlipIndMagnet).setOnClickListener {
-            magnetView.flipInductionMagnet()
+            // Flip / Direction button
+            val dirText = when (el.type) {
+                MagnetFieldView.ElemType.BAR_MAGNET -> if (en()) "Flip Poles (N ↔ S)" else "Đảo cực nam châm (N ↔ S)"
+                MagnetFieldView.ElemType.SOLENOID -> if (el.dir >= 0) {
+                    if (en()) "Front current: ↓ (N right) — Tap to flip" else "Dòng mặt trước: ↓ (cực N phải) — Chạm đổi ↑"
+                } else {
+                    if (en()) "Front current: ↑ (N left) — Tap to flip" else "Dòng mặt trước: ↑ (cực N trái) — Chạm đổi ↓"
+                }
+                MagnetFieldView.ElemType.WIRE -> if (el.dir >= 0) {
+                    if (en()) "Current: ⊙ Out of screen — Tap to flip ⊗" else "Dòng điện: ⊙ Hướng ra — Chạm đổi ⊗"
+                } else {
+                    if (en()) "Current: ⊗ Into screen — Tap to flip ⊙" else "Dòng điện: ⊗ Hướng vào — Chạm đổi ⊙"
+                }
+                else -> ""
+            }
+            val btnFlip = MaterialButton(this).apply {
+                text = dirText
+                isAllCaps = false
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                textSize = 12f
+                cornerRadius = (10 * dp).toInt()
+                backgroundTintList = ColorStateList.valueOf(accentViolet)
+                setTextColor(Color.WHITE)
+                setOnClickListener {
+                    el.dir = -el.dir
+                    magnetView.notifyMetrics()
+                    magnetView.invalidate()
+                    buildMagEditor(el)
+                }
+            }
+            selBox.addView(btnFlip)
+
+            // Strength / Current seekbar
+            val lblStr = TextView(this).apply {
+                val unit = if (el.type == MagnetFieldView.ElemType.BAR_MAGNET) "mT" else "A"
+                text = (if (el.type == MagnetFieldView.ElemType.BAR_MAGNET) {
+                    if (en()) "Magnet strength: %.1f $unit" else "Độ mạnh nam châm: %.1f $unit"
+                } else {
+                    if (en()) "Current I: %.1f $unit" else "Cường độ dòng I: %.1f $unit"
+                }).format(el.strength)
+                setTextColor(ContextCompat.getColor(this@ElectricityActivity, R.color.text_primary))
+                textSize = 12.5f
+                setTypeface(null, Typeface.BOLD)
+                setPadding(0, (10 * dp).toInt(), 0, (2 * dp).toInt())
+            }
+            selBox.addView(lblStr)
+            selBox.addView(SeekBar(this).apply {
+                max = 50
+                progress = (el.strength * 10f).toInt().coerceIn(0, 50)
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                        if (!fromUser) return
+                        el.strength = (p * 0.1f).coerceAtLeast(0.2f)
+                        val unit = if (el.type == MagnetFieldView.ElemType.BAR_MAGNET) "mT" else "A"
+                        lblStr.text = (if (el.type == MagnetFieldView.ElemType.BAR_MAGNET) {
+                            if (en()) "Magnet strength: %.1f $unit" else "Độ mạnh nam châm: %.1f $unit"
+                        } else {
+                            if (en()) "Current I: %.1f $unit" else "Cường độ dòng I: %.1f $unit"
+                        }).format(el.strength)
+                        magnetView.notifyMetrics()
+                        magnetView.invalidate()
+                    }
+                    override fun onStartTrackingTouch(sb: SeekBar?) {}
+                    override fun onStopTrackingTouch(sb: SeekBar?) {}
+                })
+            })
+
+            // Angle seekbar for magnet/solenoid
+            if (el.type == MagnetFieldView.ElemType.BAR_MAGNET || el.type == MagnetFieldView.ElemType.SOLENOID) {
+                val lblAng = TextView(this).apply {
+                    text = (if (en()) "Angle: %.0f°" else "Góc xoay: %.0f°").format(el.angleDeg)
+                    setTextColor(ContextCompat.getColor(this@ElectricityActivity, R.color.text_primary))
+                    textSize = 12.5f
+                    setTypeface(null, Typeface.BOLD)
+                    setPadding(0, (8 * dp).toInt(), 0, (2 * dp).toInt())
+                }
+                selBox.addView(lblAng)
+                selBox.addView(SeekBar(this).apply {
+                    max = 360
+                    progress = (el.angleDeg.toInt() + 180).coerceIn(0, 360)
+                    setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                        override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                            if (!fromUser) return
+                            el.angleDeg = (p - 180).toFloat()
+                            lblAng.text = (if (en()) "Angle: %.0f°" else "Góc xoay: %.0f°").format(el.angleDeg)
+                            magnetView.notifyMetrics()
+                            magnetView.invalidate()
+                        }
+                        override fun onStartTrackingTouch(sb: SeekBar?) {}
+                        override fun onStopTrackingTouch(sb: SeekBar?) {}
+                    })
+                })
+            }
         }
 
-        updateSolDirButtons()
-        setMagMode(0)
+        magnetView.onSelectionChanged = { el -> buildMagEditor(el) }
+
+        findViewById<MaterialButton>(R.id.btnMagAdd).setOnClickListener {
+            val labels = if (en()) {
+                arrayOf("Bar Magnet", "Compass", "Solenoid (Coil)", "Straight Wire (I ⊙/⊗)")
+            } else {
+                arrayOf("Nam châm thanh", "La bàn", "Ống dây (Cuộn dây)", "Dây dẫn thẳng (I ⊙/⊗)")
+            }
+            val types = arrayOf(
+                MagnetFieldView.ElemType.BAR_MAGNET,
+                MagnetFieldView.ElemType.COMPASS,
+                MagnetFieldView.ElemType.SOLENOID,
+                MagnetFieldView.ElemType.WIRE
+            )
+            AlertDialog.Builder(this)
+                .setTitle(if (en()) "Add Magnetic Tool" else "Thêm dụng cụ từ trường")
+                .setItems(labels) { _, which ->
+                    magnetView.addElement(types[which])
+                }
+                .setNegativeButton(if (en()) "Cancel" else "Hủy", null)
+                .show()
+        }
+
+        findViewById<MaterialButton>(R.id.btnMagDelete).setOnClickListener {
+            if (!magnetView.deleteSelected()) {
+                Toast.makeText(
+                    this,
+                    if (en()) "No part selected" else "Chưa chọn dụng cụ nào",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        findViewById<MaterialButton>(R.id.btnMagReset).setOnClickListener {
+            magnetView.loadDefault()
+        }
+
+        buildMagEditor(magnetView.getSelected())
+        magnetView.notifyMetrics()
     }
 }
