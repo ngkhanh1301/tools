@@ -417,8 +417,8 @@
                         android:id="@+id/seekOptHeight"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:max="70"
-                        android:progress="25" />
+                        android:max="195"
+                        android:progress="30" />
                 </LinearLayout>
 
                 <!-- Focal / Index row -->
@@ -466,8 +466,8 @@
                         android:id="@+id/seekOptFocal"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:max="100"
-                        android:progress="31" />
+                        android:max="156"
+                        android:progress="20" />
                 </LinearLayout>
 
                 <!-- Angle row -->
@@ -515,8 +515,56 @@
                         android:id="@+id/seekOptAngle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:max="180"
-                        android:progress="90" />
+                        android:max="360"
+                        android:progress="180" />
+                </LinearLayout>
+
+                <!-- Element size row (lenses, mirrors, prism) -->
+                <LinearLayout
+                    android:id="@+id/rowOptSize"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Kích thước"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/tvOptSizeVal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_inner_box"
+                            android:gravity="center"
+                            android:minWidth="74dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp"
+                            android:text="72% ✎"
+                            android:textColor="#8B5CF6"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <SeekBar
+                        android:id="@+id/seekOptSize"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:max="130"
+                        android:progress="52" />
                 </LinearLayout>
 
                 <TextView
