@@ -443,7 +443,7 @@ class MechanicsActivity : AppCompatActivity() {
                 pRow.addView(makeChipButton(if (en()) "Solar System" else "Hệ Mặt Trời", isSolar, 4) {
                     mechView.loadGravityPreset(MechanicsView.GravPreset.SOLAR); buildControls()
                 })
-                pRow.addView(makeChipButton(if (en()) "Earth – Moon" else "Trái Đất – Mặt Trăng", !isSolar, 0) {
+                pRow.addView(makeChipButton(if (en()) "Earth – Moon" else "Trái Đất – Trăng", !isSolar, 0) {
                     mechView.loadGravityPreset(MechanicsView.GravPreset.EARTH_MOON); buildControls()
                 })
                 controlsCard.addView(pRow)
@@ -467,10 +467,16 @@ class MechanicsActivity : AppCompatActivity() {
                 addSliderRow(if (en()) "Central mass M" else "Khối lượng M", "%.1f×".format(mechView.gravMassScale), mechView.gravMassScale, 0.4f, 2.5f, 21, "×") {
                     mechView.gravMassScale = it; mechView.notifyMetrics()
                 }
-                addSliderRow(if (en()) "Sim speed" else "Tốc độ mô phỏng", "%.1f×".format(mechView.gravSpeedScale), mechView.gravSpeedScale, 0.3f, 3.0f, 27, "×") {
-                    mechView.gravSpeedScale = it
-                }
+                /* speed slider added globally below */
             }
+        }
+        addSliderRow(
+            if (en()) "Speed" else "Tốc độ",
+            "%.1f×".format(mechView.simSpeed),
+            mechView.simSpeed,
+            0.5f, 2.0f, 15, "×"
+        ) {
+            mechView.simSpeed = it
         }
     }
 }

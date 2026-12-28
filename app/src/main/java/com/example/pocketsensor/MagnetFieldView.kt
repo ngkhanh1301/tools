@@ -15,7 +15,7 @@ class MagnetFieldView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
-    enum class ElemType { BAR_MAGNET, COMPASS, SOLENOID, WIRE }
+    enum class ElemType { BAR_MAGNET, COMPASS, SOLENOID, WIRE, COIL_G }
 
     data class MagElem(
         val id: Int,
@@ -37,6 +37,9 @@ class MagnetFieldView @JvmOverloads constructor(
     var onSelectionChanged: ((MagElem?) -> Unit)? = null
     var onMetricsUpdated: ((List<MagMetric>, String, String) -> Unit)? = null
 
+    private var lastFluxMap = mutableMapOf<Int, Float>()
+    private var coilEmfMap = mutableMapOf<Int, Float>()
+    private var lastCoilTimeMs = 0L
     private var dragId = -1
     private var dragOffX = 0f
     private var dragOffY = 0f
@@ -90,6 +93,7 @@ class MagnetFieldView @JvmOverloads constructor(
             ElemType.COMPASS -> MagElem(nextId++, type, 0.5f + offset, 0.3f, 0f, 1f, 1)
             ElemType.SOLENOID -> MagElem(nextId++, type, 0.5f + offset, 0.62f, 0f, 2.5f, 1)
             ElemType.WIRE -> MagElem(nextId++, type, 0.5f + offset, 0.42f, 0f, 3.0f, 1)
+            ElemType.COIL_G -> MagElem(nextId++, type, 0.66f + offset * 0.5f, 0.56f, 0f, 1.0f, 1)
         }
         elements.add(elem)
         selectedId = elem.id
@@ -117,6 +121,7 @@ class MagnetFieldView @JvmOverloads constructor(
             ElemType.COMPASS -> "LB"
             ElemType.SOLENOID -> "ÔD"
             ElemType.WIRE -> "I"
+            ElemType.COIL_G -> "G"
         }
         val same = elements.filter { it.type == el.type }
         if (same.size <= 1) return base
@@ -129,7 +134,7 @@ class MagnetFieldView @JvmOverloads constructor(
         var by = 0f
         val unit = min(w, h)
         for (el in elements) {
-            if (el.type == ElemType.COMPASS) continue
+            if (el.type == ElemType.COMPASS || el.type == ElemType.COIL_G) continue
             val ex = el.x * w
             val ey = el.y * h
             when (el.type) {
@@ -162,7 +167,7 @@ class MagnetFieldView @JvmOverloads constructor(
                     bx += k * (-dy / r2)
                     by += k * (dx / r2)
                 }
-                ElemType.COMPASS -> Unit
+                ElemType.COMPASS, ElemType.COIL_G -> Unit
             }
         }
         return bx to by
@@ -215,6 +220,7 @@ class MagnetFieldView @JvmOverloads constructor(
                 ElemType.SOLENOID -> drawSolenoid(canvas, el, cx, cy, unit, selected)
                 ElemType.WIRE -> drawWire(canvas, el, cx, cy, unit, selected)
                 ElemType.COMPASS -> drawCompass(canvas, el, cx, cy, w, h, selected)
+                ElemType.COIL_G -> drawCoilG(canvas, el, cx, cy, w, h, unit, selected)
             }
         }
     }
@@ -340,6 +346,49 @@ class MagnetFieldView @JvmOverloads constructor(
         }
         textPaint.color = amberI; textPaint.textSize = 18f; textPaint.textAlign = Paint.Align.CENTER
         canvas.drawText("${getTag(el)} ${if (el.dir >= 0) "⊙" else "⊗"}", cx, cy - r - 10f, textPaint)
+    }
+
+
+    private fun drawCoilG(canvas: Canvas, el: MagElem, cx: Float, cy: Float, w: Float, h: Float, unit: Float, selected: Boolean) {
+        val (bx, by) = totalField(cx, cy, w, h)
+        val flux = bx * 0.5f + hypot(bx, by) * 0.15f
+        val now = System.currentTimeMillis()
+        val dt = ((now - lastCoilTimeMs).coerceIn(16L, 200L)) / 1000f
+        lastCoilTimeMs = now
+        val prev = lastFluxMap[el.id] ?: flux
+        lastFluxMap[el.id] = flux
+        val rawEmf = -(flux - prev) / dt * 0.35f
+        val oldEmf = coilEmfMap[el.id] ?: 0f
+        val emf = (oldEmf * 0.72f + rawEmf * 0.28f).coerceIn(-5f, 5f)
+        coilEmfMap[el.id] = emf
+        if (abs(emf) > 0.04f) postInvalidateDelayed(33L)
+
+        val halfW = unit * 0.12f; val halfH = unit * 0.12f
+        if (selected) {
+            canvas.drawRoundRect(RectF(cx - halfW - 8f, cy - halfH - 8f, cx + halfW + 8f, cy + halfH + 8f), 12f, 12f, selectPaint)
+        }
+        val loops = 5; val dx = (halfW * 2f) / loops
+        strokePaint.color = if (abs(emf) > 0.15f) Color.parseColor("#10B981") else amberI
+        strokePaint.strokeWidth = 4.5f
+        for (i in 0 until loops) {
+            val lx = cx - halfW + i * dx
+            val rect = RectF(lx - dx * 0.14f, cy - halfH * 0.65f, lx + dx * 0.54f, cy + halfH * 0.65f)
+            canvas.drawArc(rect, -90f, 180f, false, strokePaint)
+        }
+        val gr = unit * 0.072f; val gx = cx; val gy = cy - halfH * 1.15f
+        fillPaint.color = ContextCompat.getColor(context, R.color.canvas_surface)
+        canvas.drawCircle(gx, gy, gr, fillPaint)
+        strokePaint.color = if (abs(emf) > 0.15f) Color.parseColor("#10B981") else ContextCompat.getColor(context, R.color.canvas_stroke)
+        strokePaint.strokeWidth = 2.6f
+        canvas.drawCircle(gx, gy, gr, strokePaint)
+
+        val deflDeg = (emf * 16f).coerceIn(-65f, 65f)
+        val nr = Math.toRadians((-90.0 + deflDeg))
+        strokePaint.color = amberI; strokePaint.strokeWidth = 2.8f
+        canvas.drawLine(gx, gy + gr * 0.2f, gx + (cos(nr) * gr * 0.7f).toFloat(), gy + gr * 0.2f + (sin(nr) * gr * 0.7f).toFloat(), strokePaint)
+        textPaint.color = ContextCompat.getColor(context, R.color.canvas_text)
+        textPaint.textSize = 16f; textPaint.textAlign = Paint.Align.CENTER
+        canvas.drawText("G", gx, gy + gr * 0.72f, textPaint)
     }
 
     private fun drawCompass(canvas: Canvas, el: MagElem, cx: Float, cy: Float, w: Float, h: Float, selected: Boolean) {

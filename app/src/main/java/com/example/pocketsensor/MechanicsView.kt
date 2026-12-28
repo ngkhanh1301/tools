@@ -87,7 +87,18 @@ class MechanicsView @JvmOverloads constructor(
     // --- Mode 4: Cosmic Gravity ---
     var gravPreset: GravPreset = GravPreset.SOLAR
     var gravMassScale: Float = 1.0f
+    var simSpeed: Float = 1.0f
     var gravSpeedScale: Float = 1.0f
+    var gravZoom: Float = 1.0f
+    private val gravScaleDetector by lazy {
+        android.view.ScaleGestureDetector(context, object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(detector: android.view.ScaleGestureDetector): Boolean {
+                gravZoom = (gravZoom * detector.scaleFactor).coerceIn(0.45f, 3.0f)
+                invalidate()
+                return true
+            }
+        })
+    }
     var gravShowTrails: Boolean = true
     var gravShowVectors: Boolean = true
     private data class Body(
@@ -208,6 +219,7 @@ class MechanicsView @JvmOverloads constructor(
         colFlashAlpha = 0f
         sparks.clear()
 
+        gravZoom = 1.0f
         loadGravityPreset(gravPreset)
         notifyMetrics()
         invalidate()
@@ -300,7 +312,7 @@ class MechanicsView @JvmOverloads constructor(
             val now = System.currentTimeMillis()
             val dt = ((now - lastFrameMs).coerceIn(1L, 40L)) / 1000f
             lastFrameMs = now
-            stepPhysics(dt)
+            stepPhysics(dt * simSpeed)
             postInvalidateOnAnimation()
         } else if (colFlashAlpha > 0f || sparks.isNotEmpty()) {
             colFlashAlpha = (colFlashAlpha - 0.05f).coerceAtLeast(0f)
@@ -657,6 +669,10 @@ class MechanicsView @JvmOverloads constructor(
 
     private fun drawGravity(canvas: Canvas, w: Float, h: Float) {
         val cx = w * 0.5f; val cy = h * 0.5f
+        canvas.save()
+        canvas.translate(cx, cy)
+        canvas.scale(gravZoom, gravZoom)
+        canvas.translate(-cx, -cy)
         val starR = if (gravPreset == GravPreset.SOLAR) 20f else 22f
         val starCol = if (gravPreset == GravPreset.SOLAR) Color.parseColor("#F59E0B") else Color.parseColor("#3B82F6")
 
@@ -692,7 +708,8 @@ class MechanicsView @JvmOverloads constructor(
         } else {
             if (LangManager.isEnglish) "Earth – Moon" else "Trái Đất – Mặt Trăng"
         }
-        drawChip(canvas, "$title • ${gravBodies.size}", cx, 26f, green)
+        canvas.restore()
+        drawChip(canvas, "$title • ${gravBodies.size} • %.1f×".format(gravZoom), cx, 26f, green)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -784,7 +801,10 @@ class MechanicsView @JvmOverloads constructor(
                     }
                 }
             }
-            Mode.GRAVITY -> return false
+            Mode.GRAVITY -> {
+                gravScaleDetector.onTouchEvent(event)
+                return true
+            }
         }
         return super.onTouchEvent(event)
     }

@@ -866,7 +866,7 @@
                     android:layout_marginBottom="8dp"
                     android:letterSpacing="0.08"
                     android:text="VẬT LÝ"
-                    android:textColor="#10B981"
+                    android:textColor="@color/text_secondary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -885,7 +885,7 @@
                     <View
                         android:layout_width="28dp"
                         android:layout_height="4dp"
-                        android:background="#10B981" />
+                        android:background="#8B5CF6" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -921,7 +921,7 @@
                     <View
                         android:layout_width="28dp"
                         android:layout_height="4dp"
-                        android:background="#10B981" />
+                        android:background="#8B5CF6" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -957,7 +957,7 @@
                     <View
                         android:layout_width="28dp"
                         android:layout_height="4dp"
-                        android:background="#10B981" />
+                        android:background="#8B5CF6" />
 
                     <TextView
                         android:layout_width="wrap_content"

@@ -582,6 +582,7 @@ class ElectricityActivity : AppCompatActivity() {
                 MagnetFieldView.ElemType.COMPASS -> "Compass"
                 MagnetFieldView.ElemType.SOLENOID -> "Solenoid"
                 MagnetFieldView.ElemType.WIRE -> "Straight Wire"
+                MagnetFieldView.ElemType.COIL_G -> "Coil + G"
             }
         } else {
             when (t) {
@@ -589,6 +590,7 @@ class ElectricityActivity : AppCompatActivity() {
                 MagnetFieldView.ElemType.COMPASS -> "La bàn"
                 MagnetFieldView.ElemType.SOLENOID -> "Ống dây"
                 MagnetFieldView.ElemType.WIRE -> "Dây dẫn thẳng"
+                MagnetFieldView.ElemType.COIL_G -> "Vòng dây gắn G"
             }
         }
 
@@ -601,7 +603,7 @@ class ElectricityActivity : AppCompatActivity() {
             tvSelTitle.text = (if (en()) "Selected: " else "Đang chọn: ") + "${magElemName(el.type)} (${magnetView.getTag(el)})"
             val dp = resources.displayMetrics.density
 
-            if (el.type == MagnetFieldView.ElemType.COMPASS) {
+            if (el.type == MagnetFieldView.ElemType.COMPASS || el.type == MagnetFieldView.ElemType.COIL_G) {
                 val tv = TextView(this).apply {
                     text = if (en()) "Compass auto-aligns to total B⃗ field." else "Kim la bàn tự quay theo tổng vector từ trường B⃗."
                     setTextColor(ContextCompat.getColor(this@ElectricityActivity, R.color.text_secondary))
@@ -711,15 +713,16 @@ class ElectricityActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.btnMagAdd).setOnClickListener {
             val labels = if (en()) {
-                arrayOf("Bar Magnet", "Compass", "Solenoid (Coil)", "Straight Wire (I ⊙/⊗)")
+                arrayOf("Bar Magnet", "Compass", "Solenoid (Coil)", "Straight Wire (I ⊙/⊗)", "Coil with Galvanometer (G)")
             } else {
-                arrayOf("Nam châm thanh", "La bàn", "Ống dây (Cuộn dây)", "Dây dẫn thẳng (I ⊙/⊗)")
+                arrayOf("Nam châm thanh", "La bàn", "Ống dây (Cuộn dây)", "Dây dẫn thẳng (I ⊙/⊗)", "Vòng dây gắn G (Cảm ứng)")
             }
             val types = arrayOf(
                 MagnetFieldView.ElemType.BAR_MAGNET,
                 MagnetFieldView.ElemType.COMPASS,
                 MagnetFieldView.ElemType.SOLENOID,
-                MagnetFieldView.ElemType.WIRE
+                MagnetFieldView.ElemType.WIRE,
+                MagnetFieldView.ElemType.COIL_G
             )
             AlertDialog.Builder(this)
                 .setTitle(if (en()) "Add Magnetic Tool" else "Thêm dụng cụ từ trường")
