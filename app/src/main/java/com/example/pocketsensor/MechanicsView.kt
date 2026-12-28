@@ -784,6 +784,7 @@ class MechanicsView @JvmOverloads constructor(
                     }
                 }
             }
+            Mode.GRAVITY -> return false
         }
         return super.onTouchEvent(event)
     }
