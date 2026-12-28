@@ -177,6 +177,17 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     }
     private val fovPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val chipBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val chipBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1.6f
+    }
+    private val rayGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 7.5f
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val sectorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 24f
         isFakeBoldText = true
@@ -273,6 +284,10 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         smallTextPaint.color = ContextCompat.getColor(context, R.color.canvas_text_muted)
         prismFillPaint.color = Color.argb(46, 6, 182, 212)
         fovPaint.color = Color.argb(38, 139, 92, 246)
+        val bg = ContextCompat.getColor(context, R.color.canvas_bg)
+        val isDark = Color.red(bg) < 80
+        chipBgPaint.color = if (isDark) Color.argb(215, 22, 27, 38) else Color.argb(232, 255, 255, 255)
+        chipBorderPaint.color = if (isDark) Color.argb(120, 148, 163, 184) else Color.argb(110, 100, 116, 139)
     }
 
     private fun pxPerCm(w: Float): Float = (w * 0.38f) / 30f
@@ -282,6 +297,36 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val cx = x.coerceIn(10f, (w - tw - 10f).coerceAtLeast(10f))
         val cy = y.coerceIn(22f, (h - 10f).coerceAtLeast(22f))
         canvas.drawText(text, cx, cy, paint)
+    }
+
+    /** Aesthetic translucent rounded pill chip for clean, readable on-canvas measurements */
+    private fun drawMetricChip(
+        canvas: Canvas,
+        text: String,
+        cx: Float,
+        cy: Float,
+        w: Float,
+        h: Float,
+        accentColor: Int
+    ) {
+        val oldSize = smallTextPaint.textSize
+        val oldBold = smallTextPaint.isFakeBoldText
+        smallTextPaint.textSize = 19f
+        smallTextPaint.isFakeBoldText = true
+        val tw = smallTextPaint.measureText(text)
+        val padH = 11f
+        val bh = 28f
+        val bw = tw + padH * 2f
+        val left = (cx - bw * 0.5f).coerceIn(6f, (w - bw - 6f).coerceAtLeast(6f))
+        val top = (cy - bh * 0.5f).coerceIn(6f, (h - bh - 6f).coerceAtLeast(6f))
+        val rect = RectF(left, top, left + bw, top + bh)
+        canvas.drawRoundRect(rect, 11f, 11f, chipBgPaint)
+        chipBorderPaint.color = Color.argb(135, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor))
+        canvas.drawRoundRect(rect, 11f, 11f, chipBorderPaint)
+        smallTextPaint.color = accentColor
+        canvas.drawText(text, left + padH, top + 20f, smallTextPaint)
+        smallTextPaint.textSize = oldSize
+        smallTextPaint.isFakeBoldText = oldBold
     }
 
     /** Compute base A and rotated tip B coordinates for an OBJECT_ARROW */
@@ -460,13 +505,39 @@ class OpticsPlaygroundView @JvmOverloads constructor(
 
     private fun drawRaySegment(
         canvas: Canvas, x1: Float, y1: Float, x2: Float, y2: Float,
-        color: Int, dashed: Boolean, alpha: Int = 255
+        color: Int, dashed: Boolean, alpha: Int = 255, showArrow: Boolean = !dashed
     ) {
+        if (!dashed && alpha >= 200) {
+            rayGlowPaint.color = Color.argb(48, Color.red(color), Color.green(color), Color.blue(color))
+            canvas.drawLine(x1, y1, x2, y2, rayGlowPaint)
+        }
         val p = if (dashed) rayDashedPaint else rayPaint
         p.color = color
         p.alpha = alpha
         canvas.drawLine(x1, y1, x2, y2, p)
         p.alpha = 255
+
+        if (showArrow && !dashed) {
+            val dx = x2 - x1; val dy = y2 - y1
+            val len = hypot(dx, dy)
+            if (len > 48f) {
+                val ux = dx / len; val uy = dy / len
+                val px = -uy; val py = ux
+                val mx = x1 + dx * 0.50f
+                val my = y1 + dy * 0.50f
+                val ah = 10.5f; val aw = 5.6f
+                val arrow = Path().apply {
+                    moveTo(mx + ux * ah * 0.5f, my + uy * ah * 0.5f)
+                    lineTo(mx - ux * ah * 0.5f + px * aw, my - uy * ah * 0.5f + py * aw)
+                    lineTo(mx - ux * ah * 0.5f - px * aw, my - uy * ah * 0.5f - py * aw)
+                    close()
+                }
+                fillPaint.color = color
+                fillPaint.alpha = alpha
+                canvas.drawPath(arrow, fillPaint)
+                fillPaint.alpha = 255
+            }
+        }
     }
 
     private fun elementAxes(el: OpticsElement): Pair<Pair<Float, Float>, Pair<Float, Float>> {
@@ -1136,8 +1207,14 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         drawClampedText(canvas, "N", midX + 8f, 34f, w, h, smallTextPaint)
         drawClampedText(canvas, "N'", midX + 8f, h - 16f, w, h, smallTextPaint)
 
-        drawClampedText(canvas, "n₁ = %.2f".format(refN1), 14f, midY - 12f, w, h, textPaint)
-        drawClampedText(canvas, "n₂ = %.2f".format(refN2), 14f, midY + 32f, w, h, textPaint)
+        // Subtle right-angle marker at normal intersection
+        val sq = 12f
+        val sqPaint = Paint(normalPaint).apply { pathEffect = null; strokeWidth = 1.6f }
+        canvas.drawLine(midX + sq, midY, midX + sq, midY - sq, sqPaint)
+        canvas.drawLine(midX, midY - sq, midX + sq, midY - sq, sqPaint)
+
+        drawMetricChip(canvas, "n₁ = %.2f".format(refN1), 66f, midY - 24f, w, h, Color.parseColor("#06B6D4"))
+        drawMetricChip(canvas, "n₂ = %.2f".format(refN2), 66f, midY + 26f, w, h, Color.parseColor("#38BDF8"))
 
         val iRad = Math.toRadians(refIncidenceDeg.toDouble())
         val sinR = (refN1 / refN2) * sin(iRad)
@@ -1149,10 +1226,9 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val srcX = midX - (tan(iRad) * refSourceHeight * scale).toFloat().coerceIn(-w * 0.44f, w * 0.44f)
         val srcY = (midY - refSourceHeight * scale).coerceAtLeast(24f)
 
-        rayPaint.color = Color.parseColor("#F59E0B")
         if (refSourceKind == SourceKind.BEAM) {
-            for (off in listOf(-24f, 0f, 24f)) canvas.drawLine(srcX + off, srcY, midX + off, midY, rayPaint)
-        } else canvas.drawLine(srcX, srcY, midX, midY, rayPaint)
+            for (off in listOf(-24f, 0f, 24f)) drawRaySegment(canvas, srcX + off, srcY, midX + off, midY, Color.parseColor("#F59E0B"), false)
+        } else drawRaySegment(canvas, srcX, srcY, midX, midY, Color.parseColor("#F59E0B"), false)
         if (refSourceKind == SourceKind.POINT) {
             fillPaint.color = Color.parseColor("#F59E0B")
             canvas.drawCircle(srcX, srcY, 9f, fillPaint)
@@ -1161,20 +1237,23 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         // Reflected ray
         drawRaySegment(canvas, midX, midY, midX + (midX - srcX), srcY, Color.parseColor("#EF4444"), true)
 
-        // Angle arc for i (between upper normal 270° and incident ray)
-        val radArcI = 44f
+        // Filled angle sector + crisp chip for i
+        val radArcI = 48f
+        sectorPaint.color = Color.argb(46, 245, 158, 11)
+        val rectI = RectF(midX - radArcI, midY - radArcI, midX + radArcI, midY + radArcI)
+        canvas.drawArc(rectI, 270f - refIncidenceDeg, refIncidenceDeg, true, sectorPaint)
         arcPaint.color = Color.parseColor("#F59E0B")
-        canvas.drawArc(RectF(midX - radArcI, midY - radArcI, midX + radArcI, midY + radArcI), 270f - refIncidenceDeg, refIncidenceDeg, false, arcPaint)
-        smallTextPaint.color = Color.parseColor("#F59E0B")
-        smallTextPaint.isFakeBoldText = true
-        drawClampedText(canvas, "i=%.0f°".format(refIncidenceDeg), midX - 68f, midY - 46f, w, h, smallTextPaint)
+        canvas.drawArc(rectI, 270f - refIncidenceDeg, refIncidenceDeg, false, arcPaint)
+        drawMetricChip(canvas, "i = %.0f°".format(refIncidenceDeg), midX - 66f, midY - 58f, w, h, Color.parseColor("#F59E0B"))
 
-        // Angle arc for reflected i'
+        // Filled angle sector + chip for reflected i'
+        val radArcIp = 40f
+        sectorPaint.color = Color.argb(36, 239, 68, 68)
+        val rectIp = RectF(midX - radArcIp, midY - radArcIp, midX + radArcIp, midY + radArcIp)
+        canvas.drawArc(rectIp, 270f, refIncidenceDeg, true, sectorPaint)
         arcPaint.color = Color.parseColor("#EF4444")
-        canvas.drawArc(RectF(midX - 36f, midY - 36f, midX + 36f, midY + 36f), 270f, refIncidenceDeg, false, arcPaint)
-        smallTextPaint.color = Color.parseColor("#EF4444")
-        drawClampedText(canvas, "i'", midX + 26f, midY - 44f, w, h, smallTextPaint)
-        smallTextPaint.isFakeBoldText = false
+        canvas.drawArc(rectIp, 270f, refIncidenceDeg, false, arcPaint)
+        drawMetricChip(canvas, "i' = %.0f°".format(refIncidenceDeg), midX + 66f, midY - 58f, w, h, Color.parseColor("#EF4444"))
 
         val lenInc = hypot(refSourceHeight, (refSourceHeight * tan(iRad)).toFloat())
         if (isTIR) {
@@ -1189,31 +1268,29 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             val endX = (midX + shadowX * scale).coerceAtMost(w - 18f)
             val lenRef = hypot(refDepth, shadowX)
             val apparentDepth = refDepth * (refN1 / refN2)
-            rayPaint.color = Color.parseColor("#10B981")
             if (refSourceKind == SourceKind.BEAM) {
                 for (off in listOf(-24f, 0f, 24f)) {
-                    canvas.drawLine(midX + off, midY, (endX + off).coerceAtMost(w - 10f), bottomY, rayPaint)
+                    drawRaySegment(canvas, midX + off, midY, (endX + off).coerceAtMost(w - 10f), bottomY, Color.parseColor("#10B981"), false)
                 }
-            } else canvas.drawLine(midX, midY, endX, bottomY, rayPaint)
+            } else drawRaySegment(canvas, midX, midY, endX, bottomY, Color.parseColor("#10B981"), false)
 
-            // Angle arc for r (between lower normal 90° and refracted ray)
-            val radArcR = 46f
+            // Filled angle sector + crisp chip for r
+            val radArcR = 50f
+            sectorPaint.color = Color.argb(46, 16, 185, 129)
+            val rectR = RectF(midX - radArcR, midY - radArcR, midX + radArcR, midY + radArcR)
+            canvas.drawArc(rectR, 90f - rDeg.toFloat(), rDeg.toFloat(), true, sectorPaint)
             arcPaint.color = Color.parseColor("#10B981")
-            canvas.drawArc(RectF(midX - radArcR, midY - radArcR, midX + radArcR, midY + radArcR), 90f - rDeg.toFloat(), rDeg.toFloat(), false, arcPaint)
-            smallTextPaint.color = Color.parseColor("#10B981")
-            smallTextPaint.isFakeBoldText = true
-            drawClampedText(canvas, "r=%.1f°".format(rDeg), midX + 18f, midY + 60f, w, h, smallTextPaint)
-            smallTextPaint.isFakeBoldText = false
+            canvas.drawArc(rectR, 90f - rDeg.toFloat(), rDeg.toFloat(), false, arcPaint)
+            drawMetricChip(canvas, "r = %.1f°".format(rDeg), midX + 68f, midY + 62f, w, h, Color.parseColor("#10B981"))
 
-            // Shadow bar & label
-            canvas.drawLine(midX, bottomY, endX, bottomY, Paint().apply {
-                color = Color.parseColor("#8B5CF6"); strokeWidth = 8f
+            // Shadow bar & sleek chip
+            canvas.drawLine(midX, bottomY, endX, bottomY, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.parseColor("#8B5CF6"); strokeWidth = 8f; strokeCap = Paint.Cap.ROUND
             })
-            smallTextPaint.color = Color.parseColor("#8B5CF6")
-            drawClampedText(
+            drawMetricChip(
                 canvas,
-                (if (LangManager.isEnglish) "Sh=%.2f" else "Bóng=%.2f").format(shadowX),
-                (midX + endX) * 0.5f - 28f, bottomY + 20f, w, h, smallTextPaint
+                (if (LangManager.isEnglish) "Shadow %.2f cm" else "Bóng %.2f cm").format(shadowX),
+                (midX + endX) * 0.5f, (bottomY + 26f).coerceAtMost(h - 18f), w, h, Color.parseColor("#A78BFA")
             )
 
             onReadoutUpdated?.invoke(
@@ -1239,10 +1316,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         elementPaint.color = Color.parseColor("#06B6D4")
         canvas.drawPath(path, elementPaint)
 
-        smallTextPaint.color = ContextCompat.getColor(context, R.color.canvas_text)
-        smallTextPaint.isFakeBoldText = true
-        drawClampedText(canvas, "A = %.0f°".format(prismApexDeg), top.x - 32f, top.y - 14f, w, h, smallTextPaint)
-        smallTextPaint.isFakeBoldText = false
+        drawMetricChip(canvas, "A = %.0f°".format(prismApexDeg), top.x, top.y - 24f, w, h, Color.parseColor("#06B6D4"))
 
         val ix = (top.x + leftV.x) * 0.5f
         val iy = (top.y + leftV.y) * 0.5f
@@ -1266,8 +1340,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val srcX = (ix - inDx * inLen).coerceIn(10f, w - 10f)
         val srcY = (iy - inDy * inLen).coerceIn(16f, h - 16f)
         drawRaySegment(canvas, srcX, srcY, ix, iy, if (prismDisperse) ContextCompat.getColor(context, R.color.canvas_text) else Color.parseColor("#F59E0B"), false)
-        smallTextPaint.color = Color.parseColor("#F59E0B")
-        drawClampedText(canvas, "i₁=%.0f°".format(prismIncidenceDeg), srcX + 10f, srcY - 8f, w, h, smallTextPaint)
+        drawMetricChip(canvas, "i₁ = %.0f°".format(prismIncidenceDeg), (srcX + ix) * 0.5f - 8f, (srcY + iy) * 0.5f - 28f, w, h, Color.parseColor("#F59E0B"))
 
         drawRaySegment(canvas, ix, iy, ix + inDx * w * 0.40f, iy + inDy * w * 0.40f, ContextCompat.getColor(context, R.color.canvas_tick), true, alpha = 150)
 
@@ -1359,10 +1432,8 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                     val dDeg = if (useRight) prismIncidenceDeg + i2Deg - prismApexDeg else {
                         Math.toDegrees(abs(atan2(outDy.toDouble(), outDx.toDouble()) - atan2(inDy.toDouble(), inDx.toDouble())))
                     }
-                    smallTextPaint.color = Color.parseColor("#8B5CF6")
-                    drawClampedText(canvas, "D=%.1f°".format(dDeg), jx + 24f, jy - 28f, w, h, smallTextPaint)
-                    smallTextPaint.color = col
-                    drawClampedText(canvas, "i₂=%.0f°".format(i2Deg), min(endX, w - 58f) - 18f, min(endY, h - 18f) - 10f, w, h, smallTextPaint)
+                    drawMetricChip(canvas, "D = %.1f°".format(dDeg), jx + 42f, jy - 46f, w, h, Color.parseColor("#A78BFA"))
+                    drawMetricChip(canvas, "i₂ = %.1f°".format(i2Deg), (jx + min(endX, w - 12f)) * 0.5f + 6f, (jy + min(endY, h - 12f)) * 0.5f + 26f, w, h, col)
                     summary = "r₁=%.1f° • r₂=%.1f° • i₂=%.1f° • D=%.1f°".format(r1Deg, r2Deg, i2Deg, dDeg)
                 }
             }
