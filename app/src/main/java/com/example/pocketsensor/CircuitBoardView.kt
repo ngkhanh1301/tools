@@ -66,6 +66,11 @@ class CircuitBoardView @JvmOverloads constructor(
     private var lastTouchCol = 0
     private var lastTouchRow = 0
     private var animPhase = 0f
+    private var wireStartNode: Pair<Int, Int>? = null
+    private var downOnNode: Pair<Int, Int>? = null
+    private var downX = 0f
+    private var downY = 0f
+    private var didDrag = false
     private var hasActiveCurrent = false
 
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -107,6 +112,7 @@ class CircuitBoardView @JvmOverloads constructor(
         components.add(CircuitComp(nextId++, CompType.RESISTOR, 2, 1, 4, 1, resistance = 11f))
         components.add(CircuitComp(nextId++, CompType.AMMETER, 4, 1, 4, 3))
         components.add(CircuitComp(nextId++, CompType.WIRE, 3, 3, 4, 3))
+        wireStartNode = null
         selectedId = components.first { it.type == CompType.BULB }.id
         solveAndNotify()
         onSelectionChanged?.invoke(getSelected())
@@ -295,8 +301,17 @@ class CircuitBoardView @JvmOverloads constructor(
         val h = height.toFloat().coerceAtLeast(1f)
         val x = event.x; val y = event.y
 
+        // Nearest grid node helper
+        val nearC = (((x - padX(w)) / cellW(w)).roundToInt()).coerceIn(0, cols - 1)
+        val nearR = (((y - padY(h)) / cellH(h)).roundToInt()).coerceIn(0, rows - 1)
+        val dNearNode = hypot(nodeX(nearC, w) - x, nodeY(nearR, h) - y)
+
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                downX = x; downY = y
+                didDrag = false
+                downOnNode = if (dNearNode < 42f) (nearC to nearR) else null
+
                 // Hit test endpoints first, then component center
                 var bestComp: CircuitComp? = null
                 var bestDist = 72f
@@ -308,37 +323,49 @@ class CircuitBoardView @JvmOverloads constructor(
                     val d2 = hypot(x2 - x, y2 - y)
                     val dm = hypot((x1 + x2) * 0.5f - x, (y1 + y2) * 0.5f - y)
                     if (dm < bestDist) { bestDist = dm; bestComp = c; bestEnd = 0 }
-                    if (d1 < 36f && d1 < bestDist) { bestDist = d1; bestComp = c; bestEnd = 1 }
-                    if (d2 < 36f && d2 < bestDist) { bestDist = d2; bestComp = c; bestEnd = 2 }
+                    if (d1 < 42f && d1 < bestDist) { bestDist = d1; bestComp = c; bestEnd = 1 }
+                    if (d2 < 42f && d2 < bestDist) { bestDist = d2; bestComp = c; bestEnd = 2 }
                 }
+
                 if (bestComp != null) {
-                    if (bestComp.type == CompType.SWITCH && bestEnd == 0 && bestComp.id == selectedId) {
+                    if (bestComp.type == CompType.SWITCH && bestEnd == 0 && bestComp.id == selectedId && wireStartNode == null) {
                         bestComp.switchClosed = !bestComp.switchClosed
                         solveAndNotify()
                         invalidate()
+                        downOnNode = null
                         return true
                     }
                     selectedId = bestComp.id
                     dragCompId = bestComp.id
                     dragEnd = bestEnd
-                    lastTouchCol = (((x - padX(w)) / cellW(w)).roundToInt()).coerceIn(0, cols - 1)
-                    lastTouchRow = (((y - padY(h)) / cellH(h)).roundToInt()).coerceIn(0, rows - 1)
+                    lastTouchCol = nearC
+                    lastTouchRow = nearR
                     onSelectionChanged?.invoke(bestComp)
                     parent?.requestDisallowInterceptTouchEvent(true)
+                    invalidate()
+                    return true
+                } else if (downOnNode != null) {
+                    // Tapping an empty grid dot (for tap-to-wire)
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                    return true
+                } else if (wireStartNode != null) {
+                    // Tapping far outside cancels pending wire
+                    wireStartNode = null
                     invalidate()
                     return true
                 }
             }
             MotionEvent.ACTION_MOVE -> {
+                if (hypot(x - downX, y - downY) > 16f) didDrag = true
                 val comp = components.firstOrNull { it.id == dragCompId } ?: return false
-                val gc = (((x - padX(w)) / cellW(w)).roundToInt()).coerceIn(0, cols - 1)
-                val gr = (((y - padY(h)) / cellH(h)).roundToInt()).coerceIn(0, rows - 1)
-                if (gc != lastTouchCol || gr != lastTouchRow) {
+                if (!didDrag) return true
+                if (nearC != lastTouchCol || nearR != lastTouchRow) {
+                    wireStartNode = null
                     when (dragEnd) {
-                        1 -> if (gc != comp.c2 || gr != comp.r2) { comp.c1 = gc; comp.r1 = gr }
-                        2 -> if (gc != comp.c1 || gr != comp.r1) { comp.c2 = gc; comp.r2 = gr }
+                        1 -> if (nearC != comp.c2 || nearR != comp.r2) { comp.c1 = nearC; comp.r1 = nearR }
+                        2 -> if (nearC != comp.c1 || nearR != comp.r1) { comp.c2 = nearC; comp.r2 = nearR }
                         else -> {
-                            val dc = gc - lastTouchCol; val dr = gr - lastTouchRow
+                            val dc = nearC - lastTouchCol; val dr = nearR - lastTouchRow
                             val nc1 = comp.c1 + dc; val nr1 = comp.r1 + dr
                             val nc2 = comp.c2 + dc; val nr2 = comp.r2 + dr
                             if (nc1 in 0 until cols && nc2 in 0 until cols && nr1 in 0 until rows && nr2 in 0 until rows) {
@@ -346,14 +373,43 @@ class CircuitBoardView @JvmOverloads constructor(
                             }
                         }
                     }
-                    lastTouchCol = gc; lastTouchRow = gr
+                    lastTouchCol = nearC; lastTouchRow = nearR
                     solveAndNotify()
                     invalidate()
                 }
                 return true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                val tapNode = downOnNode
+                if (!didDrag && event.actionMasked == MotionEvent.ACTION_UP && tapNode != null) {
+                    val startNode = wireStartNode
+                    if (startNode == null) {
+                        wireStartNode = tapNode
+                    } else if (startNode == tapNode) {
+                        wireStartNode = null
+                    } else {
+                        val exists = components.any {
+                            it.type == CompType.WIRE &&
+                                ((it.c1 to it.r1 == startNode && it.c2 to it.r2 == tapNode) ||
+                                 (it.c1 to it.r1 == tapNode && it.c2 to it.r2 == startNode))
+                        }
+                        if (!exists) {
+                            val wire = CircuitComp(
+                                nextId++, CompType.WIRE,
+                                startNode.first, startNode.second,
+                                tapNode.first, tapNode.second
+                            )
+                            components.add(wire)
+                            selectedId = wire.id
+                            onSelectionChanged?.invoke(wire)
+                            solveAndNotify()
+                        }
+                        wireStartNode = null
+                    }
+                    invalidate()
+                }
                 dragCompId = -1
+                downOnNode = null
                 parent?.requestDisallowInterceptTouchEvent(false)
             }
         }
@@ -372,7 +428,7 @@ class CircuitBoardView @JvmOverloads constructor(
         fillPaint.color = ContextCompat.getColor(context, R.color.canvas_tick)
         for (r in 0 until rows) {
             for (c in 0 until cols) {
-                canvas.drawCircle(nodeX(c, w), nodeY(r, h), 5f, fillPaint)
+                canvas.drawCircle(nodeX(c, w), nodeY(r, h), 5.5f, fillPaint)
             }
         }
 
@@ -381,9 +437,30 @@ class CircuitBoardView @JvmOverloads constructor(
             drawComp(canvas, comp, w, h, comp.id == selectedId)
         }
 
-        // Animate tiny current-flow dots if circuit is closed
-        if (hasActiveCurrent) {
-            animPhase = (animPhase + 0.018f) % 1f
+        // Highlight pending tap-to-wire start terminal
+        wireStartNode?.let { (sc, sr) ->
+            val sx = nodeX(sc, w); val sy = nodeY(sr, h)
+            val pulse = 15f + 5f * sin(animPhase * 2f * PI.toFloat())
+            val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = 4f
+                color = Color.parseColor("#06B6D4")
+            }
+            canvas.drawCircle(sx, sy, pulse, ringPaint)
+            fillPaint.color = Color.parseColor("#06B6D4")
+            canvas.drawCircle(sx, sy, 8f, fillPaint)
+
+            val hint = if (LangManager.isEnglish) {
+                "Tap 2nd node/terminal to auto-wire"
+            } else {
+                "Chạm chốt thứ 2 để tự nối dây dẫn"
+            }
+            drawLabel(canvas, hint, w * 0.5f, 24f, Color.parseColor("#06B6D4"))
+        }
+
+        // Animate tiny current-flow dots if circuit is closed (or wireStartNode pulse)
+        if (hasActiveCurrent || wireStartNode != null) {
+            animPhase = (animPhase + 0.025f) % 1f
             postInvalidateDelayed(33L)
         }
     }

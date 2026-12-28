@@ -31,13 +31,21 @@ class MagnetFieldView @JvmOverloads constructor(
     private var compassNy = 0.32f
     private var draggingCompass = false
 
-    // Mode 2: Solenoid current (-5..+5 A) & turns per meter
-    var solenoidCurrent: Float = 2.5f
+    // Mode 2: Solenoid current direction (+1 = +I right, -1 = -I left) & magnitude (0..5 A)
+    var solenoidDir: Int = 1
         set(value) {
-            field = value.coerceIn(-5f, 5f)
+            field = if (value >= 0) 1 else -1
             notifyMetrics()
             invalidate()
         }
+    var solenoidMag: Float = 2.5f
+        set(value) {
+            field = value.coerceIn(0f, 5f)
+            notifyMetrics()
+            invalidate()
+        }
+    val solenoidCurrent: Float get() = solenoidDir * solenoidMag
+
     var solenoidTurns: Int = 600
         set(value) {
             field = value.coerceIn(100, 2000)
@@ -97,7 +105,6 @@ class MagnetFieldView @JvmOverloads constructor(
         }
     }
 
-    // Normalized dipole field from two poles: N at (nx, ny), S at (sx, sy)
     private fun dipoleField(
         px: Float, py: Float,
         nx: Float, ny: Float,
@@ -113,9 +120,7 @@ class MagnetFieldView @JvmOverloads constructor(
         val rS2 = (dxS * dxS + dyS * dyS).coerceAtLeast(180f)
         val rS3 = rS2 * sqrt(rS2)
 
-        val bx = dxN / rN3 - dxS / rS3
-        val by = dyN / rN3 - dyS / rS3
-        return bx to by
+        return (dxN / rN3 - dxS / rS3) to (dyN / rN3 - dyS / rS3)
     }
 
     private fun drawFieldArrow(canvas: Canvas, x: Float, y: Float, angle: Float, color: Int, size: Float = 8f) {
@@ -134,15 +139,12 @@ class MagnetFieldView @JvmOverloads constructor(
         val leftLabel = if (flip) "N" else "S"
         val rightLabel = if (flip) "S" else "N"
 
-        val leftRect = RectF(cx - halfW, cy - halfH, cx, cy + halfH)
-        val rightRect = RectF(cx, cy - halfH, cx + halfW, cy + halfH)
-
         fillPaint.color = leftColor
-        canvas.drawRoundRect(leftRect, 8f, 8f, fillPaint)
+        canvas.drawRoundRect(RectF(cx - halfW, cy - halfH, cx, cy + halfH), 8f, 8f, fillPaint)
         canvas.drawRect(cx - 8f, cy - halfH, cx, cy + halfH, fillPaint)
 
         fillPaint.color = rightColor
-        canvas.drawRoundRect(rightRect, 8f, 8f, fillPaint)
+        canvas.drawRoundRect(RectF(cx, cy - halfH, cx + halfW, cy + halfH), 8f, 8f, fillPaint)
         canvas.drawRect(cx, cy - halfH, cx + 8f, cy + halfH, fillPaint)
 
         strokePaint.color = Color.argb(120, 255, 255, 255)
@@ -159,7 +161,7 @@ class MagnetFieldView @JvmOverloads constructor(
     }
 
     private fun drawChip(canvas: Canvas, text: String, cx: Float, cy: Float, accentColor: Int) {
-        textPaint.textSize = 22f
+        textPaint.textSize = 21f
         textPaint.textAlign = Paint.Align.CENTER
         val tw = textPaint.measureText(text)
         val padX = 12f
@@ -198,7 +200,6 @@ class MagnetFieldView @JvmOverloads constructor(
         val nx = cx + halfW * 0.85f
         val sx = cx - halfW * 0.85f
 
-        // Integrate field lines starting around the N pole
         val startAngles = listOf(-140f, -100f, -65f, -35f, 0f, 35f, 65f, 100f, 140f)
         linePaint.color = Color.argb(145, 6, 182, 212)
         linePaint.strokeWidth = 2.4f
@@ -233,7 +234,6 @@ class MagnetFieldView @JvmOverloads constructor(
 
         drawBarMagnet(canvas, cx, cy, halfW, halfH, flip = false)
 
-        // Draggable compass needle
         val cpx = (compassNx * w).coerceIn(36f, w - 36f)
         val cpy = (compassNy * h).coerceIn(36f, h - 36f)
         val (bx, by) = dipoleField(cpx, cpy, nx, cy, sx, cy)
@@ -245,7 +245,6 @@ class MagnetFieldView @JvmOverloads constructor(
         strokePaint.strokeWidth = 3f
         canvas.drawCircle(cpx, cpy, 26f, strokePaint)
 
-        // N half (red)
         val pN = Path()
         pN.moveTo(cpx + cos(angle) * 20f, cpy + sin(angle) * 20f)
         pN.lineTo(cpx + cos(angle + 1.57f) * 6f, cpy + sin(angle + 1.57f) * 6f)
@@ -254,7 +253,6 @@ class MagnetFieldView @JvmOverloads constructor(
         fillPaint.color = redN
         canvas.drawPath(pN, fillPaint)
 
-        // S half (blue)
         val pS = Path()
         pS.moveTo(cpx - cos(angle) * 20f, cpy - sin(angle) * 20f)
         pS.lineTo(cpx + cos(angle + 1.57f) * 6f, cpy + sin(angle + 1.57f) * 6f)
@@ -267,40 +265,40 @@ class MagnetFieldView @JvmOverloads constructor(
         canvas.drawCircle(cpx, cpy, 3.5f, fillPaint)
 
         val degShow = ((-Math.toDegrees(angle.toDouble())).roundToInt() + 360) % 360
-        drawChip(canvas, "La bàn: $degShow°", cpx, cpy - 38f, violet)
+        val label = if (LangManager.isEnglish) "Compass: $degShow°" else "La bàn: $degShow°"
+        drawChip(canvas, label, cpx, cpy - 38f, violet)
     }
 
     private fun drawSolenoidMode(canvas: Canvas, w: Float, h: Float) {
         val cx = w * 0.5f
-        val cy = h * 0.50f
+        val cy = h * 0.45f
         val coilW = min(w * 0.48f, 250f)
-        val coilH = min(h * 0.24f, 68f)
+        val coilH = min(h * 0.22f, 64f)
         val left = cx - coilW / 2f
         val right = cx + coilW / 2f
 
-        val iAbs = abs(solenoidCurrent)
-        val rightIsN = solenoidCurrent >= 0f
+        val iAbs = solenoidMag
+        val rightIsN = solenoidDir >= 0
 
-        // Interior uniform field lines
+        // Magnetic field lines
         if (iAbs > 0.05f) {
-            val numLines = (1 + (iAbs * 1.1f).toInt()).coerceIn(2, 5)
+            val numLines = (1 + (iAbs * 1.0f).toInt()).coerceIn(2, 5)
             linePaint.color = cyanB
             linePaint.strokeWidth = 2.6f
             for (k in 0 until numLines) {
                 val frac = if (numLines == 1) 0f else (k.toFloat() / (numLines - 1)) * 2f - 1f
                 val ly = cy + frac * (coilH * 0.55f)
-                canvas.drawLine(left - 44f, ly, right + 44f, ly, linePaint)
+                canvas.drawLine(left - 50f, ly, right + 50f, ly, linePaint)
                 val arrowDir = if (rightIsN) 0f else PI.toFloat()
                 drawFieldArrow(canvas, cx - 22f, ly, arrowDir, cyanB, 8f)
                 drawFieldArrow(canvas, cx + 26f, ly, arrowDir, cyanB, 8f)
             }
 
-            // Outer return loops
             linePaint.color = Color.argb(120, 6, 182, 212)
             linePaint.strokeWidth = 2f
             val rx = coilW * 0.62f
             val ry1 = coilH * 1.25f
-            val ry2 = coilH * 1.85f
+            val ry2 = coilH * 1.80f
             canvas.drawArc(RectF(cx - rx, cy - ry1, cx + rx, cy + ry1), 180f, 180f, false, linePaint)
             canvas.drawArc(RectF(cx - rx, cy - ry1, cx + rx, cy + ry1), 0f, 180f, false, linePaint)
             canvas.drawArc(RectF(cx - rx * 1.1f, cy - ry2, cx + rx * 1.1f, cy + ry2), 180f, 180f, false, linePaint)
@@ -311,11 +309,11 @@ class MagnetFieldView @JvmOverloads constructor(
         }
 
         // Core outline
-        fillPaint.color = Color.argb(35, 148, 163, 184)
+        fillPaint.color = Color.argb(38, 148, 163, 184)
         canvas.drawRoundRect(RectF(left, cy - coilH * 0.72f, right, cy + coilH * 0.72f), 10f, 10f, fillPaint)
 
-        // Copper coil loops
-        val loops = (solenoidTurns / 120).coerceIn(5, 12)
+        // Copper coil loops + ALWAYS-VISIBLE current direction arrows on front arcs
+        val loops = (solenoidTurns / 120).coerceIn(5, 11)
         val dx = coilW / loops
         strokePaint.color = amberI
         strokePaint.strokeWidth = 5f
@@ -323,21 +321,62 @@ class MagnetFieldView @JvmOverloads constructor(
             val lx = left + idx * dx
             val rect = RectF(lx - dx * 0.18f, cy - coilH * 0.85f, lx + dx * 0.52f, cy + coilH * 0.85f)
             canvas.drawArc(rect, -90f, 180f, false, strokePaint)
+            // Current arrow on every front loop (rightIsN -> current flows DOWN on front side; !rightIsN -> UP)
+            if (iAbs > 0.05f) {
+                val ax = rect.right - 1f
+                val ay = cy
+                val arrowAngle = if (rightIsN) (PI / 2.0).toFloat() else (-PI / 2.0).toFloat()
+                drawFieldArrow(canvas, ax, ay, arrowAngle, Color.parseColor("#FEF08A"), 9f)
+            }
+        }
+
+        // Lead wires dropping down with explicit current arrowheads & +/- labels
+        val leadY = h * 0.79f
+        val wirePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 4.5f
+            color = amberI
+            strokeCap = Paint.Cap.ROUND
+        }
+        canvas.drawLine(left + 4f, cy + coilH * 0.85f, left + 4f, leadY, wirePaint)
+        canvas.drawLine(left + 4f, leadY, left + coilW * 0.34f, leadY, wirePaint)
+        canvas.drawLine(right - 4f, cy + coilH * 0.85f, right - 4f, leadY, wirePaint)
+        canvas.drawLine(right - 4f, leadY, right - coilW * 0.34f, leadY, wirePaint)
+
+        // DC polarity circles & current arrows on bottom wires
+        fillPaint.color = if (rightIsN) redN else blueS
+        canvas.drawCircle(left + coilW * 0.34f, leadY, 7f, fillPaint)
+        fillPaint.color = if (rightIsN) blueS else redN
+        canvas.drawCircle(right - coilW * 0.34f, leadY, 7f, fillPaint)
+
+        textPaint.textSize = 20f
+        textPaint.textAlign = Paint.Align.CENTER
+        textPaint.color = if (rightIsN) redN else blueS
+        canvas.drawText(if (rightIsN) "+" else "−", left + coilW * 0.34f - 20f, leadY + 6f, textPaint)
+        textPaint.color = if (rightIsN) blueS else redN
+        canvas.drawText(if (rightIsN) "−" else "+", right - coilW * 0.34f + 20f, leadY + 6f, textPaint)
+
+        if (iAbs > 0.05f) {
+            // Arrow on left vertical lead: if rightIsN (+ on left), current goes UP into coil
+            val leftDir = if (rightIsN) (-PI / 2.0).toFloat() else (PI / 2.0).toFloat()
+            val rightDir = if (rightIsN) (PI / 2.0).toFloat() else (-PI / 2.0).toFloat()
+            drawFieldArrow(canvas, left + 4f, (cy + coilH * 0.85f + leadY) * 0.5f, leftDir, Color.parseColor("#FEF08A"), 10f)
+            drawFieldArrow(canvas, right - 4f, (cy + coilH * 0.85f + leadY) * 0.5f, rightDir, Color.parseColor("#FEF08A"), 10f)
         }
 
         // Pole chips
         if (iAbs > 0.05f) {
-            drawChip(canvas, if (rightIsN) "S" else "N", left - 24f, cy - coilH * 0.95f, if (rightIsN) blueS else redN)
-            drawChip(canvas, if (rightIsN) "N" else "S", right + 24f, cy - coilH * 0.95f, if (rightIsN) redN else blueS)
+            drawChip(canvas, if (rightIsN) "S" else "N", left - 26f, cy - coilH * 0.95f, if (rightIsN) blueS else redN)
+            drawChip(canvas, if (rightIsN) "N" else "S", right + 26f, cy - coilH * 0.95f, if (rightIsN) redN else blueS)
         }
 
-        // Direction chip
+        // Bottom direction pill (always shown clearly!)
         val dirTxt = when {
-            solenoidCurrent > 0.05f -> "Dòng I = +%.1f A →".format(solenoidCurrent)
-            solenoidCurrent < -0.05f -> "Dòng I = %.1f A ←".format(solenoidCurrent)
-            else -> "Không có dòng điện (I = 0)"
+            iAbs <= 0.05f -> if (LangManager.isEnglish) "No current (I = 0 A)" else "Không có dòng điện (I = 0 A)"
+            rightIsN -> if (LangManager.isEnglish) "Current I = %.1f A  (+ → N right)".format(iAbs) else "Dòng I = %.1f A  (+ trái → cực N phải)".format(iAbs)
+            else -> if (LangManager.isEnglish) "Current I = %.1f A  (+ ← N left)".format(iAbs) else "Dòng I = %.1f A  (+ phải → cực N trái)".format(iAbs)
         }
-        drawChip(canvas, dirTxt, cx, h - 28f, amberI)
+        drawChip(canvas, dirTxt, cx, h - 22f, amberI)
     }
 
     private fun drawInductionMode(canvas: Canvas, w: Float, h: Float) {
@@ -346,7 +385,6 @@ class MagnetFieldView @JvmOverloads constructor(
         val coilW = min(w * 0.24f, 120f)
         val coilH = min(h * 0.28f, 80f)
 
-        // Decay induced EMF smoothly when not dragging
         if (!draggingMagnet) {
             indMagnetVel *= 0.85f
             inducedEmf *= 0.86f
@@ -356,7 +394,6 @@ class MagnetFieldView @JvmOverloads constructor(
             }
         }
 
-        // Draw galvanometer gauge at top-right
         val gx = w * 0.68f
         val gy = h * 0.19f
         val gr = min(w * 0.095f, 38f)
@@ -366,7 +403,6 @@ class MagnetFieldView @JvmOverloads constructor(
         strokePaint.strokeWidth = 3f
         canvas.drawCircle(gx, gy, gr, strokePaint)
 
-        // Needle deflection based on EMF
         val deflDeg = (inducedEmf * 14f).coerceIn(-65f, 65f)
         val needleRad = Math.toRadians((-90.0 + deflDeg))
         strokePaint.color = if (abs(inducedEmf) > 0.3f) amberI else ContextCompat.getColor(context, R.color.canvas_text_muted)
@@ -377,13 +413,11 @@ class MagnetFieldView @JvmOverloads constructor(
         textPaint.textAlign = Paint.Align.CENTER
         canvas.drawText("G", gx, gy + gr * 0.72f, textPaint)
 
-        // Wires from coil to galvanometer
         linePaint.color = ContextCompat.getColor(context, R.color.canvas_text_muted)
         linePaint.strokeWidth = 3f
         canvas.drawLine(coilX - coilW * 0.35f, cy - coilH * 0.8f, gx - gr * 0.65f, gy + gr * 0.65f, linePaint)
         canvas.drawLine(coilX + coilW * 0.35f, cy - coilH * 0.8f, gx + gr * 0.65f, gy + gr * 0.65f, linePaint)
 
-        // Draw coil
         val loops = 6
         val dx = coilW / loops
         strokePaint.color = if (abs(inducedEmf) > 0.25f) greenOk else amberI
@@ -394,17 +428,17 @@ class MagnetFieldView @JvmOverloads constructor(
             canvas.drawArc(rect, -90f, 180f, false, strokePaint)
         }
 
-        // Magnet draggable horizontally
         val magHalfW = min(w * 0.14f, 70f)
         val magHalfH = min(h * 0.085f, 25f)
         val mx = (indMagnetNx * w).coerceIn(magHalfW + 14f, w - magHalfW - 14f)
         drawBarMagnet(canvas, mx, cy, magHalfW, magHalfH, flip = coilFlip < 0f)
 
-        // Hint pill at bottom
         val hint = if (abs(inducedEmf) > 0.2f) {
-            "Đang cảm ứng: e = %.2f V".format(inducedEmf)
+            if (LangManager.isEnglish) "Induced EMF: e = %.2f V".format(inducedEmf)
+            else "Đang cảm ứng: e = %.2f V".format(inducedEmf)
         } else {
-            "Kéo thanh nam châm vào/ra ống dây"
+            if (LangManager.isEnglish) "Drag magnet in/out of the coil"
+            else "Kéo thanh nam châm vào/ra ống dây"
         }
         drawChip(canvas, hint, w * 0.5f, h - 26f, if (abs(inducedEmf) > 0.2f) greenOk else violet)
     }
@@ -426,7 +460,6 @@ class MagnetFieldView @JvmOverloads constructor(
                             parent?.requestDisallowInterceptTouchEvent(true)
                             return true
                         } else {
-                            // Tap anywhere to move compass quickly
                             compassNx = (event.x / w).coerceIn(0.08f, 0.92f)
                             compassNy = (event.y / h).coerceIn(0.12f, 0.88f)
                             notifyMetrics()
@@ -464,10 +497,8 @@ class MagnetFieldView @JvmOverloads constructor(
                             val dt = ((now - lastTouchTime).coerceAtLeast(8L)) / 1000f
                             val dx = event.x - lastTouchX
                             indMagnetNx = (indMagnetNx + dx / w).coerceIn(0.12f, 0.88f)
-                            val vel = (dx / w) / dt
-                            indMagnetVel = vel
+                            indMagnetVel = (dx / w) / dt
 
-                            // Flux model: bell curve peaked at coil center (x = 0.68)
                             val dist = (indMagnetNx - 0.68f)
                             val flux = (exp(-dist * dist * 16f) * coilFlip)
                             val dFlux = flux - lastFlux
@@ -501,49 +532,47 @@ class MagnetFieldView @JvmOverloads constructor(
     }
 
     fun notifyMetrics() {
+        val en = LangManager.isEnglish
         val list = mutableListOf<MagMetric>()
         val statusText: String
         val statusColor: String
 
         when (mode) {
             Mode.MAGNET -> {
-                val cpx = compassNx
-                val cpy = compassNy
-                val (bx, by) = dipoleField(cpx * 100f, cpy * 100f, 65f, 52f, 35f, 52f)
+                val (bx, by) = dipoleField(compassNx * 100f, compassNy * 100f, 65f, 52f, 35f, 52f)
                 val relB = (hypot(bx, by) * 65000f).coerceIn(0.1f, 99f)
                 val deg = ((-Math.toDegrees(atan2(by, bx).toDouble())).roundToInt() + 360) % 360
-                list.add(MagMetric("Góc <i>B⃗</i>", "$deg°", "#8B5CF6"))
-                list.add(MagMetric("<i>B</i> tương đối", "%.1f mT".format(relB), "#06B6D4"))
-                list.add(MagMetric("Cực nguồn", "N → S", "#EF4444"))
-                statusText = "Kéo kim la bàn quanh nam châm để xem hướng đường sức từ"
+                list.add(MagMetric(if (en) "Angle <i>B⃗</i>" else "Góc <i>B⃗</i>", "$deg°", "#8B5CF6"))
+                list.add(MagMetric(if (en) "Rel. <i>B</i>" else "<i>B</i> tương đối", "%.1f mT".format(relB), "#06B6D4"))
+                list.add(MagMetric(if (en) "Poles" else "Cực nguồn", "N → S", "#EF4444"))
+                statusText = if (en) "Drag compass around magnet to inspect field lines" else "Kéo kim la bàn quanh nam châm để xem hướng đường sức từ"
                 statusColor = "#06B6D4"
             }
             Mode.SOLENOID -> {
                 val mu0 = 4.0 * Math.PI * 1e-7
-                val bTesla = mu0 * solenoidTurns * abs(solenoidCurrent)
-                val bMt = bTesla * 1000.0
+                val bMt = mu0 * solenoidTurns * solenoidMag * 1000.0
                 val pole = when {
-                    solenoidCurrent > 0.05f -> "Phải = N"
-                    solenoidCurrent < -0.05f -> "Trái = N"
-                    else -> "Không có"
+                    solenoidMag <= 0.05f -> if (en) "None" else "Không có"
+                    solenoidDir >= 0 -> if (en) "Right = N" else "Phải = N"
+                    else -> if (en) "Left = N" else "Trái = N"
                 }
-                list.add(MagMetric("<i>B</i> trong ống", "%.2f mT".format(bMt), "#06B6D4"))
-                list.add(MagMetric("Dòng <i>I</i>", "%.1f A".format(solenoidCurrent), "#F59E0B"))
-                list.add(MagMetric("Số vòng <i>n</i>", "$solenoidTurns v/m", "#8B5CF6"))
-                list.add(MagMetric("Cực từ", pole, "#EF4444"))
-                statusText = "Quy tắc nắm tay phải: ngón cái chỉ cực Bắc (N)"
+                list.add(MagMetric(if (en) "<i>B</i> inside" else "<i>B</i> trong ống", "%.2f mT".format(bMt), "#06B6D4"))
+                list.add(MagMetric(if (en) "Current <i>I</i>" else "Dòng <i>I</i>", "%.1f A".format(solenoidMag), "#F59E0B"))
+                list.add(MagMetric(if (en) "Turns <i>n</i>" else "Số vòng <i>n</i>", if (en) "$solenoidTurns t/m" else "$solenoidTurns v/m", "#8B5CF6"))
+                list.add(MagMetric(if (en) "Pole" else "Cực từ", pole, "#EF4444"))
+                statusText = if (en) "Right-hand grip rule: thumb points to North (N)" else "Quy tắc nắm tay phải: ngón cái chỉ cực Bắc (N)"
                 statusColor = "#10B981"
             }
             Mode.INDUCTION -> {
                 val dist = (indMagnetNx - 0.68f)
                 val flux = (exp(-dist * dist * 16f) * 1.2 * coilFlip)
-                list.add(MagMetric("Từ thông <i>Φ</i>", "%.2f mWb".format(flux), "#06B6D4"))
-                list.add(MagMetric("<i>e</i><sub><small>cư</small></sub>", "%.2f V".format(inducedEmf), "#F59E0B"))
-                list.add(MagMetric("Chiều NC", if (coilFlip > 0) "S – N" else "N – S", "#EF4444"))
+                list.add(MagMetric(if (en) "Flux <i>Φ</i>" else "Từ thông <i>Φ</i>", "%.2f mWb".format(flux), "#06B6D4"))
+                list.add(MagMetric(if (en) "<i>e</i><sub><small>ind</small></sub>" else "<i>e</i><sub><small>cư</small></sub>", "%.2f V".format(inducedEmf), "#F59E0B"))
+                list.add(MagMetric(if (en) "Magnet" else "Chiều NC", if (coilFlip > 0) "S – N" else "N – S", "#EF4444"))
                 statusText = if (abs(inducedEmf) > 0.25f) {
-                    "Suất điện động cảm ứng chống lại sự biến thiên từ thông (Lenz)"
+                    if (en) "Induced EMF opposes flux change (Lenz's law)" else "Suất điện động cảm ứng chống lại sự biến thiên từ thông (Lenz)"
                 } else {
-                    "Kéo nam châm nhanh qua ống dây để thấy kim điện kế lệch"
+                    if (en) "Drag magnet swiftly through coil to deflect G" else "Kéo nam châm nhanh qua ống dây để thấy kim điện kế lệch"
                 }
                 statusColor = if (abs(inducedEmf) > 0.25f) "#10B981" else "#8B5CF6"
             }

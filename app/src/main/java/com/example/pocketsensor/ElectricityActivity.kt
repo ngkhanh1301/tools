@@ -40,15 +40,18 @@ class ElectricityActivity : AppCompatActivity() {
 
     private var currentCalcMode = 0 // 0=Ohm, 1=Wire, 2=Comb, 3=Source
     private var isLandscape = false
-
     private val accentViolet = Color.parseColor("#8B5CF6")
+
+    private fun en() = LangManager.isEnglish
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LangManager.init(this)
         setContentView(R.layout.activity_electricity)
 
         findViewById<MaterialButton>(R.id.btnElecBack).setOnClickListener { finish() }
         val btnRotate = findViewById<MaterialButton>(R.id.btnElecRotate)
+        btnRotate.text = if (en()) "Landscape" else "Xoay ngang"
         btnRotate.setOnClickListener {
             isLandscape = !isLandscape
             requestedOrientation = if (isLandscape) {
@@ -56,7 +59,11 @@ class ElectricityActivity : AppCompatActivity() {
             } else {
                 ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             }
-            btnRotate.text = if (isLandscape) "Xoay dọc" else "Xoay ngang"
+            btnRotate.text = if (isLandscape) {
+                if (en()) "Portrait" else "Xoay dọc"
+            } else {
+                if (en()) "Landscape" else "Xoay ngang"
+            }
         }
 
         tabCircuit = findViewById(R.id.tabElecCircuit)
@@ -76,13 +83,12 @@ class ElectricityActivity : AppCompatActivity() {
         tabCalc.setOnClickListener { switchTab(1) }
         tabMagnet.setOnClickListener { switchTab(2) }
 
+        LangManager.applyToView(findViewById(android.R.id.content))
+
         setupCircuitTab()
         setupCalcTab()
         setupMagnetTab()
-
         switchTab(0)
-        LangManager.init(this)
-        LangManager.applyToView(findViewById(android.R.id.content))
     }
 
     private fun switchTab(idx: Int) {
@@ -102,7 +108,6 @@ class ElectricityActivity : AppCompatActivity() {
         if (idx == 2) magnetView.notifyMetrics()
     }
 
-    // --- Shared LaTeX-style metric grid renderer (with safe subscript padding) ---
     private fun renderMetrics(
         row1: LinearLayout,
         row2: LinearLayout,
@@ -195,16 +200,29 @@ class ElectricityActivity : AppCompatActivity() {
         }
 
         findViewById<MaterialButton>(R.id.btnAddComp).setOnClickListener {
-            val labels = arrayOf(
-                "Nguồn điện (E, r)",
-                "Dây dẫn",
-                "Điện trở (R)",
-                "Biến trở",
-                "Bóng đèn (Uđm, Pđm)",
-                "Khóa K (Công tắc)",
-                "Ampe kế (A)",
-                "Vôn kế (V)"
-            )
+            val labels = if (en()) {
+                arrayOf(
+                    "Power Source (E, r)",
+                    "Wire",
+                    "Resistor (R)",
+                    "Rheostat",
+                    "Bulb (U, P rated)",
+                    "Switch K",
+                    "Ammeter (A)",
+                    "Voltmeter (V)"
+                )
+            } else {
+                arrayOf(
+                    "Nguồn điện (E, r)",
+                    "Dây dẫn",
+                    "Điện trở (R)",
+                    "Biến trở",
+                    "Bóng đèn (Uđm, Pđm)",
+                    "Khóa K (Công tắc)",
+                    "Ampe kế (A)",
+                    "Vôn kế (V)"
+                )
+            }
             val types = arrayOf(
                 CircuitBoardView.CompType.BATTERY,
                 CircuitBoardView.CompType.WIRE,
@@ -216,11 +234,11 @@ class ElectricityActivity : AppCompatActivity() {
                 CircuitBoardView.CompType.VOLTMETER
             )
             AlertDialog.Builder(this)
-                .setTitle("Thêm linh kiện vào mạch")
+                .setTitle(if (en()) "Add Circuit Part" else "Thêm linh kiện vào mạch")
                 .setItems(labels) { _, which ->
                     circuitBoard.addComponent(types[which])
                 }
-                .setNegativeButton("Hủy", null)
+                .setNegativeButton(if (en()) "Cancel" else "Hủy", null)
                 .show()
         }
 
@@ -230,7 +248,11 @@ class ElectricityActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.btnDeleteComp).setOnClickListener {
             if (!circuitBoard.deleteSelected()) {
-                Toast.makeText(this, "Chưa chọn linh kiện nào", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    if (en()) "No part selected" else "Chưa chọn linh kiện nào",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
 
@@ -242,65 +264,72 @@ class ElectricityActivity : AppCompatActivity() {
         circuitBoard.solveAndNotify()
     }
 
-    private fun compTypeName(t: CircuitBoardView.CompType): String = when (t) {
-        CircuitBoardView.CompType.BATTERY -> "Nguồn điện (E, r)"
-        CircuitBoardView.CompType.WIRE -> "Dây dẫn"
-        CircuitBoardView.CompType.RESISTOR -> "Điện trở (R)"
-        CircuitBoardView.CompType.RHEOSTAT -> "Biến trở"
-        CircuitBoardView.CompType.BULB -> "Bóng đèn"
-        CircuitBoardView.CompType.SWITCH -> "Khóa K"
-        CircuitBoardView.CompType.AMMETER -> "Ampe kế (A)"
-        CircuitBoardView.CompType.VOLTMETER -> "Vôn kế (V)"
+    private fun compTypeName(t: CircuitBoardView.CompType): String = if (en()) {
+        when (t) {
+            CircuitBoardView.CompType.BATTERY -> "Power Source (E, r)"
+            CircuitBoardView.CompType.WIRE -> "Wire"
+            CircuitBoardView.CompType.RESISTOR -> "Resistor (R)"
+            CircuitBoardView.CompType.RHEOSTAT -> "Rheostat"
+            CircuitBoardView.CompType.BULB -> "Bulb"
+            CircuitBoardView.CompType.SWITCH -> "Switch K"
+            CircuitBoardView.CompType.AMMETER -> "Ammeter (A)"
+            CircuitBoardView.CompType.VOLTMETER -> "Voltmeter (V)"
+        }
+    } else {
+        when (t) {
+            CircuitBoardView.CompType.BATTERY -> "Nguồn điện (E, r)"
+            CircuitBoardView.CompType.WIRE -> "Dây dẫn"
+            CircuitBoardView.CompType.RESISTOR -> "Điện trở (R)"
+            CircuitBoardView.CompType.RHEOSTAT -> "Biến trở"
+            CircuitBoardView.CompType.BULB -> "Bóng đèn"
+            CircuitBoardView.CompType.SWITCH -> "Khóa K"
+            CircuitBoardView.CompType.AMMETER -> "Ampe kế (A)"
+            CircuitBoardView.CompType.VOLTMETER -> "Vôn kế (V)"
+        }
     }
 
     private fun buildCompEditor(comp: CircuitBoardView.CircuitComp?) {
         selectedParams.removeAllViews()
         if (comp == null) {
-            tvSelectedTitle.text = "Chưa chọn linh kiện"
+            tvSelectedTitle.text = if (en()) "No part selected" else "Chưa chọn linh kiện"
             return
         }
-        tvSelectedTitle.text = "Đang chọn: ${compTypeName(comp.type)}"
+        tvSelectedTitle.text = (if (en()) "Selected: " else "Đang chọn: ") + compTypeName(comp.type)
 
         when (comp.type) {
             CircuitBoardView.CompType.BATTERY -> {
-                addParamRow("Suất điện động E", "%.1f V".format(comp.voltageV), comp.voltageV) { v ->
+                addParamRow(if (en()) "EMF (E)" else "Suất điện động E", "%.1f V".format(comp.voltageV), comp.voltageV) { v ->
                     comp.voltageV = v.coerceIn(0.5f, 240f)
-                    circuitBoard.solveAndNotify()
-                    circuitBoard.invalidate()
-                    buildCompEditor(comp)
+                    circuitBoard.solveAndNotify(); circuitBoard.invalidate(); buildCompEditor(comp)
                 }
-                addParamRow("Điện trở trong r", "%.2f Ω".format(comp.internalR), comp.internalR) { v ->
+                addParamRow(if (en()) "Internal R (r)" else "Điện trở trong r", "%.2f Ω".format(comp.internalR), comp.internalR) { v ->
                     comp.internalR = v.coerceIn(0.05f, 100f)
-                    circuitBoard.solveAndNotify()
-                    circuitBoard.invalidate()
-                    buildCompEditor(comp)
+                    circuitBoard.solveAndNotify(); circuitBoard.invalidate(); buildCompEditor(comp)
                 }
             }
             CircuitBoardView.CompType.RESISTOR, CircuitBoardView.CompType.RHEOSTAT -> {
-                addParamRow("Điện trở R", "%.1f Ω".format(comp.resistance), comp.resistance) { v ->
+                addParamRow(if (en()) "Resistance R" else "Điện trở R", "%.1f Ω".format(comp.resistance), comp.resistance) { v ->
                     comp.resistance = v.coerceIn(0.1f, 10000f)
-                    circuitBoard.solveAndNotify()
-                    circuitBoard.invalidate()
-                    buildCompEditor(comp)
+                    circuitBoard.solveAndNotify(); circuitBoard.invalidate(); buildCompEditor(comp)
                 }
             }
             CircuitBoardView.CompType.BULB -> {
-                addParamRow("Hiệu điện thế Uđm", "%.1f V".format(comp.ratedU), comp.ratedU) { v ->
+                addParamRow(if (en()) "Rated voltage U" else "Hiệu điện thế Uđm", "%.1f V".format(comp.ratedU), comp.ratedU) { v ->
                     comp.ratedU = v.coerceIn(1f, 240f)
-                    circuitBoard.solveAndNotify()
-                    circuitBoard.invalidate()
-                    buildCompEditor(comp)
+                    circuitBoard.solveAndNotify(); circuitBoard.invalidate(); buildCompEditor(comp)
                 }
-                addParamRow("Công suất Pđm", "%.1f W".format(comp.ratedP), comp.ratedP) { v ->
+                addParamRow(if (en()) "Rated power P" else "Công suất Pđm", "%.1f W".format(comp.ratedP), comp.ratedP) { v ->
                     comp.ratedP = v.coerceIn(0.1f, 500f)
-                    circuitBoard.solveAndNotify()
-                    circuitBoard.invalidate()
-                    buildCompEditor(comp)
+                    circuitBoard.solveAndNotify(); circuitBoard.invalidate(); buildCompEditor(comp)
                 }
             }
             CircuitBoardView.CompType.SWITCH -> {
                 val btn = MaterialButton(this).apply {
-                    text = if (comp.switchClosed) "Khóa K: ĐANG ĐÓNG (chạm để mở)" else "Khóa K: ĐANG MỞ (chạm để đóng)"
+                    text = if (comp.switchClosed) {
+                        if (en()) "Switch K: CLOSED (tap to open)" else "Khóa K: ĐANG ĐÓNG (chạm để mở)"
+                    } else {
+                        if (en()) "Switch K: OPEN (tap to close)" else "Khóa K: ĐANG MỞ (chạm để đóng)"
+                    }
                     isAllCaps = false
                     backgroundTintList = ColorStateList.valueOf(
                         Color.parseColor(if (comp.switchClosed) "#10B981" else "#EF4444")
@@ -309,16 +338,18 @@ class ElectricityActivity : AppCompatActivity() {
                     cornerRadius = (10 * resources.displayMetrics.density).toInt()
                     setOnClickListener {
                         comp.switchClosed = !comp.switchClosed
-                        circuitBoard.solveAndNotify()
-                        circuitBoard.invalidate()
-                        buildCompEditor(comp)
+                        circuitBoard.solveAndNotify(); circuitBoard.invalidate(); buildCompEditor(comp)
                     }
                 }
                 selectedParams.addView(btn)
             }
             else -> {
                 val tv = TextView(this).apply {
-                    text = "Linh kiện lý tưởng — đo I = %.2f A, U = %.2f V".format(abs(comp.liveI), abs(comp.liveU))
+                    text = if (en()) {
+                        "Ideal part — live I = %.2f A, U = %.2f V".format(abs(comp.liveI), abs(comp.liveU))
+                    } else {
+                        "Linh kiện lý tưởng — đo I = %.2f A, U = %.2f V".format(abs(comp.liveI), abs(comp.liveU))
+                    }
                     setTextColor(ContextCompat.getColor(this@ElectricityActivity, R.color.text_secondary))
                     textSize = 12f
                 }
@@ -361,10 +392,10 @@ class ElectricityActivity : AppCompatActivity() {
                 AlertDialog.Builder(this@ElectricityActivity)
                     .setTitle(label)
                     .setView(input)
-                    .setPositiveButton("Áp dụng") { _, _ ->
+                    .setPositiveButton(if (en()) "Apply" else "Áp dụng") { _, _ ->
                         input.text.toString().replace(',', '.').toFloatOrNull()?.let(onCommit)
                     }
-                    .setNegativeButton("Hủy", null)
+                    .setNegativeButton(if (en()) "Cancel" else "Hủy", null)
                     .show()
             }
         }
@@ -408,24 +439,24 @@ class ElectricityActivity : AppCompatActivity() {
 
             when (m) {
                 0 -> {
-                    tvTitle.text = "Định luật Ohm & Công suất"
+                    tvTitle.text = if (en()) "Ohm's Law & Power" else "Định luật Ohm & Công suất"
                     lbl1.text = "U (V)"; et1.setText("12")
                     lbl2.text = "R (Ω)"; et2.setText("6")
                     lbl3.text = "t (s)"; et3.setText("60")
                 }
                 1 -> {
-                    tvTitle.text = "Điện trở dây dẫn (R = ρl/S)"
+                    tvTitle.text = if (en()) "Wire Resistance (R = ρl/S)" else "Điện trở dây dẫn (R = ρl/S)"
                     lbl1.text = "ρ (×10⁻⁸ Ωm)"; et1.setText("1.7")
                     lbl2.text = "l (m)"; et2.setText("10")
                     lbl3.text = "S (mm²)"; et3.setText("0.5")
                 }
                 2 -> {
-                    tvTitle.text = "Ghép nối tiếp & song song"
+                    tvTitle.text = if (en()) "Series & Parallel" else "Ghép nối tiếp & song song"
                     lbl1.text = "R₁ (Ω)"; et1.setText("10")
                     lbl2.text = "R₂ (Ω)"; et2.setText("15")
                 }
                 3 -> {
-                    tvTitle.text = "Mạch kín toàn phần (E, r, Rₙ)"
+                    tvTitle.text = if (en()) "Closed Circuit (E, r, Rₙ)" else "Mạch kín toàn phần (E, r, Rₙ)"
                     lbl1.text = "E (V)"; et1.setText("12")
                     lbl2.text = "r (Ω)"; et2.setText("1")
                     lbl3.text = "Rₙ (Ω)"; et3.setText("5")
@@ -441,7 +472,7 @@ class ElectricityActivity : AppCompatActivity() {
             when (currentCalcMode) {
                 0 -> {
                     if (v2 <= 0) {
-                        Toast.makeText(this, "R phải > 0", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, if (en()) "R must be > 0" else "R phải > 0", Toast.LENGTH_SHORT).show()
                         return
                     }
                     val i = v1 / v2
@@ -454,13 +485,13 @@ class ElectricityActivity : AppCompatActivity() {
                             Triple("<i>P = UI</i>", "%.2f W".format(p), "#F59E0B"),
                             Triple("<i>A = Q = Pt</i>", "%.1f J".format(a), "#10B981")
                         ),
-                        "Điện năng tiêu thụ: %.4f Wh".format(a / 3600.0),
+                        (if (en()) "Energy used: %.4f Wh" else "Điện năng tiêu thụ: %.4f Wh").format(a / 3600.0),
                         "#10B981"
                     )
                 }
                 1 -> {
                     if (v3 <= 0) {
-                        Toast.makeText(this, "S phải > 0", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, if (en()) "S must be > 0" else "S phải > 0", Toast.LENGTH_SHORT).show()
                         return
                     }
                     val rho = v1 * 1e-8
@@ -473,13 +504,13 @@ class ElectricityActivity : AppCompatActivity() {
                             Triple("<i>ρ</i>", "%.2f×10⁻⁸".format(v1), "#06B6D4"),
                             Triple("<i>l / S</i>", "%.1f m/mm²".format(v2 / v3), "#F59E0B")
                         ),
-                        "Dây dài %.1f m, tiết diện %.2f mm²".format(v2, v3),
+                        (if (en()) "Length %.1f m, area %.2f mm²" else "Dây dài %.1f m, tiết diện %.2f mm²").format(v2, v3),
                         "#06B6D4"
                     )
                 }
                 2 -> {
                     if (v1 <= 0 || v2 <= 0) {
-                        Toast.makeText(this, "R₁, R₂ phải > 0", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, if (en()) "R₁, R₂ must be > 0" else "R₁, R₂ phải > 0", Toast.LENGTH_SHORT).show()
                         return
                     }
                     val rNt = v1 + v2
@@ -487,17 +518,17 @@ class ElectricityActivity : AppCompatActivity() {
                     renderMetrics(
                         r1, r2, tvStatus,
                         listOf(
-                            Triple("<i>R</i><sub><small>nt</small></sub>", "%.2f Ω".format(rNt), "#06B6D4"),
-                            Triple("<i>R</i><sub><small>ss</small></sub>", "%.2f Ω".format(rSs), "#10B981")
+                            Triple(if (en()) "<i>R</i><sub><small>s</small></sub>" else "<i>R</i><sub><small>nt</small></sub>", "%.2f Ω".format(rNt), "#06B6D4"),
+                            Triple(if (en()) "<i>R</i><sub><small>p</small></sub>" else "<i>R</i><sub><small>ss</small></sub>", "%.2f Ω".format(rSs), "#10B981")
                         ),
-                        "Ghép nối tiếp tăng R • Ghép song song giảm R",
+                        if (en()) "Series raises R • Parallel lowers R" else "Ghép nối tiếp tăng R • Ghép song song giảm R",
                         "#10B981"
                     )
                 }
                 3 -> {
                     val rTot = v2 + v3
                     if (rTot <= 0) {
-                        Toast.makeText(this, "r + Rₙ phải > 0", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, if (en()) "r + Rₙ must be > 0" else "r + Rₙ phải > 0", Toast.LENGTH_SHORT).show()
                         return
                     }
                     val i = v1 / rTot
@@ -510,9 +541,9 @@ class ElectricityActivity : AppCompatActivity() {
                             Triple("<i>I</i>", "%.2f A".format(i), "#06B6D4"),
                             Triple("<i>U</i><sub><small>N</small></sub>", "%.2f V".format(uN), "#8B5CF6"),
                             Triple("<i>P</i><sub><small>N</small></sub>", "%.2f W".format(pN), "#F59E0B"),
-                            Triple("<i>H</i>", "%.1f%%".format(eff), "#10B981")
+                            Triple(if (en()) "<i>η</i>" else "<i>H</i>", "%.1f%%".format(eff), "#10B981")
                         ),
-                        "Định luật Ohm toàn mạch: I = E / (Rₙ + r)",
+                        if (en()) "Closed-circuit Ohm's law: I = E / (Rₙ + r)" else "Định luật Ohm toàn mạch: I = E / (Rₙ + r)",
                         "#10B981"
                     )
                 }
@@ -542,6 +573,9 @@ class ElectricityActivity : AppCompatActivity() {
         val boxSolenoid = findViewById<LinearLayout>(R.id.boxSolenoidControls)
         val boxInduction = findViewById<LinearLayout>(R.id.boxInductionControls)
 
+        val btnDirPos = findViewById<MaterialButton>(R.id.btnSolDirPos)
+        val btnDirNeg = findViewById<MaterialButton>(R.id.btnSolDirNeg)
+
         val r1 = findViewById<LinearLayout>(R.id.magMetricsRow1)
         val r2 = findViewById<LinearLayout>(R.id.magMetricsRow2)
         val tvStatus = findViewById<TextView>(R.id.tvMagStatus)
@@ -552,6 +586,25 @@ class ElectricityActivity : AppCompatActivity() {
                 metrics.map { Triple(it.labelHtml, it.value, it.accentHex) },
                 status, colorHex
             )
+        }
+
+        fun updateSolDirButtons() {
+            val secondaryBg = ContextCompat.getColor(this, R.color.btn_secondary)
+            val primaryText = ContextCompat.getColor(this, R.color.text_primary)
+            val pos = magnetView.solenoidDir >= 0
+            btnDirPos.backgroundTintList = ColorStateList.valueOf(if (pos) accentViolet else secondaryBg)
+            btnDirPos.setTextColor(if (pos) Color.WHITE else primaryText)
+            btnDirNeg.backgroundTintList = ColorStateList.valueOf(if (!pos) accentViolet else secondaryBg)
+            btnDirNeg.setTextColor(if (!pos) Color.WHITE else primaryText)
+        }
+
+        btnDirPos.setOnClickListener {
+            magnetView.solenoidDir = 1
+            updateSolDirButtons()
+        }
+        btnDirNeg.setOnClickListener {
+            magnetView.solenoidDir = -1
+            updateSolDirButtons()
         }
 
         fun setMagMode(idx: Int) {
@@ -576,22 +629,24 @@ class ElectricityActivity : AppCompatActivity() {
         btnInduction.setOnClickListener { setMagMode(2) }
 
         val tvSolI = findViewById<TextView>(R.id.tvSolenoidI)
+        tvSolI.text = (if (en()) "Current I: %.1f A" else "Cường độ dòng điện I: %.1f A").format(magnetView.solenoidMag)
         findViewById<SeekBar>(R.id.seekSolenoidI).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
-                val iVal = (p - 50) * 0.1f
-                magnetView.solenoidCurrent = iVal
-                tvSolI.text = "Cường độ dòng điện I: %.1f A".format(iVal)
+                val iVal = p * 0.1f
+                magnetView.solenoidMag = iVal
+                tvSolI.text = (if (en()) "Current I: %.1f A" else "Cường độ dòng điện I: %.1f A").format(iVal)
             }
             override fun onStartTrackingTouch(sb: SeekBar?) {}
             override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
 
         val tvSolN = findViewById<TextView>(R.id.tvSolenoidN)
+        tvSolN.text = (if (en()) "Turns density n: %d turns/m" else "Mật độ vòng dây n: %d vòng/m").format(magnetView.solenoidTurns)
         findViewById<SeekBar>(R.id.seekSolenoidN).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
                 val nVal = 100 + p * 100
                 magnetView.solenoidTurns = nVal
-                tvSolN.text = "Mật độ vòng dây n: $nVal vòng/m"
+                tvSolN.text = (if (en()) "Turns density n: %d turns/m" else "Mật độ vòng dây n: %d vòng/m").format(nVal)
             }
             override fun onStartTrackingTouch(sb: SeekBar?) {}
             override fun onStopTrackingTouch(sb: SeekBar?) {}
@@ -601,6 +656,7 @@ class ElectricityActivity : AppCompatActivity() {
             magnetView.flipInductionMagnet()
         }
 
+        updateSolDirButtons()
         setMagMode(0)
     }
 }
