@@ -81,7 +81,8 @@ class ElectricityActivity : AppCompatActivity() {
         setupMagnetTab()
 
         switchTab(0)
-        LangManager.applyToTree(this, findViewById(android.R.id.content))
+        LangManager.init(this)
+        LangManager.applyToView(findViewById(android.R.id.content))
     }
 
     private fun switchTab(idx: Int) {
