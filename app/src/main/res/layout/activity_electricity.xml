@@ -322,7 +322,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Chạm linh kiện để chọn • Kéo 2 đầu để nối chốt • Chạm khóa K để đóng/mở"
+                        android:text="Chạm 2 chốt/đầu dụng cụ bất kỳ để tự nối dây • Kéo để di chuyển • Chạm khóa K đóng/mở"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
 
@@ -792,6 +792,50 @@
                     android:padding="14dp"
                     android:visibility="gone">
 
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:orientation="horizontal"
+                        android:weightSum="2">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSolDirPos"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_marginEnd="4dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:maxLines="1"
+                            android:minWidth="0dp"
+                            android:text="Chiều +I (→)"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="#8B5CF6"
+                            app:cornerRadius="10dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSolDirNeg"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="4dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:maxLines="1"
+                            android:minWidth="0dp"
+                            android:text="Chiều −I (←)"
+                            android:textAllCaps="false"
+                            android:textColor="@color/text_primary"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@color/btn_secondary"
+                            app:cornerRadius="10dp" />
+                    </LinearLayout>
+
                     <TextView
                         android:id="@+id/tvSolenoidI"
                         android:layout_width="match_parent"
@@ -806,8 +850,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:max="100"
-                        android:progress="75" />
+                        android:max="50"
+                        android:progress="25" />
 
                     <TextView
                         android:id="@+id/tvSolenoidN"
