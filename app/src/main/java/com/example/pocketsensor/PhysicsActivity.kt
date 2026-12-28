@@ -40,6 +40,9 @@ class PhysicsActivity : AppCompatActivity() {
     private lateinit var rowAngle: LinearLayout
     private lateinit var tvAngleVal: TextView
     private lateinit var seekAngle: SeekBar
+    private lateinit var rowSize: LinearLayout
+    private lateinit var tvSizeVal: TextView
+    private lateinit var seekSize: SeekBar
 
     private lateinit var etSolF: EditText
     private lateinit var etSolD: EditText
@@ -235,12 +238,15 @@ class PhysicsActivity : AppCompatActivity() {
         rowAngle = findViewById(R.id.rowOptAngle)
         tvAngleVal = findViewById(R.id.tvOptAngleVal)
         seekAngle = findViewById(R.id.seekOptAngle)
+        rowSize = findViewById(R.id.rowOptSize)
+        tvSizeVal = findViewById(R.id.tvOptSizeVal)
+        seekSize = findViewById(R.id.seekOptSize)
 
         tvHeightVal.setOnClickListener {
             val el = opticsView.getSelected() ?: return@setOnClickListener
             promptNumberInput(
                 if (LangManager.isEnglish) "Object height h (cm)" else "Chiều cao vật h (cm)",
-                el.heightCm, 0.5f, 10f
+                el.heightCm, 0.5f, 30f
             ) { v ->
                 el.heightCm = v
                 syncSelectedSliders(el)
@@ -253,7 +259,7 @@ class PhysicsActivity : AppCompatActivity() {
             if (el.type == OpticsPlaygroundView.ElemType.PRISM) {
                 promptNumberInput(
                     if (LangManager.isEnglish) "Refractive index n" else "Chiết suất n",
-                    el.ior, 1.05f, 2.5f
+                    el.ior, 1.05f, 3.0f
                 ) { v ->
                     el.ior = v
                     syncSelectedSliders(el)
@@ -262,7 +268,7 @@ class PhysicsActivity : AppCompatActivity() {
             } else {
                 promptNumberInput(
                     if (LangManager.isEnglish) "Focal length f (cm)" else "Tiêu cự f (cm)",
-                    el.focalCm, 2f, 50f
+                    el.focalCm, 1f, 200f
                 ) { v ->
                     el.focalCm = v
                     syncSelectedSliders(el)
@@ -275,9 +281,21 @@ class PhysicsActivity : AppCompatActivity() {
             val el = opticsView.getSelected() ?: return@setOnClickListener
             promptNumberInput(
                 if (LangManager.isEnglish) "Rotation angle (°)" else "Góc xoay (°)",
-                el.angleDeg, -90f, 90f, allowSigned = true
+                el.angleDeg, -360f, 360f, allowSigned = true
             ) { v ->
                 el.angleDeg = v
+                syncSelectedSliders(el)
+                opticsView.invalidate()
+            }
+        }
+
+        tvSizeVal.setOnClickListener {
+            val el = opticsView.getSelected() ?: return@setOnClickListener
+            promptNumberInput(
+                if (LangManager.isEnglish) "Element size (%)" else "Kích thước (%)",
+                el.length * 100f, 20f, 200f
+            ) { v ->
+                el.length = v / 100f
                 syncSelectedSliders(el)
                 opticsView.invalidate()
             }
@@ -288,7 +306,7 @@ class PhysicsActivity : AppCompatActivity() {
                 if (suppressSeek) return
                 val el = opticsView.getSelected() ?: return
                 if (el.type == OpticsPlaygroundView.ElemType.OBJECT_ARROW) {
-                    el.heightCm = 1.0f + p / 10f
+                    el.heightCm = 0.5f + p / 10f
                     tvHeightVal.text = "%.1f cm ✎".format(el.heightCm)
                     opticsView.invalidate()
                 }
@@ -302,10 +320,10 @@ class PhysicsActivity : AppCompatActivity() {
                 if (suppressSeek) return
                 val el = opticsView.getSelected() ?: return
                 if (el.type == OpticsPlaygroundView.ElemType.PRISM) {
-                    el.ior = 1.15f + (p / 100f) * 1.15f
+                    el.ior = 1.10f + (p / 156f) * 1.40f
                     tvFocalVal.text = "%.2f ✎".format(el.ior)
                 } else {
-                    el.focalCm = 4.0f + (p / 100f) * 26.0f
+                    el.focalCm = 2.0f + p * 0.5f
                     tvFocalVal.text = "%.1f cm ✎".format(el.focalCm)
                 }
                 opticsView.invalidate()
@@ -317,12 +335,24 @@ class PhysicsActivity : AppCompatActivity() {
         seekAngle.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
                 if (suppressSeek) return
-                val deg = (p - 90).toFloat()
+                val deg = (p - 180).toFloat()
                 opticsView.getSelected()?.let {
                     it.angleDeg = deg
                     tvAngleVal.text = "${deg.toInt()}° ✎"
                     opticsView.invalidate()
                 }
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) = Unit
+            override fun onStopTrackingTouch(sb: SeekBar?) = Unit
+        })
+
+        seekSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                if (suppressSeek) return
+                val el = opticsView.getSelected() ?: return
+                el.length = (20 + p) / 100f
+                tvSizeVal.text = "${20 + p}% ✎"
+                opticsView.invalidate()
             }
             override fun onStartTrackingTouch(sb: SeekBar?) = Unit
             override fun onStopTrackingTouch(sb: SeekBar?) = Unit
@@ -338,6 +368,7 @@ class PhysicsActivity : AppCompatActivity() {
             rowHeight.visibility = View.GONE
             rowFocal.visibility = View.GONE
             rowAngle.visibility = View.GONE
+            rowSize.visibility = View.GONE
             suppressSeek = false
             return
         }
@@ -351,29 +382,38 @@ class PhysicsActivity : AppCompatActivity() {
             el.type == OpticsPlaygroundView.ElemType.CONVEX_MIRROR ||
             el.type == OpticsPlaygroundView.ElemType.PRISM
         val showAngle = el.type != OpticsPlaygroundView.ElemType.EYE
+        val showSize = el.type != OpticsPlaygroundView.ElemType.OBJECT_ARROW &&
+            el.type != OpticsPlaygroundView.ElemType.EYE
 
         rowHeight.visibility = if (showHeight) View.VISIBLE else View.GONE
         rowFocal.visibility = if (showFocal) View.VISIBLE else View.GONE
         rowAngle.visibility = if (showAngle) View.VISIBLE else View.GONE
+        rowSize.visibility = if (showSize) View.VISIBLE else View.GONE
 
         if (showHeight) {
-            seekHeight.progress = ((el.heightCm - 1.0f) * 10f).toInt().coerceIn(0, 70)
+            seekHeight.progress = ((el.heightCm - 0.5f) * 10f).toInt().coerceIn(0, 195)
             tvHeightVal.text = "%.1f cm ✎".format(el.heightCm)
         }
         if (showFocal) {
             if (el.type == OpticsPlaygroundView.ElemType.PRISM) {
                 tvFocalLabel.text = if (LangManager.isEnglish) "Index n" else "Chiết suất n"
-                seekFocal.progress = (((el.ior - 1.15f) / 1.15f) * 100f).toInt().coerceIn(0, 100)
+                seekFocal.progress = (((el.ior - 1.10f) / 1.40f) * 156f).toInt().coerceIn(0, 156)
                 tvFocalVal.text = "%.2f ✎".format(el.ior)
             } else {
                 tvFocalLabel.text = if (LangManager.isEnglish) "Focal f" else "Tiêu cự f"
-                seekFocal.progress = (((el.focalCm - 4.0f) / 26.0f) * 100f).toInt().coerceIn(0, 100)
+                seekFocal.progress = ((el.focalCm - 2.0f) / 0.5f).toInt().coerceIn(0, 156)
                 tvFocalVal.text = "%.1f cm ✎".format(el.focalCm)
             }
         }
         if (showAngle) {
-            seekAngle.progress = (el.angleDeg.toInt() + 90).coerceIn(0, 180)
+            val normDeg = (((el.angleDeg.toInt() + 180) % 360) + 360) % 360
+            seekAngle.progress = normDeg.coerceIn(0, 360)
             tvAngleVal.text = "${el.angleDeg.toInt()}° ✎"
+        }
+        if (showSize) {
+            val pct = (el.length * 100f).toInt()
+            seekSize.progress = (pct - 20).coerceIn(0, 130)
+            tvSizeVal.text = "$pct% ✎"
         }
 
         suppressSeek = false

@@ -678,6 +678,7 @@ object LangManager {
         "Góc tới i₁" to "Incidence i₁",
         "G. lõm" to "Cc.M",
         "G. lồi" to "Cv.M",
-        "Chạm vào ô số tím để nhập trực tiếp từ bàn phím" to "Tap any purple value box to type a number"
+        "Chạm vào ô số tím để nhập trực tiếp từ bàn phím" to "Tap any purple value box to type a number",
+        "Kích thước" to "Size"
     )
 }
