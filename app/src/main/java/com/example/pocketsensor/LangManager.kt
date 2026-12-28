@@ -621,6 +621,7 @@ object LangManager {
         "Xóa hết" to "Clear All",
         "Hủy" to "Cancel",
         "Xoay 90°" to "Rotate 90°",
+        "Xoay" to "Rotate",
 
         // Optics tabs & controls
         "Tự do" to "Free",
