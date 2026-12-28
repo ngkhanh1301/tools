@@ -3,6 +3,10 @@ package com.example.pocketsensor
 import android.content.pm.ActivityInfo
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.text.Html
+import android.view.Gravity
 import android.os.Bundle
 import android.text.InputType
 import android.view.View
@@ -20,6 +24,9 @@ class PhysicsActivity : AppCompatActivity() {
 
     private lateinit var opticsView: OpticsPlaygroundView
     private lateinit var tvReadout: TextView
+    private lateinit var metricsRow1: LinearLayout
+    private lateinit var metricsRow2: LinearLayout
+    private var lastMetricsKey: String = ""
     private lateinit var btnRotate: MaterialButton
 
     private lateinit var tabButtons: List<MaterialButton>
@@ -61,6 +68,8 @@ class PhysicsActivity : AppCompatActivity() {
 
         opticsView = findViewById(R.id.opticsView)
         tvReadout = findViewById(R.id.tvOpticsReadout)
+        metricsRow1 = findViewById(R.id.metricsRow1)
+        metricsRow2 = findViewById(R.id.metricsRow2)
         btnRotate = findViewById(R.id.btnPhysRotate)
 
         findViewById<MaterialButton>(R.id.btnPhysBack).setOnClickListener { finish() }
@@ -90,6 +99,7 @@ class PhysicsActivity : AppCompatActivity() {
         tabButtons.forEachIndexed { idx, btn -> btn.setOnClickListener { selectTab(idx) } }
 
         opticsView.onReadoutUpdated = { msg -> tvReadout.text = msg }
+        opticsView.onMetricsUpdated = { list, badge, hex -> renderMetrics(list, badge, hex) }
         opticsView.onSelectionChanged = { elem -> syncSelectedSliders(elem) }
         opticsView.onSolverDragged = { d -> etSolD.setText("%.1f".format(d)) }
 
@@ -100,6 +110,84 @@ class PhysicsActivity : AppCompatActivity() {
 
         selectTab(0)
         syncSelectedSliders(opticsView.getSelected())
+    }
+
+    private fun renderMetrics(
+        items: List<OpticsPlaygroundView.ReadoutMetric>,
+        badgeText: String,
+        badgeHex: String
+    ) {
+        val key = items.joinToString("|") { "${it.labelHtml}:${it.value}" } + "#" + badgeText
+        if (key == lastMetricsKey) return
+        lastMetricsKey = key
+
+        metricsRow1.removeAllViews()
+        metricsRow2.removeAllViews()
+
+        val row1Items = if (items.size > 4) items.take(3) else items
+        val row2Items = if (items.size > 4) items.drop(3) else emptyList()
+
+        val isDark = Color.red(ContextCompat.getColor(this, R.color.bg_dark)) < 80
+        val tileBgColor = if (isDark) Color.argb(22, 255, 255, 255) else Color.argb(16, 15, 23, 42)
+        val dp = resources.displayMetrics.density
+
+        fun populateRow(row: LinearLayout, list: List<OpticsPlaygroundView.ReadoutMetric>) {
+            row.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+            list.forEachIndexed { idx, m ->
+                val accent = try {
+                    if (m.accentHex.isNotEmpty()) Color.parseColor(m.accentHex)
+                    else ContextCompat.getColor(this, R.color.text_primary)
+                } catch (_: Exception) {
+                    ContextCompat.getColor(this, R.color.text_primary)
+                }
+
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding((6 * dp).toInt(), (5 * dp).toInt(), (6 * dp).toInt(), (5 * dp).toInt())
+                    background = GradientDrawable().apply {
+                        cornerRadius = 10f * dp
+                        setColor(tileBgColor)
+                        setStroke((1f * dp).toInt(), Color.argb(65, Color.red(accent), Color.green(accent), Color.blue(accent)))
+                    }
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginStart = if (idx == 0) 0 else (4 * dp).toInt()
+                    }
+                }
+
+                val lbl = TextView(this).apply {
+                    text = Html.fromHtml(m.labelHtml, Html.FROM_HTML_MODE_COMPACT)
+                    typeface = Typeface.SERIF
+                    textSize = 11.5f
+                    setTextColor(accent)
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                }
+                val valTv = TextView(this).apply {
+                    text = m.value
+                    textSize = 12.5f
+                    typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+                    setTextColor(ContextCompat.getColor(this@PhysicsActivity, R.color.text_primary))
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                }
+                card.addView(lbl)
+                card.addView(valTv)
+                row.addView(card)
+            }
+        }
+
+        populateRow(metricsRow1, row1Items)
+        populateRow(metricsRow2, row2Items)
+
+        tvReadout.text = if (badgeText.isNotEmpty()) "● $badgeText" else ""
+        tvReadout.visibility = if (badgeText.isNotEmpty()) View.VISIBLE else View.GONE
+        val badgeColor = try {
+            Color.parseColor(badgeHex)
+        } catch (_: Exception) {
+            ContextCompat.getColor(this, R.color.text_secondary)
+        }
+        tvReadout.setTextColor(badgeColor)
     }
 
     private fun stylePill(btn: MaterialButton, active: Boolean) {
@@ -558,16 +646,16 @@ class PhysicsActivity : AppCompatActivity() {
         val tvInc = findViewById<TextView>(R.id.tvPrismIncVal)
         val seekInc = findViewById<SeekBar>(R.id.seekPrismInc)
         tvInc.setOnClickListener {
-            promptNumberInput(if (LangManager.isEnglish) "Incidence i₁ (°)" else "Góc tới i₁ (°)", opticsView.prismIncidenceDeg, 5f, 88f) { v ->
+            promptNumberInput(if (LangManager.isEnglish) "Incidence i₁ (°)" else "Góc tới i₁ (°)", opticsView.prismIncidenceDeg, 0f, 88f) { v ->
                 opticsView.prismIncidenceDeg = v
-                seekInc.progress = (v - 10f).toInt().coerceIn(0, 80)
+                seekInc.progress = v.toInt().coerceIn(0, 85)
                 tvInc.text = "%.0f° ✎".format(v)
                 opticsView.invalidate()
             }
         }
         seekInc.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, u: Boolean) {
-                opticsView.prismIncidenceDeg = 10f + p
+                opticsView.prismIncidenceDeg = p.toFloat()
                 tvInc.text = "%.0f° ✎".format(opticsView.prismIncidenceDeg)
                 opticsView.invalidate()
             }

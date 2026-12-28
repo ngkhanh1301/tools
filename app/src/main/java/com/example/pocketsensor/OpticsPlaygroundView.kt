@@ -111,8 +111,15 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     var solverObjDistCm: Float = 20f
     var solverObjHeightCm: Float = 4f
 
+    data class ReadoutMetric(
+        val labelHtml: String,
+        val value: String,
+        val accentHex: String = ""
+    )
+
     var onSelectionChanged: ((OpticsElement?) -> Unit)? = null
     var onReadoutUpdated: ((String) -> Unit)? = null
+    var onMetricsUpdated: ((List<ReadoutMetric>, String, String) -> Unit)? = null
     var onSolverDragged: ((Float) -> Unit)? = null
 
     private var draggingId = -1
@@ -954,46 +961,70 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             if (bothSides) {
                 val ls = leftStages.lastOrNull()
                 val rs = rightStages.lastOrNull()
-                val lTxt = ls?.let { "T: d'=%.1f(%s)".format(it.imgDistCm, if (it.isReal) (if (LangManager.isEnglish) "R" else "Thật") else (if (LangManager.isEnglish) "V" else "Ảo")) } ?: "T: ∞"
-                val rTxt = rs?.let { "P: d'=%.1f(%s)".format(it.imgDistCm, if (it.isReal) (if (LangManager.isEnglish) "R" else "Thật") else (if (LangManager.isEnglish) "V" else "Ảo")) } ?: "P: ∞"
-                readout = (if (LangManager.isEnglish) "Dual-side • " else "Hai phía • ") + "$lTxt  |  $rTxt"
+                val m = listOf(
+                    ReadoutMetric("<i>d'</i><sub>T</sub>", ls?.let { "%.1f cm".format(it.imgDistCm) } ?: "∞", "#EC4899"),
+                    ReadoutMetric("<i>k</i><sub>T</sub>", ls?.let { "%.2f".format(it.k) } ?: "—", "#EC4899"),
+                    ReadoutMetric("<i>d'</i><sub>P</sub>", rs?.let { "%.1f cm".format(it.imgDistCm) } ?: "∞", "#06B6D4"),
+                    ReadoutMetric("<i>k</i><sub>P</sub>", rs?.let { "%.2f".format(it.k) } ?: "—", "#06B6D4")
+                )
+                val badge = if (LangManager.isEnglish) "Dual-side optics" else "Hệ quang cụ hai phía"
+                onMetricsUpdated?.invoke(m, badge, "#8B5CF6")
             } else {
                 val stages = if (rightStages.isNotEmpty()) rightStages else leftStages
                 val finalSt = stages.lastOrNull()
-                readout = if (finalSt != null) {
+                if (finalSt != null) {
                     val nature = if (LangManager.isEnglish) {
-                        "${if (finalSt.isReal) "Real" else "Virtual"} • ${if (finalSt.k < 0) "Inverted" else "Upright"}"
+                        "${if (finalSt.isReal) "Real image" else "Virtual image"} • ${if (finalSt.k < 0) "Inverted" else "Upright"}"
                     } else {
-                        "${if (finalSt.isReal) "Thật" else "Ảo"} • ${if (finalSt.k < 0) "Ngược" else "Cùng"}"
+                        "${if (finalSt.isReal) "Ảnh thật" else "Ảnh ảo"} • ${if (finalSt.k < 0) "Ngược chiều" else "Cùng chiều"}"
                     }
-                    if (stages.size > 1) {
-                        val prefix = if (LangManager.isEnglish) "Sys(${stages.size})" else "Hệ ${stages.size}"
-                        "$prefix • d'=%.1f • k=%.2f • h'=%.1f • %s".format(finalSt.imgDistCm, finalSt.k, finalSt.heightCm, nature)
+                    val badgeColor = if (finalSt.isReal) "#10B981" else "#A78BFA"
+                    val m = if (stages.size > 1) {
+                        listOf(
+                            ReadoutMetric("<i>d'</i>", "%.1f cm".format(finalSt.imgDistCm), "#A78BFA"),
+                            ReadoutMetric("<i>k</i>", "%.2f".format(finalSt.k), "#F59E0B"),
+                            ReadoutMetric("<i>h'</i>", "%.1f cm".format(finalSt.heightCm), "#06B6D4"),
+                            ReadoutMetric("<i>N</i>", "${stages.size}", "#10B981")
+                        )
                     } else if (finalSt.isFlatMirror) {
-                        "d=%.1f • d'=%.1f • h=%.1f • %s".format(finalSt.objDistCm, finalSt.imgDistCm, finalSt.heightCm, nature)
+                        listOf(
+                            ReadoutMetric("<i>d</i>", "%.1f cm".format(finalSt.objDistCm), "#F59E0B"),
+                            ReadoutMetric("<i>d'</i>", "%.1f cm".format(finalSt.imgDistCm), "#A78BFA"),
+                            ReadoutMetric("<i>h</i>", "%.1f cm".format(finalSt.heightCm), "#06B6D4"),
+                            ReadoutMetric("<i>k</i>", "1.00", "#10B981")
+                        )
                     } else {
-                        "d=%.1f • d'=%.1f • f=%.1f • k=%.2f • %s".format(finalSt.objDistCm, finalSt.imgDistCm, finalSt.focalCm, finalSt.k, nature)
+                        listOf(
+                            ReadoutMetric("<i>d</i>", "%.1f cm".format(finalSt.objDistCm), "#F59E0B"),
+                            ReadoutMetric("<i>d'</i>", "%.1f cm".format(finalSt.imgDistCm), "#A78BFA"),
+                            ReadoutMetric("<i>f</i>", "%.1f cm".format(finalSt.focalCm), "#EF4444"),
+                            ReadoutMetric("<i>k</i>", "%.2f".format(finalSt.k), "#06B6D4")
+                        )
                     }
+                    val prefix = if (stages.size > 1) (if (LangManager.isEnglish) "System (${stages.size}) • " else "Hệ ${stages.size} quang cụ • ") else ""
+                    onMetricsUpdated?.invoke(m, prefix + nature, badgeColor)
                 } else {
-                    if (nonObjElements.any { it.type == ElemType.PRISM }) {
+                    val msg = if (nonObjElements.any { it.type == ElemType.PRISM }) {
                         if (LangManager.isEnglish) "Rays refracted through prism" else "Tia sáng khúc xạ qua lăng kính"
                     } else {
                         if (LangManager.isEnglish) "No image / at ∞" else "Không tạo ảnh / ảnh ở ∞"
                     }
+                    onMetricsUpdated?.invoke(emptyList(), msg, "#94A3B8")
                 }
             }
         } else if (obj != null) {
-            readout = if (LangManager.isEnglish) {
-                "Object AB • h=%.1f cm • Add optics".format(obj.heightCm)
-            } else {
-                "Vật AB • h=%.1f cm • Thêm quang cụ".format(obj.heightCm)
-            }
+            onMetricsUpdated?.invoke(
+                listOf(ReadoutMetric("<i>h</i>", "%.1f cm".format(obj.heightCm), "#F59E0B")),
+                if (LangManager.isEnglish) "Add a lens, mirror or prism" else "Thêm thấu kính, gương hoặc lăng kính",
+                "#94A3B8"
+            )
+        } else {
+            onMetricsUpdated?.invoke(emptyList(), readout, "#94A3B8")
         }
 
         for (el in elements) {
             drawElement(canvas, w, h, el, el.id == selectedId, ppc)
         }
-        onReadoutUpdated?.invoke(readout)
     }
 
     private fun normalize(x: Float, y: Float): Pair<Float, Float> {
@@ -1258,9 +1289,14 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val lenInc = hypot(refSourceHeight, (refSourceHeight * tan(iRad)).toFloat())
         if (isTIR) {
             val crit = Math.toDegrees(asin((refN2 / refN1).coerceIn(0f, 1f).toDouble()))
-            onReadoutUpdated?.invoke(
-                if (LangManager.isEnglish) "TIR! (i_c=%.1f°) • L₁=%.2f cm".format(crit, lenInc)
-                else "PXTP! (i_gh=%.1f°) • L₁=%.2f cm".format(crit, lenInc)
+            onMetricsUpdated?.invoke(
+                listOf(
+                    ReadoutMetric("<i>i</i>", "%.0f°".format(refIncidenceDeg), "#F59E0B"),
+                    ReadoutMetric("<i>i</i><sub>gh</sub>", "%.1f°".format(crit), "#EF4444"),
+                    ReadoutMetric("<i>L</i><sub>1</sub>", "%.2f cm".format(lenInc), "#06B6D4")
+                ),
+                if (LangManager.isEnglish) "Total Internal Reflection!" else "Phản xạ toàn phần!",
+                "#EF4444"
             )
         } else {
             val bottomY = (midY + refDepth * scale).coerceAtMost(h - 24f)
@@ -1293,11 +1329,17 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                 (midX + endX) * 0.5f, (bottomY + 26f).coerceAtMost(h - 18f), w, h, Color.parseColor("#A78BFA")
             )
 
-            onReadoutUpdated?.invoke(
-                if (LangManager.isEnglish) "i=%.1f° • r=%.1f° • Sh=%.2f • L₁=%.2f • L₂=%.2f • d'=%.2f"
-                    .format(refIncidenceDeg, rDeg, shadowX, lenInc, lenRef, apparentDepth)
-                else "i=%.1f° • r=%.1f° • Bóng=%.2f • L₁=%.2f • L₂=%.2f • d'=%.2f"
-                    .format(refIncidenceDeg, rDeg, shadowX, lenInc, lenRef, apparentDepth)
+            onMetricsUpdated?.invoke(
+                listOf(
+                    ReadoutMetric("<i>i</i>", "%.0f°".format(refIncidenceDeg), "#F59E0B"),
+                    ReadoutMetric("<i>r</i>", "%.1f°".format(rDeg), "#10B981"),
+                    ReadoutMetric(if (LangManager.isEnglish) "<i>Shadow</i>" else "<i>Bóng</i>", "%.2f cm".format(shadowX), "#A78BFA"),
+                    ReadoutMetric("<i>L</i><sub>1</sub>", "%.2f cm".format(lenInc), "#F59E0B"),
+                    ReadoutMetric("<i>L</i><sub>2</sub>", "%.2f cm".format(lenRef), "#10B981"),
+                    ReadoutMetric("<i>d'</i>", "%.2f cm".format(apparentDepth), "#06B6D4")
+                ),
+                if (LangManager.isEnglish) "Snell's law: n₁ sin i = n₂ sin r" else "Định luật Snell: n₁ sin i = n₂ sin r",
+                "#06B6D4"
             )
         }
     }
@@ -1363,7 +1405,9 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             listOf(Color.parseColor("#F59E0B") to 0f)
         }
 
-        var summary = ""
+        var metricsList: List<ReadoutMetric> = emptyList()
+        var badgeText = "A = %.0f° • n = %.2f".format(prismApexDeg, prismIor)
+        var badgeCol = "#06B6D4"
         for ((idx, pair) in bands.withIndex()) {
             val (col, dn) = pair
             val n = (prismIor + dn).coerceIn(1.1f, 2.4f)
@@ -1410,11 +1454,13 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                 val rfY = gDy - 2f * dot * exNy
                 drawRaySegment(canvas, jx, jy, jx + rfX * size * 0.65f, jy + rfY * size * 0.65f, col, false)
                 if (idx == bands.size / 2) {
-                    summary = if (LangManager.isEnglish) {
-                        "TIR on exit face! r₁=%.1f° • r₂=%.1f°".format(r1Deg, r2Deg)
-                    } else {
-                        "PXTP mặt bên! r₁=%.1f° • r₂=%.1f°".format(r1Deg, r2Deg)
-                    }
+                    metricsList = listOf(
+                        ReadoutMetric("<i>i</i><sub>1</sub>", "%.0f°".format(prismIncidenceDeg), "#F59E0B"),
+                        ReadoutMetric("<i>r</i><sub>1</sub>", "%.1f°".format(r1Deg), "#06B6D4"),
+                        ReadoutMetric("<i>r</i><sub>2</sub>", "%.1f°".format(r2Deg), "#EF4444")
+                    )
+                    badgeText = if (LangManager.isEnglish) "TIR on exit face!" else "Phản xạ toàn phần mặt bên!"
+                    badgeCol = "#EF4444"
                 }
             } else {
                 val cosT2 = sqrt(k2)
@@ -1434,11 +1480,18 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                     }
                     drawMetricChip(canvas, "D = %.1f°".format(dDeg), jx + 42f, jy - 46f, w, h, Color.parseColor("#A78BFA"))
                     drawMetricChip(canvas, "i₂ = %.1f°".format(i2Deg), (jx + min(endX, w - 12f)) * 0.5f + 6f, (jy + min(endY, h - 12f)) * 0.5f + 26f, w, h, col)
-                    summary = "r₁=%.1f° • r₂=%.1f° • i₂=%.1f° • D=%.1f°".format(r1Deg, r2Deg, i2Deg, dDeg)
+                    metricsList = listOf(
+                        ReadoutMetric("<i>r</i><sub>1</sub>", "%.1f°".format(r1Deg), "#06B6D4"),
+                        ReadoutMetric("<i>r</i><sub>2</sub>", "%.1f°".format(r2Deg), "#10B981"),
+                        ReadoutMetric("<i>i</i><sub>2</sub>", "%.1f°".format(i2Deg), "#F59E0B"),
+                        ReadoutMetric("<i>D</i>", "%.1f°".format(dDeg), "#A78BFA")
+                    )
+                    badgeText = "A = %.0f° • i₁ = %.0f° • n = %.2f".format(prismApexDeg, prismIncidenceDeg, prismIor)
+                    badgeCol = "#06B6D4"
                 }
             }
         }
-        onReadoutUpdated?.invoke(summary)
+        onMetricsUpdated?.invoke(metricsList, badgeText, badgeCol)
     }
 
     private fun intersectSegment(ox: Float, oy: Float, dx: Float, dy: Float, x1: Float, y1: Float, x2: Float, y2: Float): Pair<Float, Float>? {
@@ -1492,12 +1545,12 @@ class OpticsPlaygroundView @JvmOverloads constructor(
 
         val denom = (1f / f) - (1f / d)
         if (abs(denom) < 0.006f) {
-            onReadoutUpdated?.invoke(if (LangManager.isEnglish) "Image at ∞ (d = f)" else "Ảnh ở vô cực (d = f)")
+            onMetricsUpdated?.invoke(emptyList(), if (LangManager.isEnglish) "Image at ∞ (d = f)" else "Ảnh ở vô cực (d = f)", "#94A3B8")
             return
         }
         val dPrime = 1f / denom
         if (abs(dPrime) > 220f) {
-            onReadoutUpdated?.invoke(if (LangManager.isEnglish) "Image at ∞" else "Ảnh ở vô cực (∞)")
+            onMetricsUpdated?.invoke(emptyList(), if (LangManager.isEnglish) "Image at ∞" else "Ảnh ở vô cực (∞)", "#94A3B8")
             return
         }
         val k = -dPrime / d
@@ -1514,10 +1567,19 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         drawSharpArrow2D(canvas, imgX, cy, imgX, imgTopY, w, h, Color.parseColor("#8B5CF6"), dashed = !isReal, "A'", "B'")
 
         val nature = if (LangManager.isEnglish) {
-            "${if (isReal) "Real" else "Virtual"} • ${if (k < 0) "Inverted" else "Upright"}"
+            "${if (isReal) "Real image" else "Virtual image"} • ${if (k < 0) "Inverted" else "Upright"}"
         } else {
-            "${if (isReal) "Thật" else "Ảo"} • ${if (k < 0) "Ngược" else "Cùng"}"
+            "${if (isReal) "Ảnh thật" else "Ảnh ảo"} • ${if (k < 0) "Ngược chiều" else "Cùng chiều"}"
         }
-        onReadoutUpdated?.invoke("d'=%.1f • k=%.2f • h'=%.1f cm • %s".format(dPrime, k, imgH, nature))
+        onMetricsUpdated?.invoke(
+            listOf(
+                ReadoutMetric("<i>d</i>", "%.1f cm".format(d), "#F59E0B"),
+                ReadoutMetric("<i>d'</i>", "%.1f cm".format(dPrime), "#A78BFA"),
+                ReadoutMetric("<i>k</i>", "%.2f".format(k), "#06B6D4"),
+                ReadoutMetric("<i>h'</i>", "%.1f cm".format(imgH), "#10B981")
+            ),
+            nature,
+            if (isReal) "#10B981" else "#A78BFA"
+        )
     }
 }
