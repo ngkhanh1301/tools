@@ -4,6 +4,7 @@ import android.content.pm.ActivityInfo
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -29,12 +30,16 @@ class PhysicsActivity : AppCompatActivity() {
     private lateinit var btnToggleFov: MaterialButton
 
     private lateinit var tvSelectedName: TextView
-    private lateinit var tvHeightLabel: TextView
+    private lateinit var rowHeight: LinearLayout
+    private lateinit var tvHeightVal: TextView
     private lateinit var seekHeight: SeekBar
-    private lateinit var tvAngleLabel: TextView
-    private lateinit var seekAngle: SeekBar
+    private lateinit var rowFocal: LinearLayout
     private lateinit var tvFocalLabel: TextView
+    private lateinit var tvFocalVal: TextView
     private lateinit var seekFocal: SeekBar
+    private lateinit var rowAngle: LinearLayout
+    private lateinit var tvAngleVal: TextView
+    private lateinit var seekAngle: SeekBar
 
     private lateinit var etSolF: EditText
     private lateinit var etSolD: EditText
@@ -79,15 +84,11 @@ class PhysicsActivity : AppCompatActivity() {
             findViewById(R.id.panelOptSolver)
         )
 
-        tabButtons.forEachIndexed { idx, btn ->
-            btn.setOnClickListener { selectTab(idx) }
-        }
+        tabButtons.forEachIndexed { idx, btn -> btn.setOnClickListener { selectTab(idx) } }
 
         opticsView.onReadoutUpdated = { msg -> tvReadout.text = msg }
         opticsView.onSelectionChanged = { elem -> syncSelectedSliders(elem) }
-        opticsView.onSolverDragged = { d ->
-            etSolD.setText("%.1f".format(d))
-        }
+        opticsView.onSolverDragged = { d -> etSolD.setText("%.1f".format(d)) }
 
         setupPlaygroundControls()
         setupRefractionControls()
@@ -119,14 +120,53 @@ class PhysicsActivity : AppCompatActivity() {
         }
     }
 
+    private fun promptNumberInput(
+        title: String,
+        currentValue: Float,
+        minVal: Float,
+        maxVal: Float,
+        allowSigned: Boolean = false,
+        onApply: (Float) -> Unit
+    ) {
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or
+                (if (allowSigned) InputType.TYPE_NUMBER_FLAG_SIGNED else 0)
+            setText(if (currentValue % 1f == 0f) currentValue.toInt().toString() else "%.2f".format(currentValue))
+            setSelection(text.length)
+            setPadding(48, 32, 48, 24)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(
+                if (LangManager.isEnglish) "Range: $minVal – $maxVal"
+                else "Khoảng hợp lệ: $minVal – $maxVal"
+            )
+            .setView(input)
+            .setPositiveButton(if (LangManager.isEnglish) "Apply" else "Áp dụng") { _, _ ->
+                val raw = input.text.toString().replace(',', '.').toFloatOrNull()
+                if (raw == null || raw < minVal || raw > maxVal) {
+                    Toast.makeText(
+                        this,
+                        if (LangManager.isEnglish) "Enter a number between $minVal and $maxVal"
+                        else "Nhập số từ $minVal đến $maxVal nhé",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    onApply(raw)
+                }
+            }
+            .setNegativeButton(LangManager.tr("Hủy"), null)
+            .show()
+    }
+
     private fun elementLabel(type: OpticsPlaygroundView.ElemType): String = when (type) {
         OpticsPlaygroundView.ElemType.OBJECT_ARROW -> LangManager.tr("Vật mũi tên AB")
-        OpticsPlaygroundView.ElemType.CONVEX_LENS -> LangManager.tr("Thấu kính hội tụ")
-        OpticsPlaygroundView.ElemType.CONCAVE_LENS -> LangManager.tr("Thấu kính phân kỳ")
-        OpticsPlaygroundView.ElemType.FLAT_MIRROR -> LangManager.tr("Gương phẳng")
-        OpticsPlaygroundView.ElemType.CONCAVE_MIRROR -> LangManager.tr("Gương cầu lõm")
-        OpticsPlaygroundView.ElemType.CONVEX_MIRROR -> LangManager.tr("Gương cầu lồi")
-        OpticsPlaygroundView.ElemType.PRISM -> LangManager.tr("Lăng kính")
+        OpticsPlaygroundView.ElemType.CONVEX_LENS -> if (LangManager.isEnglish) "Convex Lens (↑↓)" else "TK hội tụ (↑↓)"
+        OpticsPlaygroundView.ElemType.CONCAVE_LENS -> if (LangManager.isEnglish) "Concave Lens (∨∧)" else "TK phân kỳ (∨∧)"
+        OpticsPlaygroundView.ElemType.FLAT_MIRROR -> if (LangManager.isEnglish) "Flat Mirror" else "Gương phẳng (GP)"
+        OpticsPlaygroundView.ElemType.CONCAVE_MIRROR -> if (LangManager.isEnglish) "Concave Mirror" else "Gương cầu lõm"
+        OpticsPlaygroundView.ElemType.CONVEX_MIRROR -> if (LangManager.isEnglish) "Convex Mirror" else "Gương cầu lồi"
+        OpticsPlaygroundView.ElemType.PRISM -> if (LangManager.isEnglish) "Prism" else "Lăng kính (LK)"
         OpticsPlaygroundView.ElemType.EYE -> LangManager.tr("Mắt (thị trường)")
     }
 
@@ -144,17 +184,13 @@ class PhysicsActivity : AppCompatActivity() {
         val labels = types.map { elementLabel(it) }.toTypedArray()
         AlertDialog.Builder(this)
             .setTitle(LangManager.tr("Thêm quang cụ"))
-            .setItems(labels) { _, which ->
-                opticsView.addElement(types[which])
-            }
+            .setItems(labels) { _, which -> opticsView.addElement(types[which]) }
             .setNegativeButton(LangManager.tr("Hủy"), null)
             .show()
     }
 
     private fun setupPlaygroundControls() {
-        findViewById<MaterialButton>(R.id.btnAddElement).setOnClickListener {
-            showAddElementDialog()
-        }
+        findViewById<MaterialButton>(R.id.btnAddElement).setOnClickListener { showAddElementDialog() }
 
         findViewById<MaterialButton>(R.id.btnOptDelete).setOnClickListener {
             val removed = opticsView.deleteSelected()
@@ -169,9 +205,7 @@ class PhysicsActivity : AppCompatActivity() {
             ).show()
         }
 
-        findViewById<MaterialButton>(R.id.btnOptDefault).setOnClickListener {
-            opticsView.loadDefaultPlayground()
-        }
+        findViewById<MaterialButton>(R.id.btnOptDefault).setOnClickListener { opticsView.loadDefaultPlayground() }
 
         btnToggleAxis = findViewById(R.id.btnToggleAxis)
         btnToggleGround = findViewById(R.id.btnToggleGround)
@@ -191,12 +225,63 @@ class PhysicsActivity : AppCompatActivity() {
         }
 
         tvSelectedName = findViewById(R.id.tvOptSelectedName)
-        tvHeightLabel = findViewById(R.id.tvOptHeightLabel)
+        rowHeight = findViewById(R.id.rowOptHeight)
+        tvHeightVal = findViewById(R.id.tvOptHeightVal)
         seekHeight = findViewById(R.id.seekOptHeight)
-        tvAngleLabel = findViewById(R.id.tvOptAngleLabel)
-        seekAngle = findViewById(R.id.seekOptAngle)
+        rowFocal = findViewById(R.id.rowOptFocal)
         tvFocalLabel = findViewById(R.id.tvOptFocalLabel)
+        tvFocalVal = findViewById(R.id.tvOptFocalVal)
         seekFocal = findViewById(R.id.seekOptFocal)
+        rowAngle = findViewById(R.id.rowOptAngle)
+        tvAngleVal = findViewById(R.id.tvOptAngleVal)
+        seekAngle = findViewById(R.id.seekOptAngle)
+
+        tvHeightVal.setOnClickListener {
+            val el = opticsView.getSelected() ?: return@setOnClickListener
+            promptNumberInput(
+                if (LangManager.isEnglish) "Object height h (cm)" else "Chiều cao vật h (cm)",
+                el.heightCm, 0.5f, 10f
+            ) { v ->
+                el.heightCm = v
+                syncSelectedSliders(el)
+                opticsView.invalidate()
+            }
+        }
+
+        tvFocalVal.setOnClickListener {
+            val el = opticsView.getSelected() ?: return@setOnClickListener
+            if (el.type == OpticsPlaygroundView.ElemType.PRISM) {
+                promptNumberInput(
+                    if (LangManager.isEnglish) "Refractive index n" else "Chiết suất n",
+                    el.ior, 1.05f, 2.5f
+                ) { v ->
+                    el.ior = v
+                    syncSelectedSliders(el)
+                    opticsView.invalidate()
+                }
+            } else {
+                promptNumberInput(
+                    if (LangManager.isEnglish) "Focal length f (cm)" else "Tiêu cự f (cm)",
+                    el.focalCm, 2f, 50f
+                ) { v ->
+                    el.focalCm = v
+                    syncSelectedSliders(el)
+                    opticsView.invalidate()
+                }
+            }
+        }
+
+        tvAngleVal.setOnClickListener {
+            val el = opticsView.getSelected() ?: return@setOnClickListener
+            promptNumberInput(
+                if (LangManager.isEnglish) "Rotation angle (°)" else "Góc xoay (°)",
+                el.angleDeg, -90f, 90f, allowSigned = true
+            ) { v ->
+                el.angleDeg = v
+                syncSelectedSliders(el)
+                opticsView.invalidate()
+            }
+        }
 
         seekHeight.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
@@ -204,21 +289,7 @@ class PhysicsActivity : AppCompatActivity() {
                 val el = opticsView.getSelected() ?: return
                 if (el.type == OpticsPlaygroundView.ElemType.OBJECT_ARROW) {
                     el.heightCm = 1.0f + p / 10f
-                    tvHeightLabel.text = (if (LangManager.isEnglish) "Object height h: %.1f cm" else "Chiều cao vật h: %.1f cm").format(el.heightCm)
-                    opticsView.invalidate()
-                }
-            }
-            override fun onStartTrackingTouch(sb: SeekBar?) = Unit
-            override fun onStopTrackingTouch(sb: SeekBar?) = Unit
-        })
-
-        seekAngle.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
-                if (suppressSeek) return
-                val deg = (p - 90).toFloat()
-                opticsView.getSelected()?.let {
-                    it.angleDeg = deg
-                    tvAngleLabel.text = if (LangManager.isEnglish) "Angle: ${deg.toInt()}°" else "Góc xoay: ${deg.toInt()}°"
+                    tvHeightVal.text = "%.1f cm ✎".format(el.heightCm)
                     opticsView.invalidate()
                 }
             }
@@ -232,12 +303,26 @@ class PhysicsActivity : AppCompatActivity() {
                 val el = opticsView.getSelected() ?: return
                 if (el.type == OpticsPlaygroundView.ElemType.PRISM) {
                     el.ior = 1.15f + (p / 100f) * 1.15f
-                    tvFocalLabel.text = (if (LangManager.isEnglish) "Index n: %.2f" else "Chiết suất n: %.2f").format(el.ior)
+                    tvFocalVal.text = "%.2f ✎".format(el.ior)
                 } else {
                     el.focalCm = 4.0f + (p / 100f) * 26.0f
-                    tvFocalLabel.text = (if (LangManager.isEnglish) "Focal f: %.1f cm" else "Tiêu cự f: %.1f cm").format(el.focalCm)
+                    tvFocalVal.text = "%.1f cm ✎".format(el.focalCm)
                 }
                 opticsView.invalidate()
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) = Unit
+            override fun onStopTrackingTouch(sb: SeekBar?) = Unit
+        })
+
+        seekAngle.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                if (suppressSeek) return
+                val deg = (p - 90).toFloat()
+                opticsView.getSelected()?.let {
+                    it.angleDeg = deg
+                    tvAngleVal.text = "${deg.toInt()}° ✎"
+                    opticsView.invalidate()
+                }
             }
             override fun onStartTrackingTouch(sb: SeekBar?) = Unit
             override fun onStopTrackingTouch(sb: SeekBar?) = Unit
@@ -250,18 +335,14 @@ class PhysicsActivity : AppCompatActivity() {
 
         if (el == null) {
             tvSelectedName.text = if (LangManager.isEnglish) "Selected: None" else "Chưa chọn quang cụ"
-            tvHeightLabel.visibility = View.GONE
-            seekHeight.visibility = View.GONE
-            tvFocalLabel.visibility = View.GONE
-            seekFocal.visibility = View.GONE
-            tvAngleLabel.visibility = View.GONE
-            seekAngle.visibility = View.GONE
+            rowHeight.visibility = View.GONE
+            rowFocal.visibility = View.GONE
+            rowAngle.visibility = View.GONE
             suppressSeek = false
             return
         }
 
-        val prefix = if (LangManager.isEnglish) "Selected: " else "Đang chọn: "
-        tvSelectedName.text = prefix + elementLabel(el.type)
+        tvSelectedName.text = (if (LangManager.isEnglish) "Selected: " else "Đang chọn: ") + elementLabel(el.type)
 
         val showHeight = el.type == OpticsPlaygroundView.ElemType.OBJECT_ARROW
         val showFocal = el.type == OpticsPlaygroundView.ElemType.CONVEX_LENS ||
@@ -269,32 +350,30 @@ class PhysicsActivity : AppCompatActivity() {
             el.type == OpticsPlaygroundView.ElemType.CONCAVE_MIRROR ||
             el.type == OpticsPlaygroundView.ElemType.CONVEX_MIRROR ||
             el.type == OpticsPlaygroundView.ElemType.PRISM
-        val showAngle = el.type != OpticsPlaygroundView.ElemType.OBJECT_ARROW &&
-            el.type != OpticsPlaygroundView.ElemType.EYE
+        val showAngle = el.type != OpticsPlaygroundView.ElemType.EYE
 
-        tvHeightLabel.visibility = if (showHeight) View.VISIBLE else View.GONE
-        seekHeight.visibility = if (showHeight) View.VISIBLE else View.GONE
-        tvFocalLabel.visibility = if (showFocal) View.VISIBLE else View.GONE
-        seekFocal.visibility = if (showFocal) View.VISIBLE else View.GONE
-        tvAngleLabel.visibility = if (showAngle) View.VISIBLE else View.GONE
-        seekAngle.visibility = if (showAngle) View.VISIBLE else View.GONE
+        rowHeight.visibility = if (showHeight) View.VISIBLE else View.GONE
+        rowFocal.visibility = if (showFocal) View.VISIBLE else View.GONE
+        rowAngle.visibility = if (showAngle) View.VISIBLE else View.GONE
 
         if (showHeight) {
             seekHeight.progress = ((el.heightCm - 1.0f) * 10f).toInt().coerceIn(0, 70)
-            tvHeightLabel.text = (if (LangManager.isEnglish) "Object height h: %.1f cm" else "Chiều cao vật h: %.1f cm").format(el.heightCm)
+            tvHeightVal.text = "%.1f cm ✎".format(el.heightCm)
         }
         if (showFocal) {
             if (el.type == OpticsPlaygroundView.ElemType.PRISM) {
+                tvFocalLabel.text = if (LangManager.isEnglish) "Index n" else "Chiết suất n"
                 seekFocal.progress = (((el.ior - 1.15f) / 1.15f) * 100f).toInt().coerceIn(0, 100)
-                tvFocalLabel.text = (if (LangManager.isEnglish) "Index n: %.2f" else "Chiết suất n: %.2f").format(el.ior)
+                tvFocalVal.text = "%.2f ✎".format(el.ior)
             } else {
+                tvFocalLabel.text = if (LangManager.isEnglish) "Focal f" else "Tiêu cự f"
                 seekFocal.progress = (((el.focalCm - 4.0f) / 26.0f) * 100f).toInt().coerceIn(0, 100)
-                tvFocalLabel.text = (if (LangManager.isEnglish) "Focal f: %.1f cm" else "Tiêu cự f: %.1f cm").format(el.focalCm)
+                tvFocalVal.text = "%.1f cm ✎".format(el.focalCm)
             }
         }
         if (showAngle) {
             seekAngle.progress = (el.angleDeg.toInt() + 90).coerceIn(0, 180)
-            tvAngleLabel.text = if (LangManager.isEnglish) "Angle: ${el.angleDeg.toInt()}°" else "Góc xoay: ${el.angleDeg.toInt()}°"
+            tvAngleVal.text = "${el.angleDeg.toInt()}° ✎"
         }
 
         suppressSeek = false
@@ -314,44 +393,80 @@ class PhysicsActivity : AppCompatActivity() {
         bPt.setOnClickListener { setKind(1, OpticsPlaygroundView.SourceKind.POINT) }
         bBeam.setOnClickListener { setKind(2, OpticsPlaygroundView.SourceKind.BEAM) }
 
-        val tvAng = findViewById<TextView>(R.id.tvRefAngleLabel)
-        findViewById<SeekBar>(R.id.seekRefAngle).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+        val tvAng = findViewById<TextView>(R.id.tvRefAngleVal)
+        val seekAng = findViewById<SeekBar>(R.id.seekRefAngle)
+        tvAng.setOnClickListener {
+            promptNumberInput(if (LangManager.isEnglish) "Incidence i (°)" else "Góc tới i (°)", opticsView.refIncidenceDeg, 0f, 85f) { v ->
+                opticsView.refIncidenceDeg = v
+                seekAng.progress = v.toInt()
+                tvAng.text = "${v.toInt()}° ✎"
+                opticsView.invalidate()
+            }
+        }
+        seekAng.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, u: Boolean) {
                 opticsView.refIncidenceDeg = p.toFloat()
-                tvAng.text = if (LangManager.isEnglish) "Incidence i: $p°" else "Góc tới i: $p°"
+                tvAng.text = "$p° ✎"
                 opticsView.invalidate()
             }
             override fun onStartTrackingTouch(sb: SeekBar?) = Unit
             override fun onStopTrackingTouch(sb: SeekBar?) = Unit
         })
 
-        val tvN1 = findViewById<TextView>(R.id.tvRefN1Label)
-        findViewById<SeekBar>(R.id.seekRefN1).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+        val tvN1 = findViewById<TextView>(R.id.tvRefN1Val)
+        val seekN1 = findViewById<SeekBar>(R.id.seekRefN1)
+        tvN1.setOnClickListener {
+            promptNumberInput(if (LangManager.isEnglish) "Medium 1 (n₁)" else "Môi trường 1 (n₁)", opticsView.refN1, 1.0f, 2.5f) { v ->
+                opticsView.refN1 = v
+                seekN1.progress = ((v - 1.0f) * 100f).toInt().coerceIn(0, 150)
+                tvN1.text = "%.2f ✎".format(v)
+                opticsView.invalidate()
+            }
+        }
+        seekN1.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, u: Boolean) {
                 opticsView.refN1 = 1.00f + p / 100f
-                tvN1.text = (if (LangManager.isEnglish) "Medium 1 (n₁): %.2f" else "Môi trường 1 (n₁): %.2f").format(opticsView.refN1)
+                tvN1.text = "%.2f ✎".format(opticsView.refN1)
                 opticsView.invalidate()
             }
             override fun onStartTrackingTouch(sb: SeekBar?) = Unit
             override fun onStopTrackingTouch(sb: SeekBar?) = Unit
         })
 
-        val tvN2 = findViewById<TextView>(R.id.tvRefN2Label)
-        findViewById<SeekBar>(R.id.seekRefN2).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+        val tvN2 = findViewById<TextView>(R.id.tvRefN2Val)
+        val seekN2 = findViewById<SeekBar>(R.id.seekRefN2)
+        tvN2.setOnClickListener {
+            promptNumberInput(if (LangManager.isEnglish) "Medium 2 (n₂)" else "Môi trường 2 (n₂)", opticsView.refN2, 1.0f, 2.5f) { v ->
+                opticsView.refN2 = v
+                seekN2.progress = ((v - 1.0f) * 100f).toInt().coerceIn(0, 150)
+                tvN2.text = "%.2f ✎".format(v)
+                opticsView.invalidate()
+            }
+        }
+        seekN2.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, u: Boolean) {
                 opticsView.refN2 = 1.00f + p / 100f
-                tvN2.text = (if (LangManager.isEnglish) "Medium 2 (n₂): %.2f" else "Môi trường 2 (n₂): %.2f").format(opticsView.refN2)
+                tvN2.text = "%.2f ✎".format(opticsView.refN2)
                 opticsView.invalidate()
             }
             override fun onStartTrackingTouch(sb: SeekBar?) = Unit
             override fun onStopTrackingTouch(sb: SeekBar?) = Unit
         })
 
-        val tvDepth = findViewById<TextView>(R.id.tvRefDepthLabel)
-        findViewById<SeekBar>(R.id.seekRefDepth).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+        val tvDepth = findViewById<TextView>(R.id.tvRefDepthVal)
+        val seekDepth = findViewById<SeekBar>(R.id.seekRefDepth)
+        tvDepth.setOnClickListener {
+            promptNumberInput(if (LangManager.isEnglish) "Depth h₂ (cm)" else "Độ sâu đáy h₂ (cm)", opticsView.refDepth, 1f, 30f) { v ->
+                opticsView.refDepth = v
+                seekDepth.progress = (v - 2f).toInt().coerceIn(0, 18)
+                tvDepth.text = "%.1f cm ✎".format(v)
+                opticsView.invalidate()
+            }
+        }
+        seekDepth.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, u: Boolean) {
                 opticsView.refDepth = 2f + p
-                tvDepth.text = (if (LangManager.isEnglish) "Depth (h₂): %.1f cm" else "Độ sâu đáy (h₂): %.1f cm").format(opticsView.refDepth)
+                tvDepth.text = "%.1f cm ✎".format(opticsView.refDepth)
                 opticsView.invalidate()
             }
             override fun onStartTrackingTouch(sb: SeekBar?) = Unit
@@ -360,33 +475,60 @@ class PhysicsActivity : AppCompatActivity() {
     }
 
     private fun setupPrismControls() {
-        val tvApex = findViewById<TextView>(R.id.tvPrismApexLabel)
-        findViewById<SeekBar>(R.id.seekPrismApex).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+        val tvApex = findViewById<TextView>(R.id.tvPrismApexVal)
+        val seekApex = findViewById<SeekBar>(R.id.seekPrismApex)
+        tvApex.setOnClickListener {
+            promptNumberInput(if (LangManager.isEnglish) "Apex angle A (°)" else "Góc chiết quang A (°)", opticsView.prismApexDeg, 20f, 90f) { v ->
+                opticsView.prismApexDeg = v
+                seekApex.progress = (v - 20f).toInt().coerceIn(0, 70)
+                tvApex.text = "%.0f° ✎".format(v)
+                opticsView.invalidate()
+            }
+        }
+        seekApex.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, u: Boolean) {
                 opticsView.prismApexDeg = 20f + p
-                tvApex.text = (if (LangManager.isEnglish) "Apex angle A: %.0f°" else "Góc chiết quang A: %.0f°").format(opticsView.prismApexDeg)
+                tvApex.text = "%.0f° ✎".format(opticsView.prismApexDeg)
                 opticsView.invalidate()
             }
             override fun onStartTrackingTouch(sb: SeekBar?) = Unit
             override fun onStopTrackingTouch(sb: SeekBar?) = Unit
         })
 
-        val tvIor = findViewById<TextView>(R.id.tvPrismIorLabel)
-        findViewById<SeekBar>(R.id.seekPrismIor).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+        val tvIor = findViewById<TextView>(R.id.tvPrismIorVal)
+        val seekIor = findViewById<SeekBar>(R.id.seekPrismIor)
+        tvIor.setOnClickListener {
+            promptNumberInput(if (LangManager.isEnglish) "Refractive index n" else "Chiết suất n", opticsView.prismIor, 1.1f, 2.4f) { v ->
+                opticsView.prismIor = v
+                seekIor.progress = ((v - 1.20f) * 100f).toInt().coerceIn(0, 100)
+                tvIor.text = "%.2f ✎".format(v)
+                opticsView.invalidate()
+            }
+        }
+        seekIor.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, u: Boolean) {
                 opticsView.prismIor = 1.20f + p / 100f
-                tvIor.text = (if (LangManager.isEnglish) "Index n: %.2f" else "Chiết suất n: %.2f").format(opticsView.prismIor)
+                tvIor.text = "%.2f ✎".format(opticsView.prismIor)
                 opticsView.invalidate()
             }
             override fun onStartTrackingTouch(sb: SeekBar?) = Unit
             override fun onStopTrackingTouch(sb: SeekBar?) = Unit
         })
 
-        val tvInc = findViewById<TextView>(R.id.tvPrismIncLabel)
-        findViewById<SeekBar>(R.id.seekPrismInc).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+        val tvInc = findViewById<TextView>(R.id.tvPrismIncVal)
+        val seekInc = findViewById<SeekBar>(R.id.seekPrismInc)
+        tvInc.setOnClickListener {
+            promptNumberInput(if (LangManager.isEnglish) "Incidence i₁ (°)" else "Góc tới i₁ (°)", opticsView.prismIncidenceDeg, 5f, 88f) { v ->
+                opticsView.prismIncidenceDeg = v
+                seekInc.progress = (v - 10f).toInt().coerceIn(0, 80)
+                tvInc.text = "%.0f° ✎".format(v)
+                opticsView.invalidate()
+            }
+        }
+        seekInc.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, u: Boolean) {
                 opticsView.prismIncidenceDeg = 10f + p
-                tvInc.text = (if (LangManager.isEnglish) "Incidence i₁: %.0f°" else "Góc tới i₁: %.0f°").format(opticsView.prismIncidenceDeg)
+                tvInc.text = "%.0f° ✎".format(opticsView.prismIncidenceDeg)
                 opticsView.invalidate()
             }
             override fun onStartTrackingTouch(sb: SeekBar?) = Unit
@@ -428,9 +570,9 @@ class PhysicsActivity : AppCompatActivity() {
         b4.setOnClickListener { pick(3, OpticsPlaygroundView.SolverType.CONVEX_MIRROR) }
 
         findViewById<MaterialButton>(R.id.btnSolApply).setOnClickListener {
-            val f = etSolF.text.toString().toFloatOrNull()
-            val d = etSolD.text.toString().toFloatOrNull()
-            val h = etSolH.text.toString().toFloatOrNull()
+            val f = etSolF.text.toString().replace(',', '.').toFloatOrNull()
+            val d = etSolD.text.toString().replace(',', '.').toFloatOrNull()
+            val h = etSolH.text.toString().replace(',', '.').toFloatOrNull()
             if (f == null || f <= 0f || d == null || d <= 0f || h == null || h <= 0f) {
                 Toast.makeText(
                     this,

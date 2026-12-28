@@ -664,6 +664,20 @@ object LangManager {
         "Mắt (thị trường)" to "Eye (FOV)",
         "Đang chọn: Vật mũi tên AB" to "Selected: Object Arrow AB",
         "Chiều cao vật h: 4.0 cm" to "Object height h: 4.0 cm",
-        "Tiêu cự f: 12.0 cm" to "Focal f: 12.0 cm"
+        "Tiêu cự f: 12.0 cm" to "Focal f: 12.0 cm",
+        "+ Thêm" to "+ Add",
+        "Chiều cao vật h" to "Object height h",
+        "Tiêu cự f" to "Focal f",
+        "Chiết suất n" to "Index n",
+        "Góc xoay" to "Angle",
+        "Góc tới i" to "Incidence i",
+        "Môi trường 1 (n₁)" to "Medium 1 (n₁)",
+        "Môi trường 2 (n₂)" to "Medium 2 (n₂)",
+        "Độ sâu đáy (h₂)" to "Depth (h₂)",
+        "Góc chiết quang A" to "Apex angle A",
+        "Góc tới i₁" to "Incidence i₁",
+        "G. lõm" to "Cc.M",
+        "G. lồi" to "Cv.M",
+        "Chạm vào ô số tím để nhập trực tiếp từ bàn phím" to "Tap any purple value box to type a number"
     )
 }
