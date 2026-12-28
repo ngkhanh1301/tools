@@ -159,9 +159,11 @@ class PhysicsActivity : AppCompatActivity() {
                     text = Html.fromHtml(m.labelHtml, Html.FROM_HTML_MODE_COMPACT)
                     typeface = Typeface.SERIF
                     textSize = 11.5f
+                    includeFontPadding = true
+                    setPadding(0, 0, 0, (3 * dp).toInt())
                     setTextColor(accent)
                     gravity = Gravity.CENTER
-                    maxLines = 1
+                    maxLines = 2
                 }
                 val valTv = TextView(this).apply {
                     text = m.value

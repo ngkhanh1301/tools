@@ -1292,7 +1292,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             onMetricsUpdated?.invoke(
                 listOf(
                     ReadoutMetric("<i>i</i>", "%.0f°".format(refIncidenceDeg), "#F59E0B"),
-                    ReadoutMetric("<i>i</i><sub>gh</sub>", "%.1f°".format(crit), "#EF4444"),
+                    ReadoutMetric("<i>i</i><sub><small>gh</small></sub>", "%.1f°".format(crit), "#EF4444"),
                     ReadoutMetric("<i>L</i><sub>1</sub>", "%.2f cm".format(lenInc), "#06B6D4")
                 ),
                 if (LangManager.isEnglish) "Total Internal Reflection!" else "Phản xạ toàn phần!",
