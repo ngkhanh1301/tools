@@ -1,74 +1,111 @@
-# Tools — 30+ công cụ bỏ túi trong 1 app Android
+# Tools
 
-**100% offline · Không quảng cáo · Không thu thập dữ liệu · Không có quyền `INTERNET`**
 
-Thay vì cài cả chục app lẻ, **Tools** gom hơn **30 công cụ nhỏ** vào **19 thẻ menu gọn gàng** — phục vụ từ **đo đạc học tập, học nhạc, phối màu làm slide** đến **bấm giờ Rubik, cờ vua, đọ phản xạ F1 và bốc số giờ ra chơi**.
 
-### Điểm nổi bật của bản chốt (v20.1)
-- **Song ngữ Việt / Anh (`VI` / `EN`):** Nút chuyển ngôn ngữ ngay cạnh nút Sáng/Tối trên thanh tiêu đề, tự lưu lựa chọn và dịch gọn mọi mục menu lẫn giao diện bên trong.
-- **Giao diện Sáng & Tối AMOLED (`#000000`):** Nút **Mặt trời / Mặt trăng** chuyển chế độ tức thì, tự nhớ vị trí cuộn trang chủ khi quay lại.
-- **Hoàn toàn ngoại tuyến & riêng tư:** Không tài khoản, không quảng cáo, không gửi dữ liệu ra ngoài. Android chỉ hỏi quyền Camera / Micro / Vị trí đúng lúc bạn mở công cụ cần dùng.
-- **Gọn nhẹ & tương thích rộng:** Chạy mượt trên **Android 8.0 (API 26) – Android 14 (API 34)**, tự báo rõ khi thiết bị thiếu cảm biến phần cứng.
 
----
 
-## Toàn bộ 30+ công cụ (4 nhóm — 19 thẻ)
 
-### 1. Đo lường (`#10B981`)
-| Thẻ | Công cụ bên trong |
-| :--- | :--- |
-| **Thước** | 2 thước vuông góc (dọc + ngang) tỉ lệ thực theo `xdpi`/`ydpi`, chung mốc `0`, kéo độc lập từng trục hoặc nắm giao điểm kèm **đường chéo (`cm` & `inch`)**. |
-| **Thước đo độ** | Đồng hồ góc `0°–360°` lọc mượt kiểu la bàn; 3 bước gọn: **`Chốt mốc 0°`** → **`Đo & Giữ`** → **`Đo tiếp`**. |
-| **Cân bằng** | Thước thủy 2 trục X/Y, rung báo khi đạt `0°` và lưu độ lệch hiệu chỉnh (bù camera lồi). |
-| **Ốc vít** | Vòng tròn đường kính thật `1:1` cho bu-lông hệ mét `M2–M12` kèm bước ren, cỡ cờ-lê và thanh trượt `1.0–25.0 mm`. |
-| **La bàn** | Kim Bắc đỏ / Nam xanh nước / chữ **N** xanh lá, **đo từ trường (`µT`)** cảnh báo nhiễu `≥ 80 µT` và tự báo rõ nếu máy thiếu cảm biến. |
-| **Tốc độ** | Đồng hồ tốc độ **GPS offline** (`km/h`, `m/s`, `mph`), Max/Avg, quãng đường, độ chính xác và tùy chọn chạy nền. |
+Ứng dụng tiện ích Android đa năng hoạt động hoàn toàn ngoại tuyến, tích hợp **22 công cụ** thuộc 5 nhóm: đo lường, cảm biến, phát tín hiệu, tiện ích hằng ngày và mô phỏng Vật lý tương tác.
 
-### 2. Cảm biến (`#06B6D4`)
-| Thẻ | Công cụ bên trong |
-| :--- | :--- |
-| **Âm thanh** | **3 công cụ:** Đo độ ồn `dB` kèm sóng âm & tự hiệu chỉnh; **Dò nốt nhạc** (`65–1200 Hz`, hiển thị đỉnh nốt); **Ghi âm `.WAV`** (`44.1 kHz`, 16-bit mono) lưu vào `Music/Tools/`. |
-| **Ánh sáng** | Đo cường độ sáng môi trường (`Lux`) kèm mức tham khảo sử dụng. |
-| **Rung chấn** | Đồ thị gia tốc rung theo thời gian thực, giữ đỉnh, tạm dừng và **bảng đối chiếu độ rung thực tế**. |
-| **Áp suất** | Đo khí áp (`hPa`) & **ước tính độ cao (`m`)** làm mượt; luồng 3 bước **`Đặt mốc 0 m`** → **`Đo & Giữ`** → **`Đo tiếp`**. |
-| **Màu sắc** | **2 công cụ:** **Đo màu** từ tâm camera (trung bình vùng `7×7` pixel giảm nhiễu), giữ màu, nhập tay HEX, sao chép nhanh; **Phối màu HSL** offline (**Bổ túc**, **Tương đồng**, **Tam giác**, **Đơn sắc**). |
+## Đặc điểm chính
 
-### 3. Phát tín hiệu (`#F59E0B`)
-| Thẻ | Công cụ bên trong |
-| :--- | :--- |
-| **Morse** | **4 công cụ:** Đèn pin thường; chớp **SOS**; **Phát & Dịch mã Morse** chọn độc lập `Đèn` · `Tiếng` · `Rung` và nghe/dịch qua micro tốc độ cao; **Thư viện** tra mã `A–Z`, `0–9`. |
-| **Loa** | **2 công cụ:** Phát sóng sin **test loa** `100–4000 Hz` (nhập phím số, 6 mốc nhanh xếp 2 dòng gọn gàng, test kênh `Trái / Cả hai / Phải`); mốc **`165 Hz` đẩy nước loa**. |
-| **LED** | Bảng chữ neon cuộn ngang toàn màn hình AMOLED, tùy chỉnh tốc độ và 5 màu. |
+- **100% Offline:** Không yêu cầu quyền `INTERNET`, không quảng cáo, không thu thập dữ liệu người dùng.
+- **Song ngữ VI / EN:** Chuyển đổi ngôn ngữ trực tiếp trong ứng dụng thông qua `LangManager`.
+- **Sáng / Tối AMOLED:** Hỗ trợ giao diện Sáng và Tối AMOLED (`#000000`) với nút chuyển nhanh.
+- **Trải nghiệm liền mạch:** Giữ nguyên vị trí cuộn trang chủ khi quay lại từ các công cụ hoặc khi đổi ngôn ngữ/giao diện.
+- **Tương tác trực quan:** Các bài mô phỏng Vật lý vẽ trực tiếp bằng Android Canvas 2D, hỗ trợ kéo thả, thu phóng và tùy chỉnh tham số bằng thanh trượt hoặc nhập số.
 
-### 4. Tiện ích (`#EF4444` / `#64748B`)
-| Thẻ | Công cụ bên trong |
-| :--- | :--- |
-| **Đồng hồ** | **3 công cụ:** **Bấm giờ Rubik** (`0.000s`, PB/Ao5, lịch sử hàng dọc); **Phản xạ F1** 5 đèn đỏ (chạm hoặc giữ-rồi-thả, bắt *Jump Start*, hỗ trợ âm thanh tự thu); **Đồng hồ cờ vua** 2 người xoay `180°` (`1+0`, `3+2`, `5+0`, `10+0`, `15+10` & tùy chỉnh). |
-| **Ngẫu nhiên** | **3 công cụ:** **Tung đồng xu** kèm thống kê; **Đổ xúc xắc** (`1–6` viên); **Chọn số ngẫu nhiên** theo Min/Max (tùy chọn không lặp lại, lưu 15 kết quả gần nhất). |
-| **Đếm lượt** | Bộ đếm có rung, bước nhảy `1 / 5 / 10`, tự lưu khi thoát app. |
-| **Đếm nhịp** | Máy **Metronome BPM** (`40–240`) chuẩn nanosecond: thanh kéo, nút `-5/-1/+1/+5`, **nhập trực tiếp từ bàn phím số**, **Tap Tempo**, nhịp `2/4`, `3/4`, `4/4`, `6/8`, bật/tắt độc lập `Tiếng` / `Rung`. |
-| **Thông tin máy** | Xem model, phiên bản Android/API, tần số quét màn hình (`Hz`), % và nhiệt độ pin (`°C`), cùng danh sách cảm biến phần cứng. |
+## Danh sách 22 công cụ
 
----
+### 1. Đo lường (6)
+| Công cụ | Mô tả |
+| --- | --- |
+| **Thước** | Đo chiều dài theo `cm • inch` |
+| **Thước đo độ** | Đo góc `0°–360°` |
+| **Cân bằng** | Thước thủy cân bằng theo trục `X/Y` |
+| **Ốc vít** | So sánh kích thước chuẩn `M2–M12` |
+| **La bàn** | Hiển thị phương hướng và cường độ từ trường |
+| **Tốc độ** | Đo tốc độ di chuyển bằng GPS offline |
 
-## Cách tải & cài đặt (cho bạn bè)
+### 2. Cảm biến (5)
+| Công cụ | Mô tả |
+| --- | --- |
+| **Âm thanh** | Đo cường độ và tần số âm thanh |
+| **Ánh sáng** | Đo cường độ ánh sáng (`Lux`) |
+| **Rung chấn** | Đồ thị rung động theo thời gian thực |
+| **Áp suất** | Đo áp suất khí quyển (`hPa`) và ước tính độ cao |
+| **Màu sắc** | Lấy mẫu màu và phối màu (`HEX`, `RGB`, `HSL`) |
 
-1. Mở mục **Releases** ở cột bên phải trang chủ repo → chọn bản **Latest (`v20.1`)**.
-2. Tải trực tiếp file **`.apk`** trong mục **Assets** về điện thoại Android *(không cần đăng nhập GitHub)*.
-3. Chạm vào file `.apk` để cài đặt (cho phép *"Cài đặt ứng dụng không rõ nguồn gốc"* nếu Android hỏi).
+### 3. Phát tín hiệu (3)
+| Công cụ | Mô tả |
+| --- | --- |
+| **Morse** | Phát & dịch mã Morse kèm thư viện ký tự |
+| **Loa** | Thử loa theo tần số và chế độ đẩy nước (`165 Hz`) |
+| **LED** | Chữ neon cuộn ngang toàn màn hình |
 
-> *Lưu ý: Các phép đo bằng cảm biến điện thoại mang tính tham khảo nhanh hằng ngày, không thay thế thiết bị đo chuyên dụng đã kiểm định. Dự án hiện phát triển riêng cho Android.*
+### 4. Tiện ích (5)
+| Công cụ | Mô tả |
+| --- | --- |
+| **Đồng hồ** | Bấm giờ, kiểm tra phản xạ và đồng hồ cờ vua |
+| **Ngẫu nhiên** | Tung đồng xu, gieo xúc xắc, chọn số ngẫu nhiên |
+| **Đếm lượt** | Bộ đếm có lưu trạng thái tự động |
+| **Đếm nhịp** | Metronome tùy chỉnh `BPM` |
+| **Thông tin máy** | Tổng quan phần cứng và danh sách cảm biến |
 
----
+### 5. Vật lý (3)
+| Công cụ | Mô tả |
+| --- | --- |
+| **Quang học** | Phản xạ, khúc xạ và bàn thí nghiệm tự do (thu phóng, nhập `L`, `d₁`) |
+| **Điện từ học** | Mạch điện tương tác và bàn thí nghiệm từ trường (tích hợp vòng dây gắn điện kế `G`) |
+| **Cơ học** | Ném xiên, Con lắc (đơn & lò xo), Va chạm 1D và Hấp dẫn (Hệ Mặt Trời, Trái Đất – Trăng, thanh thu phóng dọc, tốc độ `0,5× – 2,0×`) |
 
-## Thông tin kỹ thuật
+## Thông số kỹ thuật
 
-| Hạng mục | Chi tiết |
-| :--- | :--- |
-| Tên gói (`applicationId`) | `com.example.pocketsensor` |
-| Hệ điều hành hỗ trợ | Android 8.0 (API 26) – Android 14 (API 34) |
-| Công nghệ | Kotlin `1.9.24` · AGP `8.5.2` · Gradle `8.7` · Java `17` |
-| Thư viện | `core-ktx:1.13.1`, `appcompat:1.7.0`, `material:1.12.0` |
-| Quyền mạng | **Không có** (offline 100%) |
-| Quyền sử dụng | `VIBRATE`, `RECORD_AUDIO`, `CAMERA`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION` |
-| Phần cứng tùy chọn | `microphone`, `camera`, `camera.flash`, `location.gps` (`required="false"`) |
+| Thành phần | Phiên bản / Cấu hình |
+| --- | --- |
+| Ngôn ngữ | Kotlin `1.9.24` (Java `17`) |
+| Android Gradle Plugin | `8.5.2` |
+| Gradle | `8.7` |
+| `minSdk` | `26` (Android 8.0+) |
+| `compileSdk` / `targetSdk` | `34` |
+| Thư viện chính | `core-ktx:1.13.1`, `appcompat:1.7.0`, `material:1.12.0` |
+| Quy mô mã nguồn | 47 file (19 Kotlin, 22 XML) |
+
+## Cấu trúc mã nguồn chính
+
+```text
+app/src/main/java/com/example/pocketsensor/
+├── MainActivity.kt              # Trang chủ & điều phối các công cụ
+├── LangManager.kt               # Quản lý song ngữ VI / EN
+├── ModernInputDialog.kt         # Hộp thoại nhập số hiện đại
+├── RulerView.kt                 # Thước đo cm / inch
+├── ProtractorView.kt            # Thước đo độ
+├── BubbleLevelView.kt           # Thước thủy cân bằng
+├── ScrewGaugeView.kt            # Đo kích thước ốc vít
+├── CompassView.kt               # La bàn
+├── SpeedTrackingService.kt      # Dịch vụ đo tốc độ GPS
+├── VibrationGraphView.kt        # Đồ thị rung chấn
+├── LedActivity.kt               # Chữ LED cuộn ngang
+├── ChessClockActivity.kt        # Đồng hồ cờ vua
+├── PhysicsActivity.kt           # Màn hình Quang học
+├── OpticsPlaygroundView.kt      # Bàn thí nghiệm Quang học
+├── ElectricityActivity.kt       # Màn hình Điện từ học
+├── CircuitBoardView.kt          # Bảng lắp mạch điện
+├── MagnetFieldView.kt           # Bàn thí nghiệm từ trường & vòng dây G
+├── MechanicsActivity.kt         # Màn hình Cơ học
+└── MechanicsView.kt             # Mô phỏng Ném xiên, Con lắc, Va chạm, Hấp dẫn
+```
+
+## Cài đặt & Build
+
+1. Clone repository hoặc giải nén mã nguồn.
+2. Mở thư mục dự án bằng **Android Studio** (khuyến nghị cấu hình JDK `17`).
+3. Đồng bộ Gradle và build APK debug:
+   ```bash
+   ./gradlew assembleDebug
+   ```
+4. Ngoài ra có thể build tự động qua **GitHub Actions** (file workflow APK debug).
+
+## Quyền riêng tư
+
+Ứng dụng không kết nối mạng và không gửi bất kỳ dữ liệu nào ra ngoài thiết bị. Các quyền phần cứng (camera, micro, vị trí, đèn flash) chỉ được dùng cục bộ cho đúng công cụ tương ứng khi bạn mở công cụ đó.
