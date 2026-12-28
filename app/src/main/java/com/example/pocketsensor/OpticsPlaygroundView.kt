@@ -651,8 +651,8 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                 }
 
                 ElemType.FLAT_MIRROR -> {
-                    val dot = ray.dx * hit.nx + ray.dy * hit.ny
-                    val rx = ray.dx - 2f * dot * hit.nx
+                    val dot = ray.dx * hit.x + ray.dy * hit.ny
+                    val rx = ray.dx - 2f * dot * hit.x
                     val ry = ray.dy - 2f * dot * hit.ny
                     val mag = hypot(rx, ry).coerceAtLeast(1e-4f)
                     ray.ox = hit.hx; ray.oy = hit.hy
@@ -687,10 +687,10 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                 }
 
                 ElemType.PRISM -> {
-                    val entering = (ray.dx * hit.nx + ray.dy * hit.ny) < 0f
+                    val entering = (ray.dx * hit.x + ray.dy * hit.ny) < 0f
                     val n1 = if (entering) 1.0f else el.ior
                     val n2 = if (entering) el.ior else 1.0f
-                    val nx = if (entering) hit.nx else -hit.nx
+                    val nx = if (entering) hit.x else -hit.x
                     val ny = if (entering) hit.ny else -hit.ny
 
                     val cosI = -(ray.dx * nx + ray.dy * ny).coerceIn(-1f, 1f)
@@ -962,7 +962,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                 val ls = leftStages.lastOrNull()
                 val rs = rightStages.lastOrNull()
                 val lCm = if (leftTarget != null && rightTarget != null) {
-                    abs(rightTarget.nx - leftTarget.nx) * w / ppc
+                    abs(rightTarget.x - leftTarget.x) * w / ppc
                 } else 0f
                 val m = listOf(
                     ReadoutMetric("<i>O₁O₂ = L</i>", "%.1f cm".format(lCm), "#8B5CF6"),
@@ -989,9 +989,9 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                         val dirSign = if (rightStages.isNotEmpty()) 1f else -1f
                         val sortedOpt = nonObjElements
                             .filter { it.type != ElemType.EYE && it.type != ElemType.PRISM }
-                            .filter { if (dirSign > 0f) it.nx > obj.nx + 0.005f else it.nx < obj.nx - 0.005f }
-                            .sortedBy { abs(it.nx - obj.nx) }
-                        val lCm = if (sortedOpt.size >= 2) abs(sortedOpt[1].nx - sortedOpt[0].nx) * w / ppc else 0f
+                            .filter { if (dirSign > 0f) it.x > obj.x + 0.005f else it.x < obj.x - 0.005f }
+                            .sortedBy { abs(it.x - obj.x) }
+                        val lCm = if (sortedOpt.size >= 2) abs(sortedOpt[1].x - sortedOpt[0].x) * w / ppc else 0f
                         listOf(
                             ReadoutMetric("<i>O₁O₂ = L</i>", "%.1f cm".format(lCm), "#8B5CF6"),
                             ReadoutMetric("<i>d</i><sub><small>1</small></sub>", "%.1f cm".format(st1.objDistCm), "#F59E0B"),
