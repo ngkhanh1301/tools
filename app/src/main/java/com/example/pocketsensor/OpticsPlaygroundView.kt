@@ -84,6 +84,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         set(value) { field = value; invalidate() }
     var snapEnabled: Boolean = true
     var showFieldOfView: Boolean = false
+        set(value) { field = value; invalidate() }
     var viewScale: Float = 1.0f
     var viewPanX: Float = 0f
     var viewPanY: Float = 0f
@@ -135,7 +136,6 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         opts[1].x = (opts[0].x + lCm * ppc / w).coerceIn(0.08f, 0.94f)
         invalidate()
     }
-        set(value) { field = value; invalidate() }
 
     val elements = mutableListOf<OpticsElement>()
     var selectedId: Int = -1
