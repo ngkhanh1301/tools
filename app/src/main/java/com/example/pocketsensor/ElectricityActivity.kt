@@ -39,7 +39,6 @@ class ElectricityActivity : AppCompatActivity() {
     private lateinit var selectedParams: LinearLayout
 
     private var currentCalcMode = 0 // 0=Ohm, 1=Wire, 2=Comb, 3=Source
-    private var isLandscape = false
     private val accentViolet = Color.parseColor("#10B981")
 
     private fun en() = LangManager.isEnglish
@@ -50,23 +49,9 @@ class ElectricityActivity : AppCompatActivity() {
         setContentView(R.layout.activity_electricity)
 
         findViewById<MaterialButton>(R.id.btnElecBack).setOnClickListener { finish() }
-        val btnRotate = findViewById<MaterialButton>(R.id.btnElecRotate)
-        btnRotate.text = if (en()) "Landscape" else "Xoay ngang"
-        btnRotate.setOnClickListener {
-            isLandscape = !isLandscape
-            requestedOrientation = if (isLandscape) {
-                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            } else {
-                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            }
-            btnRotate.text = if (isLandscape) {
-                if (en()) "Portrait" else "Xoay dọc"
-            } else {
-                if (en()) "Landscape" else "Xoay ngang"
-            }
-        }
+        findViewById<View>(R.id.btnElecSettings).setOnClickListener { PhysicsSettingsHelper.show(this) }
 
-        tabCircuit = findViewById(R.id.tabElecCircuit)
+                tabCircuit = findViewById(R.id.tabElecCircuit)
         tabCalc = findViewById(R.id.tabElecCalc)
         tabMagnet = findViewById(R.id.tabElecMagnet)
 

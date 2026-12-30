@@ -33,7 +33,6 @@ class MechanicsActivity : AppCompatActivity() {
     private var lastMetricCount = -1
 
     private var currentTab = 0
-    private var isLandscape = false
     private val violet = Color.parseColor("#10B981")
 
     private fun en() = LangManager.isEnglish
@@ -44,23 +43,9 @@ class MechanicsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_mechanics)
 
         findViewById<MaterialButton>(R.id.btnMechBack).setOnClickListener { finish() }
-        val btnRotate = findViewById<MaterialButton>(R.id.btnMechRotate)
-        btnRotate.text = if (en()) "Landscape" else "Xoay ngang"
-        btnRotate.setOnClickListener {
-            isLandscape = !isLandscape
-            requestedOrientation = if (isLandscape) {
-                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            } else {
-                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            }
-            btnRotate.text = if (isLandscape) {
-                if (en()) "Portrait" else "Xoay dọc"
-            } else {
-                if (en()) "Landscape" else "Xoay ngang"
-            }
-        }
+        findViewById<View>(R.id.btnMechSettings).setOnClickListener { PhysicsSettingsHelper.show(this) }
 
-        mechView = findViewById(R.id.mechanicsView)
+                mechView = findViewById(R.id.mechanicsView)
         tabProj = findViewById(R.id.tabMechProj)
         tabPend = findViewById(R.id.tabMechPend)
         tabCol = findViewById(R.id.tabMechCol)

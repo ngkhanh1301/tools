@@ -152,15 +152,15 @@
                         android:id="@+id/cardRuler"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_green"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -175,7 +175,7 @@
                                 android:maxLines="1"
                                 android:text="Thước"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -190,27 +190,26 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="cm • inch"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
                         android:id="@+id/cardProtractor"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_green"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -225,7 +224,7 @@
                                 android:maxLines="1"
                                 android:text="Thước đo độ"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -240,12 +239,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Góc 0°–360°"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -254,15 +252,15 @@
                         android:id="@+id/cardLevel"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_green"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -277,7 +275,7 @@
                                 android:maxLines="1"
                                 android:text="Cân bằng"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -292,27 +290,26 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Góc nghiêng X/Y"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
                         android:id="@+id/cardScrew"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_green"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -327,7 +324,7 @@
                                 android:maxLines="1"
                                 android:text="Ốc vít"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -342,12 +339,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Size M2–M12"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -356,15 +352,15 @@
                         android:id="@+id/cardCompass"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_green"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -379,7 +375,7 @@
                                 android:maxLines="1"
                                 android:text="La bàn"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -394,27 +390,26 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Hướng • Từ trường"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
                         android:id="@+id/cardSpeed"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_green"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -429,7 +424,7 @@
                                 android:maxLines="1"
                                 android:text="Tốc độ"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -444,12 +439,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="GPS offline"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -468,15 +462,15 @@
                         android:id="@+id/cardNoise"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_cyan"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -491,7 +485,7 @@
                                 android:maxLines="1"
                                 android:text="Âm thanh"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -506,27 +500,26 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Cường độ • Tần số"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
                         android:id="@+id/cardLight"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_cyan"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -541,7 +534,7 @@
                                 android:maxLines="1"
                                 android:text="Ánh sáng"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -556,12 +549,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Cường độ Lux"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -570,15 +562,15 @@
                         android:id="@+id/cardVibration"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_cyan"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -593,7 +585,7 @@
                                 android:maxLines="1"
                                 android:text="Rung chấn"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -608,27 +600,26 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Đồ thị rung động"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
                         android:id="@+id/cardBarometer"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_cyan"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -643,7 +634,7 @@
                                 android:maxLines="1"
                                 android:text="Áp suất"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -658,12 +649,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="hPa • Độ cao"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -677,8 +667,8 @@
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                    android:paddingHorizontal="13dp"
-                    android:paddingVertical="12dp">
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -693,7 +683,7 @@
                                 android:maxLines="1"
                                 android:text="Màu sắc"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -708,12 +698,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Đo màu • Phối màu"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
 
                 <TextView
@@ -735,8 +724,8 @@
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                    android:paddingHorizontal="13dp"
-                    android:paddingVertical="12dp">
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -751,7 +740,7 @@
                                 android:maxLines="1"
                                 android:text="Morse"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -766,12 +755,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Phát &amp; Dịch • Thư viện mã Morse"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
 
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
@@ -779,15 +767,15 @@
                         android:id="@+id/cardSpeaker"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_amber"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -802,7 +790,7 @@
                                 android:maxLines="1"
                                 android:text="Loa"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -817,27 +805,26 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Thử loa • Đẩy nước"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
                         android:id="@+id/cardLed"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_amber"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -852,7 +839,7 @@
                                 android:maxLines="1"
                                 android:text="LED"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -867,12 +854,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Chữ neon cuộn ngang"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -891,15 +877,15 @@
                         android:id="@+id/cardTimer"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_red"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -914,7 +900,7 @@
                                 android:maxLines="1"
                                 android:text="Đồng hồ"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -929,27 +915,26 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Bấm giờ • Phản xạ • Cờ vua"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
                         android:id="@+id/cardRandom"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_red"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -964,7 +949,7 @@
                                 android:maxLines="1"
                                 android:text="Ngẫu nhiên"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -979,12 +964,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Xu • Xúc xắc • Chọn số"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -993,15 +977,15 @@
                         android:id="@+id/cardCounter"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_red"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -1016,7 +1000,7 @@
                                 android:maxLines="1"
                                 android:text="Đếm lượt"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -1031,27 +1015,26 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Lưu tự động"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
                         android:id="@+id/cardMetronome"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="72dp"
+                        android:minHeight="84dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_red"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:paddingHorizontal="13dp"
-                        android:paddingVertical="12dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -1066,7 +1049,7 @@
                                 android:maxLines="1"
                                 android:text="Đếm nhịp"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -1081,12 +1064,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Metronome • BPM"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -1101,8 +1083,8 @@
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                    android:paddingHorizontal="13dp"
-                    android:paddingVertical="12dp">
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -1117,7 +1099,7 @@
                                 android:maxLines="1"
                                 android:text="Thông tin máy"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -1132,12 +1114,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Phần cứng • Cảm biến"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
 
                 <TextView
@@ -1161,8 +1142,8 @@
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                    android:paddingHorizontal="13dp"
-                    android:paddingVertical="12dp">
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -1177,7 +1158,7 @@
                                 android:maxLines="1"
                                 android:text="Quang học"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -1192,12 +1173,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Phản xạ • Khúc xạ"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
 
                 <LinearLayout
@@ -1210,8 +1190,8 @@
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                    android:paddingHorizontal="13dp"
-                    android:paddingVertical="12dp">
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -1226,7 +1206,7 @@
                                 android:maxLines="1"
                                 android:text="Điện từ học"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -1241,12 +1221,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Mạch điện • Điện từ"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
 
                 <LinearLayout
@@ -1259,8 +1238,8 @@
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
-                    android:paddingHorizontal="13dp"
-                    android:paddingVertical="12dp">
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="15dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -1275,7 +1254,7 @@
                                 android:maxLines="1"
                                 android:text="Cơ học"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <ImageView
@@ -1290,12 +1269,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
                             android:text="Ném xiên • Con lắc • Hấp dẫn"
                             android:textColor="@color/text_secondary"
-                            android:textSize="10.5sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
             </LinearLayout>
 

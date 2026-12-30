@@ -27,7 +27,6 @@ class PhysicsActivity : AppCompatActivity() {
     private lateinit var metricsRow1: LinearLayout
     private lateinit var metricsRow2: LinearLayout
     private var lastMetricsKey: String = ""
-    private lateinit var btnRotate: MaterialButton
 
     private lateinit var tabButtons: List<MaterialButton>
     private lateinit var panels: List<LinearLayout>
@@ -54,8 +53,6 @@ class PhysicsActivity : AppCompatActivity() {
     private lateinit var etSolF: EditText
     private lateinit var etSolD: EditText
     private lateinit var etSolH: EditText
-
-    private var isLandscape = false
     private var suppressSeek = false
 
     private val accentViolet = Color.parseColor("#10B981")
@@ -70,20 +67,9 @@ class PhysicsActivity : AppCompatActivity() {
         tvReadout = findViewById(R.id.tvOpticsReadout)
         metricsRow1 = findViewById(R.id.metricsRow1)
         metricsRow2 = findViewById(R.id.metricsRow2)
-        btnRotate = findViewById(R.id.btnPhysRotate)
+        findViewById<View>(R.id.btnPhysSettings).setOnClickListener { PhysicsSettingsHelper.show(this) }
 
-        findViewById<MaterialButton>(R.id.btnPhysBack).setOnClickListener { finish() }
-        btnRotate.setOnClickListener {
-            isLandscape = !isLandscape
-            requestedOrientation = if (isLandscape) {
-                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            } else {
-                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            }
-            btnRotate.text = LangManager.tr(if (isLandscape) "Xoay dọc" else "Xoay ngang")
-        }
-
-        tabButtons = listOf(
+                tabButtons = listOf(
             findViewById(R.id.tabOptPlayground),
             findViewById(R.id.tabOptRefraction),
             findViewById(R.id.tabOptPrism),
