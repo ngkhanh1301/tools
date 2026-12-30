@@ -85,20 +85,26 @@
         android:layout_weight="1"
         android:orientation="horizontal"
         android:paddingHorizontal="10dp"
-        android:paddingBottom="8dp"
+        android:paddingBottom="6dp"
         android:weightSum="2.3">
 
-        <!-- Left column: Full-height Optics Whiteboard + Metrics -->
-        <LinearLayout
+        <!-- Left column: Scrollable BIG Optics whiteboard (300dp) + metrics below -->
+        <ScrollView
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginEnd="8dp"
             android:layout_weight="1.35"
-            android:orientation="vertical">
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="10dp">
 
 <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:background="@drawable/bg_card"
                 android:orientation="vertical"
                 android:padding="10dp">
@@ -106,8 +112,7 @@
                 <com.example.pocketsensor.OpticsPlaygroundView
                     android:id="@+id/opticsView"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
+                    android:layout_height="300dp" />
 
                 <LinearLayout
                     android:id="@+id/boxOpticsMetrics"
@@ -145,9 +150,10 @@
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
-        </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
 
-        <!-- Right column: Tabs + Scrollable Optics Controls -->
+        <!-- Right column: Tabs + Scrollable Optics controls -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"

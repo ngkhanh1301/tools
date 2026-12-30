@@ -85,29 +85,33 @@
         android:layout_weight="1"
         android:orientation="horizontal"
         android:paddingHorizontal="10dp"
-        android:paddingBottom="8dp"
+        android:paddingBottom="6dp"
         android:weightSum="2.3">
 
-        <!-- Left column: Full-height live simulation canvas + compact metrics -->
-        <LinearLayout
+        <!-- Left column: Scrollable BIG canvas (310dp) + metrics below -->
+        <ScrollView
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginEnd="8dp"
             android:layout_weight="1.35"
-            android:orientation="vertical">
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="10dp">
 
 <com.example.pocketsensor.MechanicsView
                 android:id="@+id/mechanicsView"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="310dp"
                 android:layout_marginBottom="10dp" />
 
 <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:layout_marginBottom="0dp"
+                android:layout_marginBottom="10dp"
                 android:background="@drawable/bg_card"
                 android:orientation="vertical"
                 android:padding="12dp">
@@ -136,7 +140,8 @@
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
-        </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
 
         <!-- Right column: Tabs + Run/Reset + Scrollable controls -->
         <LinearLayout

@@ -67,6 +67,7 @@ class PhysicsActivity : AppCompatActivity() {
         tvReadout = findViewById(R.id.tvOpticsReadout)
         metricsRow1 = findViewById(R.id.metricsRow1)
         metricsRow2 = findViewById(R.id.metricsRow2)
+        findViewById<MaterialButton>(R.id.btnPhysBack).setOnClickListener { finish() }
         findViewById<View>(R.id.btnPhysSettings).setOnClickListener { PhysicsSettingsHelper.show(this) }
 
                 tabButtons = listOf(

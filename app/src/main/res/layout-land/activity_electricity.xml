@@ -6,8 +6,7 @@
     android:background="@color/bg_dark"
     android:orientation="vertical">
 
-    <!-- Header -->
-    <LinearLayout
+<LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -80,13 +79,12 @@
             app:iconTint="@color/text_primary" />
     </LinearLayout>
 
-    <!-- 3 Tabs -->
-    <LinearLayout
+<LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingHorizontal="14dp"
-        android:paddingBottom="4dp"
+        android:paddingHorizontal="10dp"
+        android:paddingBottom="6dp"
         android:weightSum="3">
 
         <com.google.android.material.button.MaterialButton
@@ -153,34 +151,41 @@
             app:cornerRadius="10dp" />
     </LinearLayout>
 
-    <ScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:paddingHorizontal="10dp"
+        android:paddingBottom="6dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="14dp"
-            android:paddingBottom="24dp">
-
-            <!-- TAB 1: MẠCH ĐIỆN -->
-            <LinearLayout
+<LinearLayout
                 android:id="@+id/panelElecCircuit"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+        android:weightSum="2.3">
 
-                <com.example.pocketsensor.CircuitBoardView
+        <!-- Left column: Scrollable BIG canvas + metrics below -->
+        <ScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1.35"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="10dp">
+
+<com.example.pocketsensor.CircuitBoardView
                     android:id="@+id/circuitBoardView"
                     android:layout_width="match_parent"
                     android:layout_height="295dp"
                     android:layout_marginBottom="10dp" />
 
-                <!-- LaTeX-style metric grid -->
-                <LinearLayout
+<LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
@@ -212,9 +217,23 @@
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
 
-                <!-- Action controls -->
-                <LinearLayout
+        <!-- Right column: Scrollable controls -->
+        <ScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.95"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="12dp">
+
+<LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
@@ -341,9 +360,14 @@
                         android:orientation="vertical" />
                 </LinearLayout>
             </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
 
-            <!-- TAB 2: TÍNH NHANH -->
-            <LinearLayout
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+<LinearLayout
                 android:id="@+id/panelElecCalc"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -700,22 +724,37 @@
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
+        </ScrollView>
 
-            <!-- TAB 3: TỪ TRƯỜNG (PLAYGROUND) -->
-            <LinearLayout
+<LinearLayout
                 android:id="@+id/panelElecMagnet"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+        android:weightSum="2.3"
+                android:visibility="gone">
+
+        <!-- Left column: Scrollable BIG canvas + metrics below -->
+        <ScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1.35"
+            android:fillViewport="true">
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:visibility="gone">
+                android:paddingBottom="10dp">
 
-                <com.example.pocketsensor.MagnetFieldView
+<com.example.pocketsensor.MagnetFieldView
                     android:id="@+id/magnetFieldView"
                     android:layout_width="match_parent"
-                    android:layout_height="245dp"
+                    android:layout_height="310dp"
                     android:layout_marginBottom="10dp" />
 
-                <LinearLayout
+<LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
@@ -747,8 +786,23 @@
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
 
-                <LinearLayout
+        <!-- Right column: Scrollable controls -->
+        <ScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.95"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="12dp">
+
+<LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_card"
@@ -844,6 +898,7 @@
                         android:orientation="vertical" />
                 </LinearLayout>
             </LinearLayout>
-        </LinearLayout>
-    </ScrollView>
+        </ScrollView>
+    </LinearLayout>
+    </FrameLayout>
 </LinearLayout>
