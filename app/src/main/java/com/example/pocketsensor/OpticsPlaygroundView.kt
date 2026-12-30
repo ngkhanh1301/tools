@@ -957,13 +957,12 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val stages = computeImageCascadeDir(obj, initDir, sideLabel, w, h, ppc)
 
         for (st in stages) {
-            if (!st.isReal && st.tipX in -w * 0.5f..w * 1.5f) {
-                val tipYClamped = st.tipY.coerceIn(18f, h - 18f)
+            if (!st.isReal && st.tipX in -w * 4f..w * 4f) {
                 hist1.getOrNull((st.index - 1).coerceAtLeast(0))?.first?.let {
-                    drawRaySegment(canvas, it.ox, it.oy, st.tipX, tipYClamped, ray1Col, dashed = true, alpha = 185)
+                    drawRaySegment(canvas, it.ox, it.oy, st.tipX, st.tipY, ray1Col, dashed = true, alpha = 185)
                 }
                 hist2.getOrNull((st.index - 1).coerceAtLeast(0))?.first?.let {
-                    drawRaySegment(canvas, it.ox, it.oy, st.tipX, tipYClamped, ray2Col, dashed = true, alpha = 185)
+                    drawRaySegment(canvas, it.ox, it.oy, st.tipX, st.tipY, ray2Col, dashed = true, alpha = 185)
                 }
             }
         }
@@ -973,11 +972,11 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             val col = if (isFinal) Color.parseColor("#10B981") else Color.parseColor("#34D399")
             val alpha = if (isFinal) 255 else 155
             val tag = if (stages.size == 1 && sideLabel.isEmpty()) "" else if (stages.size == 1) sideLabel else "$sideLabel${idx + 1}"
-            if (st.x in -40f..(w + 40f) && st.tipX in -40f..(w + 40f)) {
+            if (st.x in -w * 4f..w * 4f && st.tipX in -w * 4f..w * 4f) {
                 drawSharpArrow2D(
                     canvas,
-                    st.x, st.baseY.coerceIn(20f, h - 20f),
-                    st.tipX, st.tipY.coerceIn(20f, h - 20f),
+                    st.x, st.baseY,
+                    st.tipX, st.tipY,
                     w, h,
                     color = col,
                     dashed = !st.isReal,
@@ -1668,7 +1667,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val k = -dPrime / d
         val imgH = solverObjHeightCm * k
         val imgX = if (isLens) cx + dPrime * ppc else cx - dPrime * ppc
-        val imgTopY = (cy - imgH * ppc * 1.70f).coerceIn(22f, h - 22f)
+        val imgTopY = cy - imgH * ppc * 1.70f
         val isReal = dPrime > 0f
 
         drawRaySegment(canvas, objX, objTopY, cx, objTopY, Color.parseColor("#F59E0B"), false)
