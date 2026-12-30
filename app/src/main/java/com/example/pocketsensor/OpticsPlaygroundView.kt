@@ -116,7 +116,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val w = width.toFloat().coerceAtLeast(360f)
         val ppc = pxPerCm(w)
         val sign = if (opt.x >= obj.x) 1f else -1f
-        opt.x = (obj.x + sign * d1 * ppc / w).coerceIn(0.08f, 0.92f)
+        opt.x = (obj.x + sign * d1 * ppc / w).coerceIn(-4.0f, 5.0f)
         invalidate()
     }
 
@@ -135,7 +135,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         if (opts.size < 2) return
         val w = width.toFloat().coerceAtLeast(360f)
         val ppc = pxPerCm(w)
-        opts[1].x = (opts[0].x + lCm * ppc / w).coerceIn(0.08f, 0.94f)
+        opts[1].x = (opts[0].x + lCm * ppc / w).coerceIn(-4.0f, 5.0f)
         invalidate()
     }
 
@@ -399,8 +399,8 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val by = obj.y * h
         val lenPx = obj.heightCm * ppc * 1.70f
         val rad = Math.toRadians(obj.angleDeg.toDouble())
-        val tx = (bx + sin(rad).toFloat() * lenPx).coerceIn(18f, w - 18f)
-        val ty = (by - cos(rad).toFloat() * lenPx).coerceIn(22f, h - 22f)
+        val tx = bx + sin(rad).toFloat() * lenPx
+        val ty = by - cos(rad).toFloat() * lenPx
         return floatArrayOf(bx, by, tx, ty)
     }
 
@@ -473,8 +473,8 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             MotionEvent.ACTION_MOVE -> {
                 if (mode == Mode.PLAYGROUND && draggingId != -1) {
                     val elem = elements.firstOrNull { it.id == draggingId } ?: return false
-                    val nx = ((x + dragOffsetX) / w).coerceIn(0.06f, 0.94f)
-                    var ny = ((y + dragOffsetY) / h).coerceIn(0.14f, 0.90f)
+                    val nx = ((x + dragOffsetX) / w).coerceIn(-4.0f, 5.0f)
+                    var ny = ((y + dragOffsetY) / h).coerceIn(-3.0f, 4.0f)
                     snappedAxis = false
                     snappedGround = false
                     if (snapEnabled) {
