@@ -88,10 +88,12 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     var viewScale: Float = 1.0f
     var viewPanX: Float = 0f
     var viewPanY: Float = 0f
+    var onViewScaleChanged: ((Float) -> Unit)? = null
     private val scaleDetector by lazy {
         android.view.ScaleGestureDetector(context, object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScale(detector: android.view.ScaleGestureDetector): Boolean {
                 viewScale = (viewScale * detector.scaleFactor).coerceIn(0.55f, 2.5f)
+                onViewScaleChanged?.invoke(viewScale)
                 invalidate()
                 return true
             }
@@ -259,7 +261,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     }
 
     fun loadDefaultPlayground() {
-        viewScale = 1.0f; viewPanX = 0f; viewPanY = 0f
+        viewScale = 1.0f; viewPanX = 0f; viewPanY = 0f; onViewScaleChanged?.invoke(viewScale)
         elements.clear()
         nextId = 1
         elements.add(
@@ -403,8 +405,18 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val w = width.toFloat().coerceAtLeast(1f)
         val h = height.toFloat().coerceAtLeast(1f)
-        val x = event.x
-        val y = event.y
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_MOVE -> {
+                parent?.requestDisallowInterceptTouchEvent(true)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                parent?.requestDisallowInterceptTouchEvent(false)
+            }
+        }
+        scaleDetector.onTouchEvent(event)
+        val x = if (viewScale != 1f) (event.x - w * 0.5f) / viewScale + w * 0.5f else event.x
+        val y = if (viewScale != 1f) (event.y - h * 0.5f) / viewScale + h * 0.5f else event.y
+        if (scaleDetector.isInProgress || event.pointerCount > 1) return true
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -479,7 +491,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                 invalidate()
             }
         }
-        return super.onTouchEvent(event)
+        return true
     }
 
     private fun updateSolverDrag(touchX: Float, w: Float) {
@@ -505,12 +517,19 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         var gy = step
         while (gy < h) { canvas.drawLine(0f, gy, w, gy, gridPaint); gy += step }
 
+        canvas.save()
+        if (viewScale != 1f) {
+            canvas.translate(w * 0.5f, h * 0.5f)
+            canvas.scale(viewScale, viewScale)
+            canvas.translate(-w * 0.5f, -h * 0.5f)
+        }
         when (mode) {
             Mode.PLAYGROUND -> drawPlayground(canvas, w, h)
             Mode.REFRACTION -> drawRefraction(canvas, w, h)
             Mode.PRISM -> drawPrismMode(canvas, w, h)
             Mode.SOLVER -> drawSolverMode(canvas, w, h)
         }
+        canvas.restore()
     }
 
     /** Generalized 2D sharp arrow from (x1, y1) to (x2, y2) — supports rotated objects & images! */

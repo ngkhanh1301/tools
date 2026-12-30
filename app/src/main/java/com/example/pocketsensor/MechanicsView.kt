@@ -730,6 +730,14 @@ class MechanicsView @JvmOverloads constructor(
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_MOVE -> {
+                parent?.requestDisallowInterceptTouchEvent(true)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                parent?.requestDisallowInterceptTouchEvent(false)
+            }
+        }
         val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0 || h <= 0) return false
         when (mode) {
@@ -822,7 +830,7 @@ class MechanicsView @JvmOverloads constructor(
                 return true
             }
         }
-        return super.onTouchEvent(event)
+        return true
     }
 
     fun notifyMetrics() {
