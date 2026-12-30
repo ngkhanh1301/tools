@@ -139,11 +139,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -159,6 +165,15 @@
                             android:text="cm • inch"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_ruler" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
@@ -170,11 +185,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -190,6 +211,15 @@
                             android:text="Góc 0°–360°"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_protractor" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -203,11 +233,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -223,6 +259,15 @@
                             android:text="Góc nghiêng X/Y"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_level" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
@@ -234,11 +279,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -254,6 +305,15 @@
                             android:text="Size M2–M12"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_screw" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -267,11 +327,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -287,6 +353,15 @@
                             android:text="Hướng • Từ trường"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_compass" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
@@ -298,11 +373,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -318,6 +399,15 @@
                             android:text="GPS offline"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_speed" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -341,11 +431,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -361,6 +457,15 @@
                             android:text="Cường độ • Tần số"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_noise" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
@@ -372,11 +477,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -392,6 +503,15 @@
                             android:text="Cường độ Lux"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_light" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -405,11 +525,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -425,6 +551,15 @@
                             android:text="Đồ thị rung động"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_vibration" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
@@ -436,11 +571,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -456,6 +597,15 @@
                             android:text="hPa • Độ cao"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_barometer" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -468,11 +618,17 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
-                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                        android:orientation="horizontal"
                     android:paddingHorizontal="14dp"
-                    android:paddingVertical="16dp">
+                    android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                    <TextView
+                            <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -488,7 +644,16 @@
                         android:text="Đo màu • Phối màu"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
-                </LinearLayout>
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_color" />
+                    </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -508,11 +673,17 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
-                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                        android:orientation="horizontal"
                     android:paddingHorizontal="14dp"
-                    android:paddingVertical="16dp">
+                    android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                    <TextView
+                            <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -528,7 +699,16 @@
                         android:text="Phát &amp; Dịch • Thư viện mã Morse"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
-                </LinearLayout>
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_morse" />
+                    </LinearLayout>
 
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
                     <LinearLayout
@@ -540,11 +720,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -560,6 +746,15 @@
                             android:text="Thử loa • Đẩy nước"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_speaker" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
@@ -571,11 +766,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -591,6 +792,15 @@
                             android:text="Chữ neon cuộn ngang"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_led" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -614,11 +824,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -634,6 +850,15 @@
                             android:text="Bấm giờ • Phản xạ • Cờ vua"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_timer" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
@@ -645,11 +870,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -665,6 +896,15 @@
                             android:text="Xu • Xúc xắc • Chọn số"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_random" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -678,11 +918,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -698,6 +944,15 @@
                             android:text="Lưu tự động"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_counter" />
                     </LinearLayout>
                     <View android:layout_width="10dp" android:layout_height="1dp" />
                     <LinearLayout
@@ -709,11 +964,17 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="16dp">
+                        android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
+                            <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -729,6 +990,15 @@
                             android:text="Metronome • BPM"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_metronome" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -741,11 +1011,17 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
-                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                        android:orientation="horizontal"
                     android:paddingHorizontal="14dp"
-                    android:paddingVertical="16dp">
+                    android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                    <TextView
+                            <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -761,7 +1037,16 @@
                         android:text="Phần cứng • Cảm biến"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
-                </LinearLayout>
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_device" />
+                    </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -783,11 +1068,17 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
-                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                        android:orientation="horizontal"
                     android:paddingHorizontal="14dp"
-                    android:paddingVertical="16dp">
+                    android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                    <TextView
+                            <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -803,7 +1094,16 @@
                         android:text="Phản xạ • Khúc xạ"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
-                </LinearLayout>
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_optics" />
+                    </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/cardElectricity"
@@ -814,11 +1114,17 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
-                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                        android:orientation="horizontal"
                     android:paddingHorizontal="14dp"
-                    android:paddingVertical="16dp">
+                    android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                    <TextView
+                            <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -834,7 +1140,16 @@
                         android:text="Mạch điện • Điện từ"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
-                </LinearLayout>
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_electromag" />
+                    </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/cardMechanics"
@@ -845,11 +1160,17 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
-                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                        android:orientation="horizontal"
                     android:paddingHorizontal="14dp"
-                    android:paddingVertical="16dp">
+                    android:paddingVertical="14dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                    <TextView
+                            <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -865,7 +1186,16 @@
                         android:text="Ném xiên • Con lắc • Hấp dẫn"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
-                </LinearLayout>
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.80"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tool_mechanics" />
+                    </LinearLayout>
             </LinearLayout>
 
             <!-- TAB 0: THƯỚC THỦY -->

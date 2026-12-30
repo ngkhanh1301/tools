@@ -312,6 +312,11 @@ class CircuitBoardView @JvmOverloads constructor(
         chipBgPaint.color = if (isDark) Color.argb(220, 22, 27, 38) else Color.argb(235, 255, 255, 255)
     }
 
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        parent?.requestDisallowInterceptTouchEvent(true)
+        return super.dispatchTouchEvent(event)
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {

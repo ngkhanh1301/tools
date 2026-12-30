@@ -728,6 +728,11 @@ class MechanicsView @JvmOverloads constructor(
         drawChip(canvas, "$title • ${gravBodies.size} • %.1f×".format(gravZoom), cx, 26f, green)
     }
 
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        parent?.requestDisallowInterceptTouchEvent(true)
+        return super.dispatchTouchEvent(event)
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {

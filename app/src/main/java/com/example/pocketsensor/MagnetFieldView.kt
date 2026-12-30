@@ -419,6 +419,11 @@ class MagnetFieldView @JvmOverloads constructor(
         fillPaint.color = Color.WHITE; canvas.drawCircle(cx, cy, 3f, fillPaint)
     }
 
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        parent?.requestDisallowInterceptTouchEvent(true)
+        return super.dispatchTouchEvent(event)
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {

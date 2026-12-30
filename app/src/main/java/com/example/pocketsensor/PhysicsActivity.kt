@@ -67,36 +67,6 @@ class PhysicsActivity : AppCompatActivity() {
         LangManager.applyToView(findViewById(android.R.id.content))
 
         opticsView = findViewById(R.id.opticsView)
-        val optZoomBar = findViewById<View>(R.id.optZoomBar)
-        val sbOptZoom = findViewById<SeekBar>(R.id.sbOptZoom)
-        val btnOptZoomIn = findViewById<TextView>(R.id.btnOptZoomIn)
-        val btnOptZoomOut = findViewById<TextView>(R.id.btnOptZoomOut)
-        var syncingOptZoom = false
-        fun applyOptZoom(z: Float) {
-            val clamped = z.coerceIn(0.55f, 2.5f)
-            opticsView.viewScale = clamped
-            syncingOptZoom = true
-            sbOptZoom.progress = (((clamped - 0.55f) / 1.95f) * 195f).toInt().coerceIn(0, 195)
-            syncingOptZoom = false
-            opticsView.invalidate()
-        }
-        sbOptZoom.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) {
-                if (!fromUser || syncingOptZoom) return
-                opticsView.viewScale = 0.55f + (p / 195f) * 1.95f
-                opticsView.invalidate()
-            }
-            override fun onStartTrackingTouch(s: SeekBar?) {}
-            override fun onStopTrackingTouch(s: SeekBar?) {}
-        })
-        btnOptZoomIn.setOnClickListener { applyOptZoom(opticsView.viewScale + 0.2f) }
-        btnOptZoomOut.setOnClickListener { applyOptZoom(opticsView.viewScale - 0.2f) }
-        opticsView.onViewScaleChanged = { z ->
-            syncingOptZoom = true
-            sbOptZoom.progress = (((z - 0.55f) / 1.95f) * 195f).toInt().coerceIn(0, 195)
-            syncingOptZoom = false
-        }
-        optZoomBar.visibility = View.VISIBLE
         tvReadout = findViewById(R.id.tvOpticsReadout)
         metricsRow1 = findViewById(R.id.metricsRow1)
         metricsRow2 = findViewById(R.id.metricsRow2)

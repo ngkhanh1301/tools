@@ -92,7 +92,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     private val scaleDetector by lazy {
         android.view.ScaleGestureDetector(context, object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScale(detector: android.view.ScaleGestureDetector): Boolean {
-                viewScale = (viewScale * detector.scaleFactor).coerceIn(0.55f, 2.5f)
+                viewScale = (viewScale * detector.scaleFactor).coerceIn(0.35f, 3.5f)
                 onViewScaleChanged?.invoke(viewScale)
                 invalidate()
                 return true
@@ -179,6 +179,9 @@ class OpticsPlaygroundView @JvmOverloads constructor(
     private var draggingSolverObj = false
     private var dragOffsetX = 0f
     private var dragOffsetY = 0f
+    private var panningBoard = false
+    private var lastPanX = 0f
+    private var lastPanY = 0f
     private var snappedAxis = false
     private var snappedGround = false
 
@@ -401,6 +404,11 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         return floatArrayOf(bx, by, tx, ty)
     }
 
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        parent?.requestDisallowInterceptTouchEvent(true)
+        return super.dispatchTouchEvent(event)
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val w = width.toFloat().coerceAtLeast(1f)
@@ -414,8 +422,8 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             }
         }
         scaleDetector.onTouchEvent(event)
-        val x = if (viewScale != 1f) (event.x - w * 0.5f) / viewScale + w * 0.5f else event.x
-        val y = if (viewScale != 1f) (event.y - h * 0.5f) / viewScale + h * 0.5f else event.y
+        val x = (event.x - w * 0.5f - viewPanX) / viewScale + w * 0.5f
+        val y = (event.y - h * 0.5f - viewPanY) / viewScale + h * 0.5f
         if (scaleDetector.isInProgress || event.pointerCount > 1) return true
 
         when (event.actionMasked) {
@@ -439,7 +447,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                         } else {
                             hypot(hit.x * w - x, hit.y * h - y)
                         }
-                        if (dist < 102f) {
+                        if (dist < 102f / viewScale.coerceAtLeast(0.5f)) {
                             draggingId = hit.id
                             selectedId = hit.id
                             dragOffsetX = hit.x * w - x
@@ -450,6 +458,11 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                             return true
                         }
                     }
+                    // Empty space: pan infinite whiteboard!
+                    panningBoard = true
+                    lastPanX = event.x
+                    lastPanY = event.y
+                    return true
                 } else if (mode == Mode.SOLVER) {
                     draggingSolverObj = true
                     parent?.requestDisallowInterceptTouchEvent(true)
@@ -477,6 +490,13 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                     elem.y = ny
                     invalidate()
                     return true
+                } else if (mode == Mode.PLAYGROUND && panningBoard) {
+                    viewPanX += event.x - lastPanX
+                    viewPanY += event.y - lastPanY
+                    lastPanX = event.x
+                    lastPanY = event.y
+                    invalidate()
+                    return true
                 } else if (mode == Mode.SOLVER && draggingSolverObj) {
                     updateSolverDrag(x, w)
                     return true
@@ -484,6 +504,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 draggingId = -1
+                panningBoard = false
                 draggingSolverObj = false
                 snappedAxis = false
                 snappedGround = false
@@ -511,18 +532,21 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         refreshThemeColors()
 
         canvas.drawRect(0f, 0f, w, h, bgPaint)
-        val step = (min(w, h) / 10f).coerceAtLeast(36f)
-        var gx = step
-        while (gx < w) { canvas.drawLine(gx, 0f, gx, h, gridPaint); gx += step }
-        var gy = step
-        while (gy < h) { canvas.drawLine(0f, gy, w, gy, gridPaint); gy += step }
-
         canvas.save()
-        if (viewScale != 1f) {
-            canvas.translate(w * 0.5f, h * 0.5f)
+        if (mode == Mode.PLAYGROUND && (viewScale != 1f || viewPanX != 0f || viewPanY != 0f)) {
+            canvas.translate(w * 0.5f + viewPanX, h * 0.5f + viewPanY)
             canvas.scale(viewScale, viewScale)
             canvas.translate(-w * 0.5f, -h * 0.5f)
         }
+        val step = (min(w, h) / 10f).coerceAtLeast(36f)
+        val worldL = if (mode == Mode.PLAYGROUND) (-w * 0.5f - viewPanX) / viewScale + w * 0.5f else 0f
+        val worldR = if (mode == Mode.PLAYGROUND) (w * 0.5f - viewPanX) / viewScale + w * 0.5f else w
+        val worldT = if (mode == Mode.PLAYGROUND) (-h * 0.5f - viewPanY) / viewScale + h * 0.5f else 0f
+        val worldB = if (mode == Mode.PLAYGROUND) (h * 0.5f - viewPanY) / viewScale + h * 0.5f else h
+        var gx = kotlin.math.floor(worldL / step) * step
+        while (gx <= worldR) { canvas.drawLine(gx, worldT, gx, worldB, gridPaint); gx += step }
+        var gy = kotlin.math.floor(worldT / step) * step
+        while (gy <= worldB) { canvas.drawLine(worldL, gy, worldR, gy, gridPaint); gy += step }
         when (mode) {
             Mode.PLAYGROUND -> drawPlayground(canvas, w, h)
             Mode.REFRACTION -> drawRefraction(canvas, w, h)
@@ -971,17 +995,20 @@ class OpticsPlaygroundView @JvmOverloads constructor(
         val groundY = h * groundYNorm
         val ppc = pxPerCm(w)
 
+        val axisLeft = (-w * 0.5f - viewPanX) / viewScale + w * 0.5f - 200f
+        val axisRight = (w * 0.5f - viewPanX) / viewScale + w * 0.5f + 200f
+        val labelX = (-w * 0.5f - viewPanX) / viewScale + w * 0.5f + 12f
         if (showPrincipalAxis) {
             axisPaint.color = if (snappedAxis) Color.parseColor("#10B981") else ContextCompat.getColor(context, R.color.canvas_tick)
-            canvas.drawLine(0f, axisY, w, axisY, axisPaint)
+            canvas.drawLine(axisLeft, axisY, axisRight, axisY, axisPaint)
             smallTextPaint.color = ContextCompat.getColor(context, R.color.canvas_text_muted)
-            drawClampedText(canvas, if (LangManager.isEnglish) "Axis" else "Trục chính", 12f, axisY - 10f, w, h, smallTextPaint)
+            canvas.drawText(if (LangManager.isEnglish) "Axis" else "Trục chính", labelX, axisY - 10f, smallTextPaint)
         }
         if (showGround) {
             groundPaint.color = if (snappedGround) Color.parseColor("#10B981") else ContextCompat.getColor(context, R.color.canvas_stroke)
-            canvas.drawLine(0f, groundY, w, groundY, groundPaint)
+            canvas.drawLine(axisLeft, groundY, axisRight, groundY, groundPaint)
             smallTextPaint.color = ContextCompat.getColor(context, R.color.canvas_text_muted)
-            drawClampedText(canvas, if (LangManager.isEnglish) "Ground" else "Mặt đất", 12f, groundY - 10f, w, h, smallTextPaint)
+            canvas.drawText(if (LangManager.isEnglish) "Ground" else "Mặt đất", labelX, groundY - 10f, smallTextPaint)
         }
 
         if (showFieldOfView) {
