@@ -135,18 +135,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_green"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#10B981" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -171,18 +166,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_green"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#10B981" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -209,18 +199,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_green"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#10B981" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -245,18 +230,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_green"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#10B981" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -283,18 +263,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_green"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#10B981" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -319,18 +294,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_green"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#10B981" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -367,18 +337,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_cyan"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#06B6D4" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -403,18 +368,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_cyan"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#06B6D4" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -441,18 +401,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_cyan"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#06B6D4" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -477,18 +432,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_cyan"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#06B6D4" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -514,18 +464,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_card"
+                    android:background="@drawable/bg_card_cyan"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                     android:orientation="vertical"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="16dp">
-
-                    <View
-                        android:layout_width="28dp"
-                        android:layout_height="4dp"
-                        android:background="#06B6D4" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -559,18 +504,13 @@
                     android:id="@+id/cardTorch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_card"
+                    android:background="@drawable/bg_card_amber"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                     android:orientation="vertical"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="16dp">
-
-                    <View
-                        android:layout_width="36dp"
-                        android:layout_height="4dp"
-                        android:background="#F59E0B" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -596,18 +536,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_amber"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#F59E0B" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -632,18 +567,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_amber"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#F59E0B" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -680,18 +610,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_red"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#EF4444" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -716,18 +641,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_red"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#EF4444" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -754,18 +674,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_red"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#EF4444" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -790,18 +705,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_red"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="16dp">
-
-                        <View
-                            android:layout_width="28dp"
-                            android:layout_height="4dp"
-                            android:background="#EF4444" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -827,18 +737,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_card"
+                    android:background="@drawable/bg_card_slate"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                     android:orientation="vertical"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="16dp">
-
-                    <View
-                        android:layout_width="28dp"
-                        android:layout_height="4dp"
-                        android:background="#64748B" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -874,18 +779,13 @@
                     android:id="@+id/cardPhysics"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_card"
+                    android:background="@drawable/bg_card_purple"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                     android:orientation="vertical"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="16dp">
-
-                    <View
-                        android:layout_width="28dp"
-                        android:layout_height="4dp"
-                        android:background="#8B5CF6" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -910,18 +810,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_card"
+                    android:background="@drawable/bg_card_purple"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                     android:orientation="vertical"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="16dp">
-
-                    <View
-                        android:layout_width="28dp"
-                        android:layout_height="4dp"
-                        android:background="#8B5CF6" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -946,18 +841,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_card"
+                    android:background="@drawable/bg_card_purple"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                     android:orientation="vertical"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="16dp">
-
-                    <View
-                        android:layout_width="28dp"
-                        android:layout_height="4dp"
-                        android:background="#8B5CF6" />
 
                     <TextView
                         android:layout_width="wrap_content"
