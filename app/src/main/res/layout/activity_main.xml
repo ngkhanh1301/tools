@@ -133,7 +133,8 @@
                     <LinearLayout
                         android:id="@+id/cardRuler"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_green"
                         android:clickable="true"
@@ -182,7 +183,8 @@
                     <LinearLayout
                         android:id="@+id/cardProtractor"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_green"
                         android:clickable="true"
@@ -233,7 +235,8 @@
                     <LinearLayout
                         android:id="@+id/cardLevel"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_green"
                         android:clickable="true"
@@ -282,7 +285,8 @@
                     <LinearLayout
                         android:id="@+id/cardScrew"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_green"
                         android:clickable="true"
@@ -333,7 +337,8 @@
                     <LinearLayout
                         android:id="@+id/cardCompass"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_green"
                         android:clickable="true"
@@ -382,7 +387,8 @@
                     <LinearLayout
                         android:id="@+id/cardSpeed"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_green"
                         android:clickable="true"
@@ -443,7 +449,8 @@
                     <LinearLayout
                         android:id="@+id/cardNoise"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_cyan"
                         android:clickable="true"
@@ -492,7 +499,8 @@
                     <LinearLayout
                         android:id="@+id/cardLight"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_cyan"
                         android:clickable="true"
@@ -543,7 +551,8 @@
                     <LinearLayout
                         android:id="@+id/cardVibration"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_cyan"
                         android:clickable="true"
@@ -592,7 +601,8 @@
                     <LinearLayout
                         android:id="@+id/cardBarometer"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_cyan"
                         android:clickable="true"
@@ -750,7 +760,8 @@
                     <LinearLayout
                         android:id="@+id/cardSpeaker"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_amber"
                         android:clickable="true"
@@ -799,7 +810,8 @@
                     <LinearLayout
                         android:id="@+id/cardLed"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_amber"
                         android:clickable="true"
@@ -860,7 +872,8 @@
                     <LinearLayout
                         android:id="@+id/cardTimer"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_red"
                         android:clickable="true"
@@ -909,7 +922,8 @@
                     <LinearLayout
                         android:id="@+id/cardRandom"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_red"
                         android:clickable="true"
@@ -960,7 +974,8 @@
                     <LinearLayout
                         android:id="@+id/cardCounter"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_red"
                         android:clickable="true"
@@ -1009,7 +1024,8 @@
                     <LinearLayout
                         android:id="@+id/cardMetronome"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_red"
                         android:clickable="true"
