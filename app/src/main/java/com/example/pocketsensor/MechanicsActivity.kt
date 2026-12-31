@@ -43,7 +43,6 @@ class MechanicsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_mechanics)
 
         findViewById<MaterialButton>(R.id.btnMechBack).setOnClickListener { finish() }
-        findViewById<View>(R.id.btnMechSettings).setOnClickListener { PhysicsSettingsHelper.show(this) }
 
                 mechView = findViewById(R.id.mechanicsView)
         tabProj = findViewById(R.id.tabMechProj)

@@ -68,7 +68,6 @@ class PhysicsActivity : AppCompatActivity() {
         metricsRow1 = findViewById(R.id.metricsRow1)
         metricsRow2 = findViewById(R.id.metricsRow2)
         findViewById<MaterialButton>(R.id.btnPhysBack).setOnClickListener { finish() }
-        findViewById<View>(R.id.btnPhysSettings).setOnClickListener { PhysicsSettingsHelper.show(this) }
 
                 tabButtons = listOf(
             findViewById(R.id.tabOptPlayground),
@@ -250,6 +249,9 @@ class PhysicsActivity : AppCompatActivity() {
     }
 
     private fun setupPlaygroundControls() {
+        findViewById<MaterialButton>(R.id.btnEditD1).text = if (LangManager.isEnglish) "Set d₁ ✎" else "Nhập d₁ ✎"
+        findViewById<MaterialButton>(R.id.btnEditL).text = if (LangManager.isEnglish) "Set L (O₁O₂) ✎" else "Nhập L (O₁O₂) ✎"
+
         findViewById<MaterialButton>(R.id.btnAddElement).setOnClickListener { showAddElementDialog() }
 
         findViewById<MaterialButton>(R.id.btnEditD1).setOnClickListener {

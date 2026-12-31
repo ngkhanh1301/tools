@@ -49,7 +49,6 @@ class ElectricityActivity : AppCompatActivity() {
         setContentView(R.layout.activity_electricity)
 
         findViewById<MaterialButton>(R.id.btnElecBack).setOnClickListener { finish() }
-        findViewById<View>(R.id.btnElecSettings).setOnClickListener { PhysicsSettingsHelper.show(this) }
 
                 tabCircuit = findViewById(R.id.tabElecCircuit)
         tabCalc = findViewById(R.id.tabElecCalc)

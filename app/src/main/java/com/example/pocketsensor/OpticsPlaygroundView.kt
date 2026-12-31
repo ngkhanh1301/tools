@@ -1563,15 +1563,78 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                 val dot = gDx * exNx + gDy * exNy
                 val rfX = gDx - 2f * dot * exNx
                 val rfY = gDy - 2f * dot * exNy
-                drawRaySegment(canvas, jx, jy, jx + rfX * size * 0.65f, jy + rfY * size * 0.65f, col, false)
-                if (idx == bands.size / 2) {
-                    metricsList = listOf(
-                        ReadoutMetric("<i>i</i><sub>1</sub>", "%.0f°".format(prismIncidenceDeg), "#F59E0B"),
-                        ReadoutMetric("<i>r</i><sub>1</sub>", "%.1f°".format(r1Deg), "#06B6D4"),
-                        ReadoutMetric("<i>r</i><sub>2</sub>", "%.1f°".format(r2Deg), "#EF4444")
-                    )
-                    badgeText = if (LangManager.isEnglish) "TIR on exit face!" else "Phản xạ toàn phần mặt bên!"
-                    badgeCol = "#EF4444"
+                val baseY = leftV.y
+                val hitBase = rfY > 1e-4f && (baseY - jy) > 0f
+                val tBase = if (hitBase) (baseY - jy) / rfY else size * 0.65f
+                val bx = jx + rfX * tBase
+                val by = if (hitBase) baseY else jy + rfY * tBase
+
+                if (hitBase && bx in (leftV.x - 2f)..(rightV.x + 2f)) {
+                    // Internal ray hitting bottom base
+                    drawRaySegment(canvas, jx, jy, bx, by, col, false)
+                    // Vertical normal N3 at bottom face
+                    canvas.drawLine(bx, by - 46f, bx, by + 46f, normalPaint)
+                    if (idx == bands.size / 2) {
+                        smallTextPaint.color = ContextCompat.getColor(context, R.color.canvas_text_muted)
+                        drawClampedText(canvas, "N₃", bx + 8f, by + 40f, w, h, smallTextPaint)
+                    }
+                    // Snell's Law at bottom face (glass n -> air 1)
+                    val cosI3 = abs(rfY).coerceIn(0f, 1f)
+                    val i3Rad = acos(cosI3.toDouble())
+                    val i3Deg = Math.toDegrees(i3Rad)
+                    val sinR3 = n * sin(i3Rad)
+                    if (sinR3 < 1.0) {
+                        val r3Rad = asin(sinR3)
+                        val r3Deg = Math.toDegrees(r3Rad)
+                        val signX = if (rfX >= 0f) 1f else -1f
+                        val outBx = signX * sin(r3Rad).toFloat()
+                        val outBy = cos(r3Rad).toFloat()
+                        val outLen = h * 0.36f
+                        drawRaySegment(canvas, bx, by, bx + outBx * outLen, by + outBy * outLen, col, false)
+                        if (idx == bands.size / 2) {
+                            drawMetricChip(canvas, "r₃=%.1f°".format(i3Deg), bx - 36f, by - 14f, w, h, Color.parseColor("#8B5CF6"))
+                            drawMetricChip(canvas, "i₃=%.1f°".format(r3Deg), bx + outBx * 44f + 26f, by + outBy * 44f + 6f, w, h, Color.parseColor("#10B981"))
+                            metricsList = listOf(
+                                ReadoutMetric("<i>i</i><sub>1</sub>", "%.0f°".format(prismIncidenceDeg), "#F59E0B"),
+                                ReadoutMetric("<i>r</i><sub>1</sub>", "%.1f°".format(r1Deg), "#06B6D4"),
+                                ReadoutMetric("<i>r</i><sub>2</sub>", "%.1f°".format(r2Deg), "#EF4444"),
+                                ReadoutMetric("<i>r</i><sub>2</sub>'", "%.1f°".format(r2Deg), "#EC4899"),
+                                ReadoutMetric("<i>r</i><sub>3</sub>", "%.1f°".format(i3Deg), "#8B5CF6"),
+                                ReadoutMetric("<i>i</i><sub>3</sub>", "%.1f°".format(r3Deg), "#10B981")
+                            )
+                            badgeText = if (LangManager.isEnglish) "TIR on side → Refracts out at base" else "PXTP mặt bên → Khúc xạ ló ra đáy"
+                            badgeCol = "#F59E0B"
+                        }
+                    } else {
+                        // TIR again at bottom base -> reflects upward inside prism
+                        val upLen = size * 0.45f
+                        drawRaySegment(canvas, bx, by, bx + rfX * upLen, by - rfY * upLen, col, false)
+                        if (idx == bands.size / 2) {
+                            drawMetricChip(canvas, "r₃=%.1f°".format(i3Deg), bx - 36f, by - 14f, w, h, Color.parseColor("#8B5CF6"))
+                            metricsList = listOf(
+                                ReadoutMetric("<i>i</i><sub>1</sub>", "%.0f°".format(prismIncidenceDeg), "#F59E0B"),
+                                ReadoutMetric("<i>r</i><sub>1</sub>", "%.1f°".format(r1Deg), "#06B6D4"),
+                                ReadoutMetric("<i>r</i><sub>2</sub>", "%.1f°".format(r2Deg), "#EF4444"),
+                                ReadoutMetric("<i>r</i><sub>2</sub>'", "%.1f°".format(r2Deg), "#EC4899"),
+                                ReadoutMetric("<i>r</i><sub>3</sub>", "%.1f°".format(i3Deg), "#8B5CF6"),
+                                ReadoutMetric("<i>i</i><sub>3</sub>", if (LangManager.isEnglish) "TIR" else "PXTP", "#EF4444")
+                            )
+                            badgeText = if (LangManager.isEnglish) "Double TIR (side & base)!" else "PXTP kép (mặt bên & mặt đáy)!"
+                            badgeCol = "#EF4444"
+                        }
+                    }
+                } else {
+                    drawRaySegment(canvas, jx, jy, jx + rfX * size * 0.65f, jy + rfY * size * 0.65f, col, false)
+                    if (idx == bands.size / 2) {
+                        metricsList = listOf(
+                            ReadoutMetric("<i>i</i><sub>1</sub>", "%.0f°".format(prismIncidenceDeg), "#F59E0B"),
+                            ReadoutMetric("<i>r</i><sub>1</sub>", "%.1f°".format(r1Deg), "#06B6D4"),
+                            ReadoutMetric("<i>r</i><sub>2</sub>", "%.1f°".format(r2Deg), "#EF4444"),
+                            ReadoutMetric("<i>r</i><sub>2</sub>'", "%.1f°".format(r2Deg), "#EC4899")
+                        )
+                        badgeText = if (LangManager.isEnglish) "TIR on exit face!" else "Phản xạ toàn phần mặt bên!"
+                        badgeCol = "#EF4444"
+                    }
                 }
             } else {
                 val cosT2 = sqrt(k2)
