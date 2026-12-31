@@ -148,7 +148,7 @@ class ElectricityActivity : AppCompatActivity() {
                 val v = TextView(this).apply {
                     text = value
                     setTextColor(valueCol)
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                     typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
                     gravity = Gravity.CENTER
                     maxLines = 1
@@ -602,9 +602,9 @@ class ElectricityActivity : AppCompatActivity() {
             val dirText = when (el.type) {
                 MagnetFieldView.ElemType.BAR_MAGNET -> if (en()) "Flip Poles (N ↔ S)" else "Đảo cực nam châm (N ↔ S)"
                 MagnetFieldView.ElemType.SOLENOID -> if (el.dir >= 0) {
-                    if (en()) "Front current: ↓ (N right) — Tap to flip" else "Dòng mặt trước: ↓ (cực N phải) — Chạm đổi ↑"
+                    if (en()) "Current: ↓ (N right)" else "Chiều dòng: ↓ (cực N phải)"
                 } else {
-                    if (en()) "Front current: ↑ (N left) — Tap to flip" else "Dòng mặt trước: ↑ (cực N trái) — Chạm đổi ↓"
+                    if (en()) "Current: ↑ (N left)" else "Chiều dòng: ↑ (cực N trái)"
                 }
                 MagnetFieldView.ElemType.WIRE -> if (el.dir >= 0) {
                     if (en()) "Current: ⊙ Out of screen — Tap to flip ⊗" else "Dòng điện: ⊙ Hướng ra — Chạm đổi ⊗"

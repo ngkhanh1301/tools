@@ -316,8 +316,9 @@ class MagnetFieldView @JvmOverloads constructor(
         canvas.drawText(if (rightIsN) "N" else "S", halfW + 14f, 6f, textPaint)
         canvas.restore()
 
-        textPaint.color = amberI; textPaint.textSize = 18f; textPaint.textAlign = Paint.Align.CENTER
-        canvas.drawText("${getTag(el)} (${if (rightIsN) "↓" else "↑"})", cx, cy - halfH - 12f, textPaint)
+        textPaint.color = ContextCompat.getColor(context, R.color.canvas_marker_text)
+        textPaint.textSize = 22f; textPaint.isFakeBoldText = true; textPaint.textAlign = Paint.Align.CENTER
+        canvas.drawText("${getTag(el)} (${if (rightIsN) "↓" else "↑"})", cx, cy - halfH - 14f, textPaint)
     }
 
     private fun drawWire(canvas: Canvas, el: MagElem, cx: Float, cy: Float, unit: Float, selected: Boolean) {

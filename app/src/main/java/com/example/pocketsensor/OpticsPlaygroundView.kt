@@ -1590,7 +1590,7 @@ class OpticsPlaygroundView @JvmOverloads constructor(
                         Math.toDegrees(abs(atan2(outDy.toDouble(), outDx.toDouble()) - atan2(inDy.toDouble(), inDx.toDouble())))
                     }
                     drawMetricChip(canvas, "D = %.1f°".format(dDeg), jx + 42f, jy - 46f, w, h, Color.parseColor("#34D399"))
-                    drawMetricChip(canvas, "i₂ = %.1f°".format(i2Deg), (jx + min(endX, w - 12f)) * 0.5f + 6f, (jy + min(endY, h - 12f)) * 0.5f + 26f, w, h, col)
+                    drawMetricChip(canvas, "i₂ = %.1f°".format(i2Deg), (jx + min(endX, w - 12f)) * 0.5f + 6f, (jy + min(endY, h - 12f)) * 0.5f + 56f, w, h, col)
                     metricsList = listOf(
                         ReadoutMetric("<i>r</i><sub>1</sub>", "%.1f°".format(r1Deg), "#06B6D4"),
                         ReadoutMetric("<i>r</i><sub>2</sub>", "%.1f°".format(r2Deg), "#10B981"),

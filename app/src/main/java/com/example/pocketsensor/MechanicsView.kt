@@ -490,8 +490,9 @@ class MechanicsView @JvmOverloads constructor(
 
         fillPaint.color = amber
         canvas.drawCircle(wx(apexX), wy(apexY), 5.5f, fillPaint)
-        drawChip(canvas, "H=%.1fm".format(apexY), wx(apexX).coerceIn(58f, w - 58f), (wy(apexY) - 22f).coerceAtLeast(24f), amber)
-        drawChip(canvas, "L=%.1fm".format(px), wx(px).coerceIn(58f, w - 58f), groundY + 24f, cyan)
+        val (syncMaxH, syncRange, _) = computeProjectilePreview()
+        drawChip(canvas, "H=%.1fm".format(syncMaxH), wx(apexX).coerceIn(58f, w - 58f), (wy(apexY) - 22f).coerceAtLeast(24f), amber)
+        drawChip(canvas, "L=%.1fm".format(syncRange), wx(px).coerceIn(58f, w - 58f), groundY + 24f, cyan)
 
         if (projTrail.size > 1) {
             val tPath = Path()
@@ -889,7 +890,7 @@ class MechanicsView @JvmOverloads constructor(
                 val tRef = (2f * PI.toFloat() * rRef / vMean.coerceAtLeast(1f))
                 list.add(MechMetric(if (en) "Bodies" else "Thiên thể", "${gravBodies.size}", "#10B981"))
                 list.add(MechMetric("<i>M</i>", "%.1f×".format(gravMassScale), "#F59E0B"))
-                list.add(MechMetric("<i>v̄</i>", "%.1f".format(vMean), "#06B6D4"))
+                list.add(MechMetric("<i>v̄</i>", "%.1f u/s".format(vMean), "#06B6D4"))
                 list.add(MechMetric("<i>T̄</i>", "%.1f s".format(tRef), "#34D399"))
                 status = if (isRunning) {
                     if (en) "F = G·M·m / r² • Orbit running" else "F = G·M·m / r² • Đang quay quỹ đạo"
@@ -908,7 +909,7 @@ class MechanicsView @JvmOverloads constructor(
                 val keDiff = 0.5f * (m1 * v1p * v1p + m2 * v2p * v2p) - 0.5f * (m1 * u1 * u1 + m2 * u2 * u2)
                 list.add(MechMetric("<i>v'</i><sub><small>1</small></sub>", "%.2f m/s".format(v1p), "#06B6D4"))
                 list.add(MechMetric("<i>v'</i><sub><small>2</small></sub>", "%.2f m/s".format(v2p), "#EC4899"))
-                list.add(MechMetric("<i>p</i>", "%.2f".format(pTot), "#10B981"))
+                list.add(MechMetric("<i>p</i>", "%.2f kg·m/s".format(pTot), "#10B981"))
                 list.add(MechMetric("<i>ΔW</i><sub><small>đ</small></sub>", "%.2f J".format(keDiff), "#F59E0B"))
                 status = if (colHits > 0) {
                     if (en) "Hits: $colHits • Momentum p = %.2f kg·m/s".format(pTot) else "Số lần va: $colHits • Động lượng p = %.2f".format(pTot)
