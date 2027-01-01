@@ -321,6 +321,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     // F1 mode & custom audio controls
     private lateinit var btnF1SrcLights: MaterialButton
     private lateinit var btnF1SrcAudio: MaterialButton
+    private lateinit var btnF1SrcDots: MaterialButton
     private lateinit var btnF1TrigTap: MaterialButton
     private lateinit var btnF1TrigHold: MaterialButton
     private lateinit var cardF1CustomAudio: LinearLayout
@@ -906,6 +907,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         tvF1Best = findViewById(R.id.tvF1Best)
         btnF1SrcLights = findViewById(R.id.btnF1SrcLights)
         btnF1SrcAudio = findViewById(R.id.btnF1SrcAudio)
+        btnF1SrcDots = findViewById(R.id.btnF1SrcDots)
         btnF1TrigTap = findViewById(R.id.btnF1TrigTap)
         btnF1TrigHold = findViewById(R.id.btnF1TrigHold)
         cardF1CustomAudio = findViewById(R.id.cardF1CustomAudio)
@@ -1030,6 +1032,14 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 buzzClick(light = true)
                 selectTab(tabIdx)
             }
+        }
+        findViewById<View>(R.id.cardBattery).setOnClickListener {
+            buzzClick(light = true)
+            startActivity(Intent(this, BatteryActivity::class.java))
+        }
+        findViewById<View>(R.id.cardScreenTest).setOnClickListener {
+            buzzClick(light = true)
+            startActivity(Intent(this, ScreenTestActivity::class.java))
         }
         btnProtBase.setOnClickListener {
             buzzClick(false)
@@ -1582,6 +1592,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             btnF1SrcLights.setBackgroundColor(ContextCompat.getColor(this, R.color.btn_secondary))
             btnF1SrcAudio.setBackgroundColor(ContextCompat.getColor(this, R.color.accent))
             updateF1IdleHint()
+        }
+        btnF1SrcDots.setOnClickListener {
+            buzzClick(true)
+            showReflexDotsDialog()
         }
         btnF1TrigTap.setOnClickListener {
             buzzClick(true)
@@ -4054,5 +4068,93 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
 
         dlg.show()
+    }
+
+    private fun showReflexDotsDialog() {
+        val isEn = LangManager.isEnglish
+        val difficulties = if (isEn) {
+            arrayOf("Easy (large dot, no limit)", "Medium (normal dot, 1.1s limit)", "Hard (small dot, 0.7s limit)")
+        } else {
+            arrayOf("Dễ (chấm lớn, không giới hạn)", "Vừa (chấm vừa, giới hạn 1,1 giây)", "Khó (chấm nhỏ, giới hạn 0,7 giây)")
+        }
+        val modes = if (isEn) {
+            arrayOf("20 Dots (avg ms)", "30 Seconds (score)")
+        } else {
+            arrayOf("20 điểm (đo TB ms)", "30 giây (đếm điểm)")
+        }
+        var selectedDiff = prefs.getInt("reflex_dots_diff", 1)
+        var selectedTimed = prefs.getBoolean("reflex_dots_timed", false)
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val pad = (18 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad / 2, pad, 0)
+        }
+
+        val tvDiffLabel = TextView(this).apply {
+            text = if (isEn) "Difficulty" else "Độ khó"
+            textSize = 13f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
+        }
+        container.addView(tvDiffLabel)
+
+        val rgDiff = android.widget.RadioGroup(this).apply {
+            orientation = android.widget.RadioGroup.VERTICAL
+        }
+        val diffButtons = difficulties.mapIndexed { idx, label ->
+            android.widget.RadioButton(this).apply {
+                id = View.generateViewId()
+                text = label
+                textSize = 14f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
+                isChecked = (idx == selectedDiff)
+            }.also { rgDiff.addView(it) }
+        }
+        rgDiff.setOnCheckedChangeListener { _, checkedId ->
+            selectedDiff = diffButtons.indexOfFirst { it.id == checkedId }.coerceAtLeast(0)
+        }
+        container.addView(rgDiff)
+
+        val tvModeLabel = TextView(this).apply {
+            text = if (isEn) "Mode" else "Chế độ"
+            textSize = 13f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
+            setPadding(0, (12 * resources.displayMetrics.density).toInt(), 0, 0)
+        }
+        container.addView(tvModeLabel)
+
+        val rgMode = android.widget.RadioGroup(this).apply {
+            orientation = android.widget.RadioGroup.VERTICAL
+        }
+        val modeButtons = modes.mapIndexed { idx, label ->
+            android.widget.RadioButton(this).apply {
+                id = View.generateViewId()
+                text = label
+                textSize = 14f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
+                isChecked = ((idx == 1) == selectedTimed)
+            }.also { rgMode.addView(it) }
+        }
+        rgMode.setOnCheckedChangeListener { _, checkedId ->
+            selectedTimed = (modeButtons.indexOfFirst { it.id == checkedId } == 1)
+        }
+        container.addView(rgMode)
+
+        AlertDialog.Builder(this)
+            .setTitle(if (isEn) "Dot Tap Reflex" else "Phản xạ bắt điểm")
+            .setView(container)
+            .setPositiveButton(if (isEn) "Play" else "Bắt đầu chơi") { _, _ ->
+                prefs.edit()
+                    .putInt("reflex_dots_diff", selectedDiff)
+                    .putBoolean("reflex_dots_timed", selectedTimed)
+                    .apply()
+                startActivity(
+                    Intent(this, ReflexDotsActivity::class.java)
+                        .putExtra("difficulty", selectedDiff)
+                        .putExtra("mode_timed", selectedTimed)
+                )
+            }
+            .setNegativeButton(if (isEn) "Cancel" else "Hủy", null)
+            .show()
     }
 }

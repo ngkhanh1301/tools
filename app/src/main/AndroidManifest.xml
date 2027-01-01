@@ -66,6 +66,21 @@
             android:name=".ChessClockActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".BatteryActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".ScreenTestActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".ReflexDotsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
         <service
             android:name=".SpeedTrackingService"
             android:exported="false"

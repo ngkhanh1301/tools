@@ -658,6 +658,116 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal"
+                    android:weightSum="2">
+
+                    <LinearLayout
+                        android:id="@+id/cardBattery"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="84dp"
+                        android:layout_marginEnd="5dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_card_cyan"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="Pin &amp; Sạc"
+                                android:textColor="@color/text_primary"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <ImageView
+                                android:layout_width="19dp"
+                                android:layout_height="19dp"
+                                android:layout_marginStart="6dp"
+                                android:alpha="0.80"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_tool_battery" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
+                            android:text="Nhiệt độ • Công suất W"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/cardScreenTest"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="84dp"
+                        android:layout_marginStart="5dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_card_cyan"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="15dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="Thử màn hình"
+                                android:textColor="@color/text_primary"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <ImageView
+                                android:layout_width="19dp"
+                                android:layout_height="19dp"
+                                android:layout_marginStart="6dp"
+                                android:alpha="0.80"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_tool_screen" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="2"
+                            android:text="Điểm chết • Cảm ứng"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/cardColorPicker"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -4591,19 +4701,22 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="8dp"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:weightSum="3">
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnF1SrcLights"
                             android:layout_width="0dp"
                             android:layout_height="40dp"
-                            android:layout_marginEnd="4dp"
+                            android:layout_marginEnd="3dp"
                             android:layout_weight="1"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
+                            android:maxLines="1"
+                            android:paddingHorizontal="2dp"
                             android:text="5 đèn + Bíp"
                             android:textAllCaps="false"
-                            android:textSize="12sp"
+                            android:textSize="11sp"
                             app:backgroundTint="@color/accent"
                             app:cornerRadius="10dp" />
 
@@ -4611,13 +4724,31 @@
                             android:id="@+id/btnF1SrcAudio"
                             android:layout_width="0dp"
                             android:layout_height="40dp"
-                            android:layout_marginStart="4dp"
+                            android:layout_marginHorizontal="3dp"
                             android:layout_weight="1"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
+                            android:maxLines="1"
+                            android:paddingHorizontal="2dp"
                             android:text="Âm thanh riêng"
                             android:textAllCaps="false"
-                            android:textSize="12sp"
+                            android:textSize="11sp"
+                            app:backgroundTint="@color/btn_secondary"
+                            app:cornerRadius="10dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnF1SrcDots"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="3dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:maxLines="1"
+                            android:paddingHorizontal="2dp"
+                            android:text="Bắt điểm"
+                            android:textAllCaps="false"
+                            android:textSize="11sp"
                             app:backgroundTint="@color/btn_secondary"
                             app:cornerRadius="10dp" />
                     </LinearLayout>

@@ -712,6 +712,15 @@ object LangManager {
         "Va chạm" to "Collision",
         "Hấp dẫn" to "Gravity",
         "▶ Bắn thử" to "▶ Launch",
-        "Nhấn Bắn thử để quan sát quỹ đạo" to "Tap Launch to fire projectile"
+        "Nhấn Bắn thử để quan sát quỹ đạo" to "Tap Launch to fire projectile",
+
+        // Battery, Screen Test & Reflex Dots (v26.0)
+        "Pin & Sạc" to "Battery",
+        "Nhiệt độ • Công suất W" to "Temp • Power (W)",
+        "Thử màn hình" to "Screen Test",
+        "Điểm chết • Cảm ứng" to "Pixels • Touch",
+        "Bắt điểm" to "Dot Tap",
+        "5 đèn + Bíp" to "5 Lights",
+        "Âm thanh riêng" to "Custom Audio"
     )
 }
