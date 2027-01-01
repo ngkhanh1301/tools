@@ -4140,7 +4140,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
         container.addView(rgMode)
 
-        AlertDialog.Builder(this)
+        androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle(if (isEn) "Dot Tap Reflex" else "Phản xạ bắt điểm")
             .setView(container)
             .setPositiveButton(if (isEn) "Play" else "Bắt đầu chơi") { _, _ ->
