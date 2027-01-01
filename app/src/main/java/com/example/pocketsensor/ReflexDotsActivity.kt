@@ -18,17 +18,17 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.button.MaterialButton
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import kotlin.random.Random
 
 class ReflexDotsActivity : AppCompatActivity() {
 
     private lateinit var arena: FrameLayout
+    private lateinit var hud: LinearLayout
     private lateinit var tvHudLeft: TextView
     private lateinit var tvHudRight: TextView
     private lateinit var targetDot: View
-    private lateinit var summaryOverlay: LinearLayout
-    private lateinit var tvSumBody: TextView
 
     private val handler = Handler(Looper.getMainLooper())
     private var toneGen: ToneGenerator? = null
@@ -40,6 +40,7 @@ class ReflexDotsActivity : AppCompatActivity() {
     private var misses = 0
     private var spawnTimeMs = 0L
     private var startTimeMs = 0L
+    private var topInsetPx = 0
     private val reactions = mutableListOf<Long>()
 
     private val dotSizePx by lazy {
@@ -135,14 +136,19 @@ class ReflexDotsActivity : AppCompatActivity() {
         }
         arena.addView(targetDot, FrameLayout.LayoutParams(dotSizePx, dotSizePx))
 
-        // Top HUD
-        val hud = LinearLayout(this).apply {
+        // Pinned TOP HUD
+        val statusRes = resources.getIdentifier("status_bar_height", "dimen", "android")
+        val fallbackTop = if (statusRes > 0) resources.getDimensionPixelSize(statusRes) else (24 * dp).toInt()
+        topInsetPx = fallbackTop
+
+        hud = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding((16 * dp).toInt(), (18 * dp).toInt(), (16 * dp).toInt(), (10 * dp).toInt())
+            setBackgroundColor(Color.argb(175, 5, 8, 17))
+            setPadding((16 * dp).toInt(), fallbackTop + (10 * dp).toInt(), (12 * dp).toInt(), (12 * dp).toInt())
         }
         tvHudLeft = TextView(this).apply {
-            text = if (en()) "Avg: —" else "TB: —"
+            text = if (en()) "Hits: 0" else "Trúng: 0"
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             setTypeface(null, Typeface.BOLD)
@@ -159,68 +165,27 @@ class ReflexDotsActivity : AppCompatActivity() {
             text = "✕"
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
-            setPadding((10 * dp).toInt(), (4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt())
+            setPadding((12 * dp).toInt(), (4 * dp).toInt(), (12 * dp).toInt(), (4 * dp).toInt())
             setOnClickListener { finish() }
         }
         hud.addView(tvHudLeft)
         hud.addView(tvHudRight)
         hud.addView(btnExit)
-        root.addView(hud)
-
-        // End summary overlay
-        summaryOverlay = LinearLayout(this).apply {
-            visibility = View.GONE
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(Color.argb(225, 5, 8, 17))
-            setPadding((24 * dp).toInt(), (24 * dp).toInt(), (24 * dp).toInt(), (24 * dp).toInt())
-            layoutParams = FrameLayout.LayoutParams(
+        root.addView(
+            hud,
+            FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP
             )
-        }
-        summaryOverlay.addView(TextView(this).apply {
-            text = if (en()) "Round Complete" else "Kết thúc lượt chơi"
-            setTextColor(Color.parseColor("#10B981"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
-            setTypeface(null, Typeface.BOLD)
-            gravity = Gravity.CENTER
-        })
-        tvSumBody = TextView(this).apply {
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            gravity = Gravity.CENTER
-            setLineSpacing(8 * dp, 1f)
-            setPadding(0, (16 * dp).toInt(), 0, (22 * dp).toInt())
-        }
-        summaryOverlay.addView(tvSumBody)
+        )
 
-        val btnRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            topInsetPx = bars.top.coerceAtLeast(fallbackTop)
+            hud.setPadding((16 * dp).toInt(), topInsetPx + (10 * dp).toInt(), (12 * dp).toInt(), (12 * dp).toInt())
+            insets
         }
-        btnRow.addView(MaterialButton(this).apply {
-            text = if (en()) "Play Again" else "Chơi lại"
-            isAllCaps = false
-            cornerRadius = (12 * dp).toInt()
-            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#10B981"))
-            setTextColor(Color.WHITE)
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * dp).toInt()).apply {
-                marginEnd = (10 * dp).toInt()
-            }
-            setOnClickListener { startGame() }
-        })
-        btnRow.addView(MaterialButton(this).apply {
-            text = if (en()) "Done" else "Đóng"
-            isAllCaps = false
-            cornerRadius = (12 * dp).toInt()
-            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#1F2937"))
-            setTextColor(Color.WHITE)
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * dp).toInt())
-            setOnClickListener { finish() }
-        })
-        summaryOverlay.addView(btnRow)
-        root.addView(summaryOverlay)
 
         setContentView(root)
         arena.post { startGame() }
@@ -238,7 +203,6 @@ class ReflexDotsActivity : AppCompatActivity() {
         misses = 0
         reactions.clear()
         running = true
-        summaryOverlay.visibility = View.GONE
         startTimeMs = System.currentTimeMillis()
         updateHud()
         spawnNextDot()
@@ -256,10 +220,11 @@ class ReflexDotsActivity : AppCompatActivity() {
 
     private fun spawnNextDot() {
         if (!running) return
+        val dp = resources.displayMetrics.density
         val w = arena.width
         val h = arena.height
-        val padTop = (86 * resources.displayMetrics.density).toInt()
-        val padEdge = (18 * resources.displayMetrics.density).toInt()
+        val padTop = (hud.height + (16 * dp).toInt()).coerceAtLeast((88 * dp).toInt())
+        val padEdge = (18 * dp).toInt()
         val maxX = (w - dotSizePx - padEdge).coerceAtLeast(padEdge + 1)
         val maxY = (h - dotSizePx - padEdge).coerceAtLeast(padTop + 1)
 
@@ -284,23 +249,36 @@ class ReflexDotsActivity : AppCompatActivity() {
         targetDot.visibility = View.GONE
 
         val avg = if (reactions.isNotEmpty()) reactions.average().toInt() else 0
-        val best = reactions.minOrNull()?.toInt() ?: 0
+        val fastest = reactions.minOrNull()?.toInt() ?: 0
         val prefs = getSharedPreferences("galaxy_sensor_prefs", Context.MODE_PRIVATE)
         val key = "reflex_dots_best_${if (modeTimed) "t" else "c"}_$difficulty"
         val prevBest = prefs.getInt(key, if (modeTimed) 0 else 99999)
 
         val isRecord = if (modeTimed) hits > prevBest else (avg in 1 until prevBest)
-        if (isRecord) prefs.edit().putInt(key, if (modeTimed) hits else avg).apply()
-        val savedBest = prefs.getInt(key, 0)
+        val edit = prefs.edit()
+        if (isRecord) edit.putInt(key, if (modeTimed) hits else avg)
 
-        tvSumBody.text = if (en()) {
-            "Hits: $hits  •  Misses: $misses\nAverage: ${avg} ms\nFastest: ${best} ms\nBest record: " +
-                (if (modeTimed) "$savedBest hits" else "${savedBest} ms")
-        } else {
-            "Trúng: $hits  •  Hụt: $misses\nTrung bình: ${avg} ms\nNhanh nhất: ${best} ms\nKỷ lục: " +
-                (if (modeTimed) "$savedBest điểm" else "${savedBest} ms")
-        }
-        summaryOverlay.visibility = View.VISIBLE
+        // Save last finished session for inline menu summary
+        edit.putBoolean("reflex_dots_last_has", true)
+        edit.putInt("reflex_dots_last_diff", difficulty)
+        edit.putBoolean("reflex_dots_last_timed", modeTimed)
+        edit.putInt("reflex_dots_last_hits", hits)
+        edit.putInt("reflex_dots_last_misses", misses)
+        edit.putInt("reflex_dots_last_avg", avg)
+        edit.putInt("reflex_dots_last_fastest", fastest)
+        edit.putBoolean("reflex_dots_last_record", isRecord)
+
+        // Prepend to Top 5 recent results history
+        val entry = "$difficulty|${if (modeTimed) 1 else 0}|$hits|$misses|$avg|$fastest|${if (isRecord) 1 else 0}"
+        val raw = prefs.getString("reflex_dots_recent", "") ?: ""
+        val list = if (raw.isBlank()) mutableListOf() else raw.split(";").filter { it.isNotBlank() }.toMutableList()
+        list.add(0, entry)
+        while (list.size > 5) list.removeAt(list.lastIndex)
+        edit.putString("reflex_dots_recent", list.joinToString(";"))
+        edit.apply()
+
+        setResult(RESULT_OK)
+        finish()
     }
 
     override fun onDestroy() {

@@ -742,7 +742,7 @@
                                 android:layout_weight="1"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="Thử màn hình"
+                                android:text="Màn hình"
                                 android:textColor="@color/text_primary"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
@@ -4710,13 +4710,20 @@
                             android:layout_height="40dp"
                             android:layout_marginEnd="3dp"
                             android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:gravity="center"
+                            android:insetLeft="0dp"
                             android:insetTop="0dp"
+                            android:insetRight="0dp"
                             android:insetBottom="0dp"
                             android:maxLines="1"
-                            android:paddingHorizontal="2dp"
-                            android:text="5 đèn + Bíp"
+                            android:minWidth="0dp"
+                            android:minHeight="0dp"
+                            android:paddingHorizontal="4dp"
+                            android:singleLine="true"
+                            android:text="5 đèn"
                             android:textAllCaps="false"
-                            android:textSize="11sp"
+                            android:textSize="12sp"
                             app:backgroundTint="@color/accent"
                             app:cornerRadius="10dp" />
 
@@ -4726,13 +4733,20 @@
                             android:layout_height="40dp"
                             android:layout_marginHorizontal="3dp"
                             android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:gravity="center"
+                            android:insetLeft="0dp"
                             android:insetTop="0dp"
+                            android:insetRight="0dp"
                             android:insetBottom="0dp"
                             android:maxLines="1"
-                            android:paddingHorizontal="2dp"
-                            android:text="Âm thanh riêng"
+                            android:minWidth="0dp"
+                            android:minHeight="0dp"
+                            android:paddingHorizontal="4dp"
+                            android:singleLine="true"
+                            android:text="Âm thanh"
                             android:textAllCaps="false"
-                            android:textSize="11sp"
+                            android:textSize="12sp"
                             app:backgroundTint="@color/btn_secondary"
                             app:cornerRadius="10dp" />
 
@@ -4742,16 +4756,454 @@
                             android:layout_height="40dp"
                             android:layout_marginStart="3dp"
                             android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:gravity="center"
+                            android:insetLeft="0dp"
                             android:insetTop="0dp"
+                            android:insetRight="0dp"
                             android:insetBottom="0dp"
                             android:maxLines="1"
-                            android:paddingHorizontal="2dp"
+                            android:minWidth="0dp"
+                            android:minHeight="0dp"
+                            android:paddingHorizontal="4dp"
+                            android:singleLine="true"
                             android:text="Bắt điểm"
                             android:textAllCaps="false"
-                            android:textSize="11sp"
+                            android:textSize="12sp"
                             app:backgroundTint="@color/btn_secondary"
                             app:cornerRadius="10dp" />
                     </LinearLayout>
+
+                    <!-- INLINE DOT TAP REFLEX MENU -->
+                    <LinearLayout
+                        android:id="@+id/cardF1DotsMenu"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:id="@+id/cardF1DotsLast"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="10dp"
+                            android:background="@drawable/bg_card"
+                            android:orientation="vertical"
+                            android:padding="14dp"
+                            android:visibility="gone">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/tvDotsLastTitle"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="Thành tích vừa chơi"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvDotsLastBadge"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Kỷ lục mới!"
+                                    android:textColor="@color/accent"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold"
+                                    android:visibility="gone" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvDotsLastMain"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="--"
+                                android:textColor="@color/text_primary"
+                                android:textSize="26sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvDotsLastMeta"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:text=""
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_card"
+                            android:orientation="vertical"
+                            android:padding="14dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Độ khó"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:orientation="horizontal"
+                                android:weightSum="3">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnDotsDiffEasy"
+                                    android:layout_width="0dp"
+                                    android:layout_height="38dp"
+                                    android:layout_marginEnd="3dp"
+                                    android:layout_weight="1"
+                                    android:insetLeft="0dp"
+                                    android:insetTop="0dp"
+                                    android:insetRight="0dp"
+                                    android:insetBottom="0dp"
+                                    android:maxLines="1"
+                                    android:minWidth="0dp"
+                                    android:paddingHorizontal="4dp"
+                                    android:singleLine="true"
+                                    android:text="Dễ"
+                                    android:textAllCaps="false"
+                                    android:textSize="12sp"
+                                    app:backgroundTint="@color/btn_secondary"
+                                    app:cornerRadius="10dp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnDotsDiffMed"
+                                    android:layout_width="0dp"
+                                    android:layout_height="38dp"
+                                    android:layout_marginHorizontal="3dp"
+                                    android:layout_weight="1"
+                                    android:insetLeft="0dp"
+                                    android:insetTop="0dp"
+                                    android:insetRight="0dp"
+                                    android:insetBottom="0dp"
+                                    android:maxLines="1"
+                                    android:minWidth="0dp"
+                                    android:paddingHorizontal="4dp"
+                                    android:singleLine="true"
+                                    android:text="Vừa"
+                                    android:textAllCaps="false"
+                                    android:textSize="12sp"
+                                    app:backgroundTint="@color/accent"
+                                    app:cornerRadius="10dp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnDotsDiffHard"
+                                    android:layout_width="0dp"
+                                    android:layout_height="38dp"
+                                    android:layout_marginStart="3dp"
+                                    android:layout_weight="1"
+                                    android:insetLeft="0dp"
+                                    android:insetTop="0dp"
+                                    android:insetRight="0dp"
+                                    android:insetBottom="0dp"
+                                    android:maxLines="1"
+                                    android:minWidth="0dp"
+                                    android:paddingHorizontal="4dp"
+                                    android:singleLine="true"
+                                    android:text="Khó"
+                                    android:textAllCaps="false"
+                                    android:textSize="12sp"
+                                    app:backgroundTint="@color/btn_secondary"
+                                    app:cornerRadius="10dp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvDotsDiffDesc"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="5dp"
+                                android:text="Chấm vừa • giới hạn 1,1 giây mỗi chấm"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11.5sp" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:text="Chế độ"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:orientation="horizontal"
+                                android:weightSum="2">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnDotsMode20"
+                                    android:layout_width="0dp"
+                                    android:layout_height="38dp"
+                                    android:layout_marginEnd="4dp"
+                                    android:layout_weight="1"
+                                    android:insetLeft="0dp"
+                                    android:insetTop="0dp"
+                                    android:insetRight="0dp"
+                                    android:insetBottom="0dp"
+                                    android:maxLines="1"
+                                    android:minWidth="0dp"
+                                    android:singleLine="true"
+                                    android:text="20 điểm"
+                                    android:textAllCaps="false"
+                                    android:textSize="12sp"
+                                    app:backgroundTint="@color/accent"
+                                    app:cornerRadius="10dp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnDotsMode30"
+                                    android:layout_width="0dp"
+                                    android:layout_height="38dp"
+                                    android:layout_marginStart="4dp"
+                                    android:layout_weight="1"
+                                    android:insetLeft="0dp"
+                                    android:insetTop="0dp"
+                                    android:insetRight="0dp"
+                                    android:insetBottom="0dp"
+                                    android:maxLines="1"
+                                    android:minWidth="0dp"
+                                    android:singleLine="true"
+                                    android:text="30 giây"
+                                    android:textAllCaps="false"
+                                    android:textSize="12sp"
+                                    app:backgroundTint="@color/btn_secondary"
+                                    app:cornerRadius="10dp" />
+                            </LinearLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnDotsStart"
+                                android:layout_width="match_parent"
+                                android:layout_height="46dp"
+                                android:layout_marginTop="14dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:text="Bắt đầu chơi"
+                                android:textAllCaps="false"
+                                android:textSize="14sp"
+                                android:textStyle="bold"
+                                app:backgroundTint="@color/accent"
+                                app:cornerRadius="12dp" />
+                        </LinearLayout>
+
+                        <!-- BEST RECORDS PER DIFFICULTY/MODE -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_card"
+                            android:orientation="vertical"
+                            android:padding="14dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Kỷ lục cá nhân (PB)"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:orientation="horizontal"
+                                android:weightSum="3">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="Độ khó"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="11.5sp" />
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="end"
+                                    android:text="20 điểm"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="11.5sp" />
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="end"
+                                    android:text="30 giây"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="11.5sp" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:orientation="horizontal"
+                                android:weightSum="3">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="Dễ"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvDotsPb20Easy"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="end"
+                                    android:text="--"
+                                    android:textColor="@color/accent"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvDotsPb30Easy"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="end"
+                                    android:text="--"
+                                    android:textColor="@color/accent_cyan"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="5dp"
+                                android:orientation="horizontal"
+                                android:weightSum="3">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="Vừa"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvDotsPb20Med"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="end"
+                                    android:text="--"
+                                    android:textColor="@color/accent"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvDotsPb30Med"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="end"
+                                    android:text="--"
+                                    android:textColor="@color/accent_cyan"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="5dp"
+                                android:orientation="horizontal"
+                                android:weightSum="3">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="Khó"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvDotsPb20Hard"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="end"
+                                    android:text="--"
+                                    android:textColor="@color/accent"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvDotsPb30Hard"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="end"
+                                    android:text="--"
+                                    android:textColor="@color/accent_cyan"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- TOP 5 RECENT RESULTS -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_card"
+                            android:orientation="vertical"
+                            android:padding="14dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Top 5 gần nhất"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvDotsRecentList"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:lineSpacingExtra="5dp"
+                                android:text="Chưa có lượt chơi nào"
+                                android:textColor="@color/text_primary"
+                                android:textSize="12.5sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/layoutF1Classic"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -4955,6 +5407,7 @@
                             android:textColor="@color/accent"
                             android:textSize="20sp"
                             android:textStyle="bold" />
+                    </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
 

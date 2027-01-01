@@ -721,6 +721,22 @@ object LangManager {
         "Điểm chết • Cảm ứng" to "Pixels • Touch",
         "Bắt điểm" to "Dot Tap",
         "5 đèn + Bíp" to "5 Lights",
-        "Âm thanh riêng" to "Custom Audio"
+        "Âm thanh riêng" to "Custom Audio",
+        "Màn hình" to "Screen",
+        "5 đèn" to "5 Lights",
+        "Âm thanh" to "Audio",
+        "Thành tích vừa chơi" to "Last Run",
+        "Kỷ lục mới!" to "New PB!",
+        "Độ khó" to "Difficulty",
+        "Dễ" to "Easy",
+        "Vừa" to "Med",
+        "Khó" to "Hard",
+        "Chế độ" to "Mode",
+        "20 điểm" to "20 Dots",
+        "30 giây" to "30 Secs",
+        "Bắt đầu chơi" to "Start",
+        "Kỷ lục cá nhân (PB)" to "Personal Bests (PB)",
+        "Top 5 gần nhất" to "Top 5 Recent",
+        "Chưa có lượt chơi nào" to "No runs yet"
     )
 }

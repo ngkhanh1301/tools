@@ -322,6 +322,28 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var btnF1SrcLights: MaterialButton
     private lateinit var btnF1SrcAudio: MaterialButton
     private lateinit var btnF1SrcDots: MaterialButton
+    private lateinit var layoutF1Classic: LinearLayout
+    private lateinit var cardF1DotsMenu: LinearLayout
+    private lateinit var cardF1DotsLast: LinearLayout
+    private lateinit var tvDotsLastBadge: TextView
+    private lateinit var tvDotsLastMain: TextView
+    private lateinit var tvDotsLastMeta: TextView
+    private lateinit var btnDotsDiffEasy: MaterialButton
+    private lateinit var btnDotsDiffMed: MaterialButton
+    private lateinit var btnDotsDiffHard: MaterialButton
+    private lateinit var tvDotsDiffDesc: TextView
+    private lateinit var btnDotsMode20: MaterialButton
+    private lateinit var btnDotsMode30: MaterialButton
+    private lateinit var btnDotsStart: MaterialButton
+    private lateinit var tvDotsPb20Easy: TextView
+    private lateinit var tvDotsPb20Med: TextView
+    private lateinit var tvDotsPb20Hard: TextView
+    private lateinit var tvDotsPb30Easy: TextView
+    private lateinit var tvDotsPb30Med: TextView
+    private lateinit var tvDotsPb30Hard: TextView
+    private lateinit var tvDotsRecentList: TextView
+    private var dotsDiff = 1
+    private var dotsTimed = false
     private lateinit var btnF1TrigTap: MaterialButton
     private lateinit var btnF1TrigHold: MaterialButton
     private lateinit var cardF1CustomAudio: LinearLayout
@@ -679,6 +701,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         super.onResume()
         registerSensorsForActiveTab()
         if (currentTab == 15) updateDeviceInfoPanel()
+        if (f1SourceMode == 2) refreshReflexDotsMenu()
     }
 
     override fun onDestroy() {
@@ -908,6 +931,28 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         btnF1SrcLights = findViewById(R.id.btnF1SrcLights)
         btnF1SrcAudio = findViewById(R.id.btnF1SrcAudio)
         btnF1SrcDots = findViewById(R.id.btnF1SrcDots)
+        layoutF1Classic = findViewById(R.id.layoutF1Classic)
+        cardF1DotsMenu = findViewById(R.id.cardF1DotsMenu)
+        cardF1DotsLast = findViewById(R.id.cardF1DotsLast)
+        tvDotsLastBadge = findViewById(R.id.tvDotsLastBadge)
+        tvDotsLastMain = findViewById(R.id.tvDotsLastMain)
+        tvDotsLastMeta = findViewById(R.id.tvDotsLastMeta)
+        btnDotsDiffEasy = findViewById(R.id.btnDotsDiffEasy)
+        btnDotsDiffMed = findViewById(R.id.btnDotsDiffMed)
+        btnDotsDiffHard = findViewById(R.id.btnDotsDiffHard)
+        tvDotsDiffDesc = findViewById(R.id.tvDotsDiffDesc)
+        btnDotsMode20 = findViewById(R.id.btnDotsMode20)
+        btnDotsMode30 = findViewById(R.id.btnDotsMode30)
+        btnDotsStart = findViewById(R.id.btnDotsStart)
+        tvDotsPb20Easy = findViewById(R.id.tvDotsPb20Easy)
+        tvDotsPb20Med = findViewById(R.id.tvDotsPb20Med)
+        tvDotsPb20Hard = findViewById(R.id.tvDotsPb20Hard)
+        tvDotsPb30Easy = findViewById(R.id.tvDotsPb30Easy)
+        tvDotsPb30Med = findViewById(R.id.tvDotsPb30Med)
+        tvDotsPb30Hard = findViewById(R.id.tvDotsPb30Hard)
+        tvDotsRecentList = findViewById(R.id.tvDotsRecentList)
+        dotsDiff = prefs.getInt("reflex_dots_diff", 1)
+        dotsTimed = prefs.getBoolean("reflex_dots_timed", false)
         btnF1TrigTap = findViewById(R.id.btnF1TrigTap)
         btnF1TrigHold = findViewById(R.id.btnF1TrigHold)
         cardF1CustomAudio = findViewById(R.id.cardF1CustomAudio)
@@ -1579,23 +1624,51 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             cancelF1Sequence()
             stopF1Recording()
             stopF1MediaPlayer()
+            layoutF1Classic.visibility = View.VISIBLE
             cardF1CustomAudio.visibility = View.GONE
+            cardF1DotsMenu.visibility = View.GONE
             btnF1SrcLights.setBackgroundColor(ContextCompat.getColor(this, R.color.accent))
             btnF1SrcAudio.setBackgroundColor(ContextCompat.getColor(this, R.color.btn_secondary))
+            btnF1SrcDots.setBackgroundColor(ContextCompat.getColor(this, R.color.btn_secondary))
             updateF1IdleHint()
         }
         btnF1SrcAudio.setOnClickListener {
             buzzClick(true)
             f1SourceMode = 1
             cancelF1Sequence()
+            layoutF1Classic.visibility = View.VISIBLE
             cardF1CustomAudio.visibility = View.VISIBLE
+            cardF1DotsMenu.visibility = View.GONE
             btnF1SrcLights.setBackgroundColor(ContextCompat.getColor(this, R.color.btn_secondary))
             btnF1SrcAudio.setBackgroundColor(ContextCompat.getColor(this, R.color.accent))
+            btnF1SrcDots.setBackgroundColor(ContextCompat.getColor(this, R.color.btn_secondary))
             updateF1IdleHint()
         }
         btnF1SrcDots.setOnClickListener {
             buzzClick(true)
-            showReflexDotsDialog()
+            f1SourceMode = 2
+            cancelF1Sequence()
+            stopF1Recording()
+            stopF1MediaPlayer()
+            layoutF1Classic.visibility = View.GONE
+            cardF1DotsMenu.visibility = View.VISIBLE
+            btnF1SrcLights.setBackgroundColor(ContextCompat.getColor(this, R.color.btn_secondary))
+            btnF1SrcAudio.setBackgroundColor(ContextCompat.getColor(this, R.color.btn_secondary))
+            btnF1SrcDots.setBackgroundColor(ContextCompat.getColor(this, R.color.accent))
+            refreshReflexDotsMenu()
+        }
+        btnDotsDiffEasy.setOnClickListener { buzzClick(true); dotsDiff = 0; prefs.edit().putInt("reflex_dots_diff", 0).apply(); refreshReflexDotsMenu() }
+        btnDotsDiffMed.setOnClickListener { buzzClick(true); dotsDiff = 1; prefs.edit().putInt("reflex_dots_diff", 1).apply(); refreshReflexDotsMenu() }
+        btnDotsDiffHard.setOnClickListener { buzzClick(true); dotsDiff = 2; prefs.edit().putInt("reflex_dots_diff", 2).apply(); refreshReflexDotsMenu() }
+        btnDotsMode20.setOnClickListener { buzzClick(true); dotsTimed = false; prefs.edit().putBoolean("reflex_dots_timed", false).apply(); refreshReflexDotsMenu() }
+        btnDotsMode30.setOnClickListener { buzzClick(true); dotsTimed = true; prefs.edit().putBoolean("reflex_dots_timed", true).apply(); refreshReflexDotsMenu() }
+        btnDotsStart.setOnClickListener {
+            buzzClick(true)
+            startActivity(
+                Intent(this, ReflexDotsActivity::class.java)
+                    .putExtra("difficulty", dotsDiff)
+                    .putExtra("mode_timed", dotsTimed)
+            )
         }
         btnF1TrigTap.setOnClickListener {
             buzzClick(true)
@@ -4070,91 +4143,97 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         dlg.show()
     }
 
-    private fun showReflexDotsDialog() {
+    private fun refreshReflexDotsMenu() {
         val isEn = LangManager.isEnglish
-        val difficulties = if (isEn) {
-            arrayOf("Easy (large dot, no limit)", "Medium (normal dot, 1.1s limit)", "Hard (small dot, 0.7s limit)")
-        } else {
-            arrayOf("Dễ (chấm lớn, không giới hạn)", "Vừa (chấm vừa, giới hạn 1,1 giây)", "Khó (chấm nhỏ, giới hạn 0,7 giây)")
-        }
-        val modes = if (isEn) {
-            arrayOf("20 Dots (avg ms)", "30 Seconds (score)")
-        } else {
-            arrayOf("20 điểm (đo TB ms)", "30 giây (đếm điểm)")
-        }
-        var selectedDiff = prefs.getInt("reflex_dots_diff", 1)
-        var selectedTimed = prefs.getBoolean("reflex_dots_timed", false)
+        val accentColor = ContextCompat.getColor(this, R.color.accent)
+        val secColor = ContextCompat.getColor(this, R.color.btn_secondary)
 
-        val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            val pad = (18 * resources.displayMetrics.density).toInt()
-            setPadding(pad, pad / 2, pad, 0)
+        btnDotsDiffEasy.setBackgroundColor(if (dotsDiff == 0) accentColor else secColor)
+        btnDotsDiffMed.setBackgroundColor(if (dotsDiff == 1) accentColor else secColor)
+        btnDotsDiffHard.setBackgroundColor(if (dotsDiff == 2) accentColor else secColor)
+        btnDotsMode20.setBackgroundColor(if (!dotsTimed) accentColor else secColor)
+        btnDotsMode30.setBackgroundColor(if (dotsTimed) accentColor else secColor)
+
+        tvDotsDiffDesc.text = when (dotsDiff) {
+            0 -> if (isEn) "Large dot • no time limit per dot" else "Chấm lớn • không giới hạn mỗi chấm"
+            2 -> if (isEn) "Small dot • 0.7s limit per dot" else "Chấm nhỏ • giới hạn 0,7 giây mỗi chấm"
+            else -> if (isEn) "Normal dot • 1.1s limit per dot" else "Chấm vừa • giới hạn 1,1 giây mỗi chấm"
         }
 
-        val tvDiffLabel = TextView(this).apply {
-            text = if (isEn) "Difficulty" else "Độ khó"
-            textSize = 13f
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
-        }
-        container.addView(tvDiffLabel)
-
-        val rgDiff = android.widget.RadioGroup(this).apply {
-            orientation = android.widget.RadioGroup.VERTICAL
-        }
-        val diffButtons = difficulties.mapIndexed { idx, label ->
-            android.widget.RadioButton(this).apply {
-                id = View.generateViewId()
-                text = label
-                textSize = 14f
-                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
-                isChecked = (idx == selectedDiff)
-            }.also { rgDiff.addView(it) }
-        }
-        rgDiff.setOnCheckedChangeListener { _, checkedId ->
-            selectedDiff = diffButtons.indexOfFirst { it.id == checkedId }.coerceAtLeast(0)
-        }
-        container.addView(rgDiff)
-
-        val tvModeLabel = TextView(this).apply {
-            text = if (isEn) "Mode" else "Chế độ"
-            textSize = 13f
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
-            setPadding(0, (12 * resources.displayMetrics.density).toInt(), 0, 0)
-        }
-        container.addView(tvModeLabel)
-
-        val rgMode = android.widget.RadioGroup(this).apply {
-            orientation = android.widget.RadioGroup.VERTICAL
-        }
-        val modeButtons = modes.mapIndexed { idx, label ->
-            android.widget.RadioButton(this).apply {
-                id = View.generateViewId()
-                text = label
-                textSize = 14f
-                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
-                isChecked = ((idx == 1) == selectedTimed)
-            }.also { rgMode.addView(it) }
-        }
-        rgMode.setOnCheckedChangeListener { _, checkedId ->
-            selectedTimed = (modeButtons.indexOfFirst { it.id == checkedId } == 1)
-        }
-        container.addView(rgMode)
-
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(if (isEn) "Dot Tap Reflex" else "Phản xạ bắt điểm")
-            .setView(container)
-            .setPositiveButton(if (isEn) "Play" else "Bắt đầu chơi") { _, _ ->
-                prefs.edit()
-                    .putInt("reflex_dots_diff", selectedDiff)
-                    .putBoolean("reflex_dots_timed", selectedTimed)
-                    .apply()
-                startActivity(
-                    Intent(this, ReflexDotsActivity::class.java)
-                        .putExtra("difficulty", selectedDiff)
-                        .putExtra("mode_timed", selectedTimed)
-                )
+        // Last run summary banner
+        if (prefs.getBoolean("reflex_dots_last_has", false)) {
+            val ld = prefs.getInt("reflex_dots_last_diff", 1)
+            val lt = prefs.getBoolean("reflex_dots_last_timed", false)
+            val lHits = prefs.getInt("reflex_dots_last_hits", 0)
+            val lMiss = prefs.getInt("reflex_dots_last_misses", 0)
+            val lAvg = prefs.getInt("reflex_dots_last_avg", 0)
+            val lFast = prefs.getInt("reflex_dots_last_fastest", 0)
+            val lRec = prefs.getBoolean("reflex_dots_last_record", false)
+            val diffName = when (ld) {
+                0 -> if (isEn) "Easy" else "Dễ"
+                2 -> if (isEn) "Hard" else "Khó"
+                else -> if (isEn) "Med" else "Vừa"
             }
-            .setNegativeButton(if (isEn) "Cancel" else "Hủy", null)
-            .show()
+            val modeName = if (lt) (if (isEn) "30s" else "30 giây") else (if (isEn) "20 Dots" else "20 điểm")
+            tvDotsLastMain.text = if (lt) {
+                if (isEn) "$lHits hits" else "$lHits điểm"
+            } else {
+                if (lAvg > 0) "${lAvg} ms" else "--"
+            }
+            tvDotsLastMeta.text = if (isEn) {
+                "$diffName • $modeName • Fastest: ${lFast}ms • Miss: $lMiss"
+            } else {
+                "$diffName • $modeName • Nhanh nhất: ${lFast}ms • Hụt: $lMiss"
+            }
+            tvDotsLastBadge.visibility = if (lRec) View.VISIBLE else View.GONE
+            cardF1DotsLast.visibility = View.VISIBLE
+        } else {
+            cardF1DotsLast.visibility = View.GONE
+        }
+
+        // PB table across all 3 difficulties × 2 modes
+        fun fmt20(d: Int): String {
+            val v = prefs.getInt("reflex_dots_best_c_$d", 0)
+            return if (v in 1 until 99999) "${v} ms" else "--"
+        }
+        fun fmt30(d: Int): String {
+            val v = prefs.getInt("reflex_dots_best_t_$d", 0)
+            return if (v > 0) (if (isEn) "$v hits" else "$v điểm") else "--"
+        }
+        tvDotsPb20Easy.text = fmt20(0)
+        tvDotsPb20Med.text = fmt20(1)
+        tvDotsPb20Hard.text = fmt20(2)
+        tvDotsPb30Easy.text = fmt30(0)
+        tvDotsPb30Med.text = fmt30(1)
+        tvDotsPb30Hard.text = fmt30(2)
+
+        // Top 5 recent history
+        val raw = prefs.getString("reflex_dots_recent", "") ?: ""
+        val items = if (raw.isBlank()) emptyList() else raw.split(";").filter { it.isNotBlank() }.take(5)
+        if (items.isEmpty()) {
+            tvDotsRecentList.text = if (isEn) "No runs yet" else "Chưa có lượt chơi nào"
+        } else {
+            val lines = items.mapIndexed { idx, s ->
+                val p = s.split("|")
+                val d = p.getOrNull(0)?.toIntOrNull() ?: 1
+                val t = (p.getOrNull(1)?.toIntOrNull() ?: 0) == 1
+                val hits = p.getOrNull(2)?.toIntOrNull() ?: 0
+                val misses = p.getOrNull(3)?.toIntOrNull() ?: 0
+                val avg = p.getOrNull(4)?.toIntOrNull() ?: 0
+                val isRec = (p.getOrNull(6)?.toIntOrNull() ?: 0) == 1
+                val dLabel = when (d) {
+                    0 -> if (isEn) "Easy" else "Dễ"
+                    2 -> if (isEn) "Hard" else "Khó"
+                    else -> if (isEn) "Med" else "Vừa"
+                }
+                val mLabel = if (t) (if (isEn) "30s" else "30g") else (if (isEn) "20d" else "20đ")
+                val res = if (t) (if (isEn) "$hits hits" else "$hits điểm") else (if (avg > 0) "${avg}ms" else "--")
+                val star = if (isRec) " ★" else ""
+                if (isEn) "#${idx + 1}  $dLabel ($mLabel)  •  $res  •  Miss $misses$star"
+                else "#${idx + 1}  $dLabel ($mLabel)  •  $res  •  Hụt $misses$star"
+            }
+            tvDotsRecentList.text = lines.joinToString("
+")
+        }
     }
 }
