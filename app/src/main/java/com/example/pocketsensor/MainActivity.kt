@@ -4232,8 +4232,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 if (isEn) "#${idx + 1}  $dLabel ($mLabel)  •  $res  •  Miss $misses$star"
                 else "#${idx + 1}  $dLabel ($mLabel)  •  $res  •  Hụt $misses$star"
             }
-            tvDotsRecentList.text = lines.joinToString("
-")
+            tvDotsRecentList.text = lines.joinToString("\n")
         }
     }
 }
