@@ -536,7 +536,6 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private var selectedLedColor = Color.parseColor("#10B981")
 
     private var isDarkMode = true
-    private var isGoldTheme = false
     private var savedHomeScrollY = 0
     private var currentTab = -1
 
@@ -772,9 +771,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         btnHomeBack = findViewById(R.id.btnHomeBack)
         tvHeaderTitle = findViewById(R.id.tvHeaderTitle)
         tvPremiumBadge = findViewById(R.id.tvPremiumBadge)
-        isGoldTheme = prefs.getBoolean("kt_premium_unlocked", false) && prefs.getBoolean("kt_gold_theme", false)
         updatePremiumBadge(isHome = true)
-        applyAccentThemeToHome()
         tvHeaderTitle.setOnClickListener {
             if (currentTab != -1) return@setOnClickListener
             val now = System.currentTimeMillis()
@@ -4158,27 +4155,6 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             btnLangToggle.performClick()
         }
 
-        if (prefs.getBoolean("kt_premium_unlocked", false)) {
-            addOption(
-                title = if (en) "Accent Color" else "Màu sắc",
-                subtitle = if (isGoldTheme) {
-                    if (en) "Gold Premium — tap for Default Green" else "Vàng Premium — nhấn về Xanh mặc định"
-                } else {
-                    if (en) "Default Green — tap for Gold Premium" else "Xanh mặc định — nhấn sang Vàng Premium"
-                },
-                accentHex = if (isGoldTheme) "#D4AF37" else "#10B981"
-            ) {
-                if (panelHome.visibility == View.VISIBLE) {
-                    savedHomeScrollY = mainScrollView.scrollY
-                }
-                isGoldTheme = !isGoldTheme
-                prefs.edit().putBoolean("kt_gold_theme", isGoldTheme).apply()
-                recreate()
-                @Suppress("DEPRECATION")
-                overridePendingTransition(0, 0)
-            }
-        }
-
         addOption(
             title = if (en) "Device Info" else "Thông tin máy",
             subtitle = if (en) "Hardware • Sensors" else "Phần cứng • Cảm biến",
@@ -4192,7 +4168,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private fun refreshReflexDotsMenu() {
         val isEn = LangManager.isEnglish
-        val accentColor = activeAccentColor()
+        val accentColor = ContextCompat.getColor(this, R.color.accent)
         val secColor = ContextCompat.getColor(this, R.color.btn_secondary)
 
         btnDotsDiffEasy.setBackgroundColor(if (dotsDiff == 0) accentColor else secColor)
@@ -4304,52 +4280,6 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 tvPremiumBadge.invalidate()
             }
         }
-    }
-
-    private fun activeAccentColor(): Int {
-        return if (isGoldTheme) {
-            Color.parseColor(if (isDarkMode) "#F59E0B" else "#B8860B")
-        } else {
-            ContextCompat.getColor(this, R.color.accent)
-        }
-    }
-
-    private fun applyAccentThemeToHome() {
-        if (!isGoldTheme) return
-        val dp = resources.displayMetrics.density
-        val cardBg = ContextCompat.getColor(this, R.color.card_bg)
-        val goldStroke = Color.parseColor(if (isDarkMode) "#80F59E0B" else "#73D4AF37")
-        val goldStrokePx = (1.0f * dp).toInt().coerceAtLeast(1)
-        val homeCardIds = listOf(
-            R.id.cardRuler, R.id.cardProtractor, R.id.cardLevel, R.id.cardScrew, R.id.cardCompass, R.id.cardSpeed,
-            R.id.cardNoise, R.id.cardLight, R.id.cardVibration, R.id.cardBarometer, R.id.cardBattery, R.id.cardScreenTest, R.id.cardColorPicker,
-            R.id.cardTorch, R.id.cardSpeaker, R.id.cardLed,
-            R.id.cardTimer, R.id.cardRandom, R.id.cardCounter, R.id.cardMetronome,
-            R.id.cardPhysics, R.id.cardElectricity, R.id.cardMechanics
-        )
-        homeCardIds.forEach { id ->
-            findViewById<View>(id)?.background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-                cornerRadius = 18f * dp
-                setColor(cardBg)
-                setStroke(goldStrokePx, goldStroke)
-            }
-        }
-        // Recursively recolor EVERY primary MaterialButton using default @color/accent to Gold Premium
-        val defaultAccent = ContextCompat.getColor(this, R.color.accent)
-        val goldAccent = activeAccentColor()
-        val goldTint = android.content.res.ColorStateList.valueOf(goldAccent)
-        fun walk(v: View) {
-            if (v is MaterialButton) {
-                val cur = v.backgroundTintList?.defaultColor
-                if (cur == defaultAccent) {
-                    v.backgroundTintList = goldTint
-                }
-            } else if (v is android.view.ViewGroup) {
-                for (i in 0 until v.childCount) walk(v.getChildAt(i))
-            }
-        }
-        walk(findViewById(R.id.rootContainer))
     }
 
     private fun makeCenteredGoldStarBadge(sizeDp: Int, iconDp: Int): android.widget.FrameLayout {
@@ -4550,22 +4480,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             textSize = 13.5f
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
             gravity = android.view.Gravity.CENTER
-            setPadding(0, (2 * dp).toInt(), 0, (6 * dp).toInt())
+            setPadding(0, (2 * dp).toInt(), 0, (18 * dp).toInt())
         }
         card.addView(tvSig)
-
-        val tvTip = TextView(this).apply {
-            text = if (isEn) {
-                "Tip: Unlock Gold Accent Color in Settings!"
-            } else {
-                "Mẹo: Đã mở khóa màu Vàng Premium trong Cài đặt!"
-            }
-            textSize = 11.5f
-            setTextColor(Color.parseColor(if (isDarkMode) "#F59E0B" else "#B8860B"))
-            gravity = android.view.Gravity.CENTER
-            setPadding(0, (2 * dp).toInt(), 0, (16 * dp).toInt())
-        }
-        card.addView(tvTip)
 
         val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
             .setView(card)

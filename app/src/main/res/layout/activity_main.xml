@@ -63,7 +63,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom"
                     android:layout_marginStart="7dp"
-                    android:paddingBottom="3dp"
+                    android:paddingBottom="5dp"
                     android:letterSpacing="0.09"
                     android:text="PREMIUM"
                     android:textColor="#D4AF37"
