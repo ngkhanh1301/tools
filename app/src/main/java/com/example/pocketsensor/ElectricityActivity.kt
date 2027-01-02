@@ -38,7 +38,8 @@ class ElectricityActivity : AppCompatActivity() {
     private lateinit var tvSelectedTitle: TextView
     private lateinit var selectedParams: LinearLayout
 
-    private var currentCalcMode = 0 // 0=Ohm, 1=Wire, 2=Comb, 3=Source
+    private var currentCalcMode = 0
+    private var currentMainTab = 0 // 0=Ohm, 1=Wire, 2=Comb, 3=Source
     private val accentViolet = Color.parseColor("#10B981")
 
     private fun en() = LangManager.isEnglish
@@ -72,10 +73,25 @@ class ElectricityActivity : AppCompatActivity() {
         setupCircuitTab()
         setupCalcTab()
         setupMagnetTab()
-        switchTab(0)
+        val snap = PhysicsStateCache.electricity
+        if (snap != null) {
+            circuitBoard.components.clear()
+            circuitBoard.components.addAll(snap.circuitComps.map { it.copy() })
+            circuitBoard.solveAndNotify()
+            circuitBoard.invalidate()
+            magnetView.elements.clear()
+            magnetView.elements.addAll(snap.magnetElems.map { it.copy() })
+            magnetView.notifyMetrics()
+            magnetView.invalidate()
+            currentCalcMode = snap.calcMode
+            switchTab(snap.tabIdx)
+        } else {
+            switchTab(0)
+        }
     }
 
     private fun switchTab(idx: Int) {
+        currentMainTab = idx
         panelCircuit.visibility = if (idx == 0) View.VISIBLE else View.GONE
         panelCalc.visibility = if (idx == 1) View.VISIBLE else View.GONE
         panelMagnet.visibility = if (idx == 2) View.VISIBLE else View.GONE
@@ -733,5 +749,15 @@ class ElectricityActivity : AppCompatActivity() {
 
         buildMagEditor(magnetView.getSelected())
         magnetView.notifyMetrics()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        PhysicsStateCache.electricity = PhysicsStateCache.ElectricitySnapshot(
+            tabIdx = currentMainTab,
+            calcMode = currentCalcMode,
+            circuitComps = circuitBoard.components.map { it.copy() },
+            magnetElems = magnetView.elements.map { it.copy() }
+        )
     }
 }

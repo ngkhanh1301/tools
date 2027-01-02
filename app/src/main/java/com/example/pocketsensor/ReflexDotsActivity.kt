@@ -254,7 +254,7 @@ class ReflexDotsActivity : AppCompatActivity() {
         val key = "reflex_dots_best_${if (modeTimed) "t" else "c"}_$difficulty"
         val prevBest = prefs.getInt(key, if (modeTimed) 0 else 99999)
 
-        val isRecord = if (modeTimed) hits > prevBest else (avg in 1 until prevBest)
+        val isRecord = (misses == 0) && if (modeTimed) hits > prevBest else (avg in 1 until prevBest)
         val edit = prefs.edit()
         if (isRecord) edit.putInt(key, if (modeTimed) hits else avg)
 

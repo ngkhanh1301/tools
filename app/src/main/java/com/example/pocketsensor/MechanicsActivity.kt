@@ -80,7 +80,13 @@ class MechanicsActivity : AppCompatActivity() {
         }
 
         LangManager.applyToView(findViewById(android.R.id.content))
-        switchTab(0)
+        val mSnap = PhysicsStateCache.mechanics
+        if (mSnap != null) {
+            mechView.simSpeed = mSnap.simSpeed
+            switchTab(mSnap.tabIdx)
+        } else {
+            switchTab(0)
+        }
     }
 
     private fun updateRunButtonLabel() {
@@ -480,5 +486,13 @@ class MechanicsActivity : AppCompatActivity() {
         ) {
             mechView.simSpeed = it
         }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        PhysicsStateCache.mechanics = PhysicsStateCache.MechanicsSnapshot(
+            tabIdx = currentTab,
+            simSpeed = mechView.simSpeed
+        )
     }
 }

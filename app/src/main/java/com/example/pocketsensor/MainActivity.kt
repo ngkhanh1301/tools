@@ -106,6 +106,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     // UI Header & Tabs
     private lateinit var tvHeaderTitle: TextView
+    private lateinit var tvPremiumBadge: TextView
+    private var titleTapCount = 0
+    private var lastTitleTapMs = 0L
     private lateinit var mainScrollView: ScrollView
     private lateinit var btnThemeToggle: MaterialButton
     private lateinit var btnLangToggle: MaterialButton
@@ -767,6 +770,19 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         panelHome = findViewById(R.id.panelHome)
         btnHomeBack = findViewById(R.id.btnHomeBack)
         tvHeaderTitle = findViewById(R.id.tvHeaderTitle)
+        tvPremiumBadge = findViewById(R.id.tvPremiumBadge)
+        updatePremiumBadge(isHome = true)
+        tvHeaderTitle.setOnClickListener {
+            if (currentTab != -1) return@setOnClickListener
+            val now = System.currentTimeMillis()
+            titleTapCount = if (now - lastTitleTapMs <= 1500L) titleTapCount + 1 else 1
+            lastTitleTapMs = now
+            if (titleTapCount >= 5) {
+                titleTapCount = 0
+                buzzClick(light = false)
+                showSecretQuestionDialog()
+            }
+        }
         tvHeaderSubtitle = findViewById(R.id.tvHeaderSubtitle)
         protractorView = findViewById(R.id.protractorView)
         tvProtHint = findViewById(R.id.tvProtHint)
@@ -1859,6 +1875,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         panelHome.visibility = View.VISIBLE
         btnHomeBack.visibility = View.GONE
         tvHeaderTitle.text = "Tools"
+        updatePremiumBadge(isHome = true)
         tvHeaderSubtitle.visibility = View.GONE
         mainScrollView.post {
             mainScrollView.scrollTo(0, savedHomeScrollY)
@@ -1891,6 +1908,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             panel.visibility = if (i == index) View.VISIBLE else View.GONE
         }
 
+        updatePremiumBadge(isHome = false)
         tvHeaderTitle.text = LangManager.tr(when (index) {
             0 -> "Cân bằng"
             1 -> "La bàn"
@@ -4180,10 +4198,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             } else {
                 if (lAvg > 0) "${lAvg} ms" else "--"
             }
+            val missNote = if (lMiss > 0) {
+                if (isEn) " (no PB)" else " (không tính PB)"
+            } else ""
             tvDotsLastMeta.text = if (isEn) {
-                "$diffName • $modeName • Fastest: ${lFast}ms • Miss: $lMiss"
+                "$diffName • $modeName • Fastest: ${lFast}ms • Miss: $lMiss$missNote"
             } else {
-                "$diffName • $modeName • Nhanh nhất: ${lFast}ms • Hụt: $lMiss"
+                "$diffName • $modeName • Nhanh nhất: ${lFast}ms • Hụt: $lMiss$missNote"
             }
             tvDotsLastBadge.visibility = if (lRec) View.VISIBLE else View.GONE
             cardF1DotsLast.visibility = View.VISIBLE
@@ -4234,5 +4255,230 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             }
             tvDotsRecentList.text = lines.joinToString("\n")
         }
+    }
+
+    private fun updatePremiumBadge(isHome: Boolean) {
+        val unlocked = prefs.getBoolean("kt_premium_unlocked", false)
+        tvPremiumBadge.visibility = if (isHome && unlocked) View.VISIBLE else View.GONE
+    }
+
+    private fun showSecretQuestionDialog() {
+        val isEn = LangManager.isEnglish
+        val dp = resources.displayMetrics.density
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER_HORIZONTAL
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_card)
+            setPadding((22 * dp).toInt(), (22 * dp).toInt(), (22 * dp).toInt(), (20 * dp).toInt())
+        }
+
+        val tvBadge = TextView(this).apply {
+            text = "★"
+            textSize = 26f
+            setTextColor(android.graphics.Color.parseColor("#3B2300"))
+            gravity = android.view.Gravity.CENTER
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_badge_premium)
+            layoutParams = LinearLayout.LayoutParams((52 * dp).toInt(), (52 * dp).toInt())
+        }
+        card.addView(tvBadge)
+
+        val tvTitle = TextView(this).apply {
+            text = if (isEn) "Secret Question" else "Câu hỏi bí mật"
+            textSize = 18f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, (14 * dp).toInt(), 0, (6 * dp).toInt())
+        }
+        card.addView(tvTitle)
+
+        val tvQuestion = TextView(this).apply {
+            text = if (isEn) "Is Khanh Tuong handsome?" else "Khánh Tường có đẹp trai không?"
+            textSize = 15.5f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, (2 * dp).toInt(), 0, (6 * dp).toInt())
+        }
+        card.addView(tvQuestion)
+
+        val tvHint = TextView(this).apply {
+            text = ""
+            textSize = 12.5f
+            setTextColor(android.graphics.Color.parseColor("#F59E0B"))
+            gravity = android.view.Gravity.CENTER
+            visibility = View.GONE
+            setPadding(0, (2 * dp).toInt(), 0, (10 * dp).toInt())
+        }
+        card.addView(tvHint)
+
+        val btnRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            weightSum = 2f
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = (14 * dp).toInt()
+            }
+        }
+
+        var noTurnedToYes = false
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setView(card)
+            .setCancelable(true)
+            .create()
+
+        val acceptAction = {
+            buzzClick(light = false)
+            prefs.edit().putBoolean("kt_premium_unlocked", true).apply()
+            updatePremiumBadge(isHome = (currentTab == -1))
+            dialog.dismiss()
+            showPremiumThankYouDialog()
+        }
+
+        val btnYes = MaterialButton(this).apply {
+            text = if (isEn) "Yes" else "Có"
+            isAllCaps = false
+            textSize = 14f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(android.graphics.Color.WHITE)
+            backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#10B981"))
+            cornerRadius = (12 * dp).toInt()
+            insetTop = 0
+            insetBottom = 0
+            layoutParams = LinearLayout.LayoutParams(0, (44 * dp).toInt(), 1f).apply {
+                marginEnd = (6 * dp).toInt()
+            }
+            setOnClickListener { acceptAction() }
+        }
+
+        val btnNo = MaterialButton(this).apply {
+            text = if (isEn) "No" else "Không"
+            isAllCaps = false
+            textSize = 14f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(
+                ContextCompat.getColor(this@MainActivity, R.color.btn_secondary)
+            )
+            cornerRadius = (12 * dp).toInt()
+            insetTop = 0
+            insetBottom = 0
+            layoutParams = LinearLayout.LayoutParams(0, (44 * dp).toInt(), 1f).apply {
+                marginStart = (6 * dp).toInt()
+            }
+        }
+        btnNo.setOnClickListener {
+            if (!noTurnedToYes) {
+                noTurnedToYes = true
+                buzzClick(light = true)
+                btnNo.text = if (isEn) "Yes" else "Có"
+                btnNo.setTextColor(android.graphics.Color.WHITE)
+                btnNo.setTypeface(null, android.graphics.Typeface.BOLD)
+                btnNo.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                    android.graphics.Color.parseColor("#10B981")
+                )
+                tvHint.text = if (isEn) {
+                    "Oops, the No button switched itself to Yes! 😎"
+                } else {
+                    "Ủa nút Không tự biến thành Có mất rồi! 😎"
+                }
+                tvHint.visibility = View.VISIBLE
+            } else {
+                acceptAction()
+            }
+        }
+
+        btnRow.addView(btnYes)
+        btnRow.addView(btnNo)
+        card.addView(btnRow)
+
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        dialog.show()
+    }
+
+
+    private fun showPremiumThankYouDialog() {
+        val isEn = LangManager.isEnglish
+        val dp = resources.displayMetrics.density
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER_HORIZONTAL
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_card)
+            setPadding((24 * dp).toInt(), (24 * dp).toInt(), (24 * dp).toInt(), (20 * dp).toInt())
+        }
+
+        val tvIcon = TextView(this).apply {
+            text = "✦"
+            textSize = 28f
+            setTextColor(android.graphics.Color.parseColor("#3B2300"))
+            gravity = android.view.Gravity.CENTER
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_badge_premium)
+            layoutParams = LinearLayout.LayoutParams((58 * dp).toInt(), (58 * dp).toInt())
+        }
+        card.addView(tvIcon)
+
+        val tvPill = TextView(this).apply {
+            text = "PREMIUM UNLOCKED"
+            textSize = 10f
+            letterSpacing = 0.08f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(android.graphics.Color.parseColor("#3B2300"))
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_badge_premium)
+            setPadding((10 * dp).toInt(), (4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt())
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = (14 * dp).toInt()
+            }
+        }
+        card.addView(tvPill)
+
+        val tvTitle = TextView(this).apply {
+            text = if (isEn) "That's right!" else "Chuẩn rồi!"
+            textSize = 20f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, (12 * dp).toInt(), 0, (6 * dp).toInt())
+        }
+        card.addView(tvTitle)
+
+        val tvSig = TextView(this).apply {
+            text = "Made by Khánh Tường • Tools Premium"
+            textSize = 13.5f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, (2 * dp).toInt(), 0, (18 * dp).toInt())
+        }
+        card.addView(tvSig)
+
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setView(card)
+            .setCancelable(true)
+            .create()
+
+        val btnOk = MaterialButton(this).apply {
+            text = if (isEn) "Awesome" else "Tuyệt vời"
+            isAllCaps = false
+            textSize = 14f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(android.graphics.Color.parseColor("#3B2300"))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#F59E0B"))
+            cornerRadius = (12 * dp).toInt()
+            insetTop = 0
+            insetBottom = 0
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (44 * dp).toInt()
+            )
+            setOnClickListener { dialog.dismiss() }
+        }
+        card.addView(btnOk)
+
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        dialog.show()
     }
 }

@@ -54,6 +54,7 @@ class PhysicsActivity : AppCompatActivity() {
     private lateinit var etSolD: EditText
     private lateinit var etSolH: EditText
     private var suppressSeek = false
+    private var currentOpticsTab = 0
 
     private val accentViolet = Color.parseColor("#10B981")
 
@@ -189,6 +190,7 @@ class PhysicsActivity : AppCompatActivity() {
     }
 
     private fun selectTab(idx: Int) {
+        currentOpticsTab = idx
         tabButtons.forEachIndexed { i, btn -> stylePill(btn, i == idx) }
         panels.forEachIndexed { i, p -> p.visibility = if (i == idx) View.VISIBLE else View.GONE }
         opticsView.mode = when (idx) {
@@ -705,5 +707,63 @@ class PhysicsActivity : AppCompatActivity() {
             opticsView.solverObjHeightCm = h
             opticsView.invalidate()
         }
+
+        // Restore last Optics session instantly
+        PhysicsStateCache.optics?.let { snap ->
+            opticsView.elements.clear()
+            opticsView.elements.addAll(snap.elements.map { it.copy() })
+            opticsView.viewScale = snap.viewScale
+            opticsView.viewPanX = snap.viewPanX
+            opticsView.viewPanY = snap.viewPanY
+            opticsView.showPrincipalAxis = snap.showPrincipalAxis
+            opticsView.showGround = snap.showGround
+            opticsView.snapEnabled = snap.snapEnabled
+            opticsView.showFieldOfView = snap.showFieldOfView
+            opticsView.refN1 = snap.refN1
+            opticsView.refN2 = snap.refN2
+            opticsView.refIncidenceDeg = snap.refIncidenceDeg
+            opticsView.refSourceKind = snap.refSourceKind
+            opticsView.refSourceHeight = snap.refSourceHeight
+            opticsView.refDepth = snap.refDepth
+            opticsView.prismApexDeg = snap.prismApexDeg
+            opticsView.prismIor = snap.prismIor
+            opticsView.prismIncidenceDeg = snap.prismIncidenceDeg
+            opticsView.prismDisperse = snap.prismDisperse
+            opticsView.solverType = snap.solverType
+            opticsView.solverFocalCm = snap.solverFocalCm
+            opticsView.solverObjDistCm = snap.solverObjDistCm
+            opticsView.solverObjHeightCm = snap.solverObjHeightCm
+            selectTab(snap.tabIdx)
+            opticsView.invalidate()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        PhysicsStateCache.optics = PhysicsStateCache.OpticsSnapshot(
+            tabIdx = currentOpticsTab,
+            elements = opticsView.elements.map { it.copy() },
+            viewScale = opticsView.viewScale,
+            viewPanX = opticsView.viewPanX,
+            viewPanY = opticsView.viewPanY,
+            showPrincipalAxis = opticsView.showPrincipalAxis,
+            showGround = opticsView.showGround,
+            snapEnabled = opticsView.snapEnabled,
+            showFieldOfView = opticsView.showFieldOfView,
+            refN1 = opticsView.refN1,
+            refN2 = opticsView.refN2,
+            refIncidenceDeg = opticsView.refIncidenceDeg,
+            refSourceKind = opticsView.refSourceKind,
+            refSourceHeight = opticsView.refSourceHeight,
+            refDepth = opticsView.refDepth,
+            prismApexDeg = opticsView.prismApexDeg,
+            prismIor = opticsView.prismIor,
+            prismIncidenceDeg = opticsView.prismIncidenceDeg,
+            prismDisperse = opticsView.prismDisperse,
+            solverType = opticsView.solverType,
+            solverFocalCm = opticsView.solverFocalCm,
+            solverObjDistCm = opticsView.solverObjDistCm,
+            solverObjHeightCm = opticsView.solverObjHeightCm
+        )
     }
 }
