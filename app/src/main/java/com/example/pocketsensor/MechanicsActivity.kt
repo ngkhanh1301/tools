@@ -42,6 +42,7 @@ class MechanicsActivity : AppCompatActivity() {
         LangManager.init(this)
         setContentView(R.layout.activity_mechanics)
 
+        findViewById<View>(R.id.btnSubSettings)?.setOnClickListener { SettingsSheetHelper.show(this) }
         findViewById<MaterialButton>(R.id.btnMechBack).setOnClickListener { finish() }
 
                 mechView = findViewById(R.id.mechanicsView)

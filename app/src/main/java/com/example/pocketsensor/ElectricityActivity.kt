@@ -49,6 +49,7 @@ class ElectricityActivity : AppCompatActivity() {
         LangManager.init(this)
         setContentView(R.layout.activity_electricity)
 
+        findViewById<View>(R.id.btnSubSettings)?.setOnClickListener { SettingsSheetHelper.show(this) }
         findViewById<MaterialButton>(R.id.btnElecBack).setOnClickListener { finish() }
 
                 tabCircuit = findViewById(R.id.tabElecCircuit)

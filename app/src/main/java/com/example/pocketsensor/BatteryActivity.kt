@@ -105,6 +105,21 @@ class BatteryActivity : AppCompatActivity() {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             })
         })
+        header.addView(MaterialButton(this).apply {
+            layoutParams = LinearLayout.LayoutParams((40 * dp).toInt(), (40 * dp).toInt()).apply {
+                marginStart = (8 * dp).toInt()
+            }
+            insetTop = 0; insetBottom = 0; minWidth = 0; minHeight = 0
+            setPadding(0, 0, 0, 0)
+            cornerRadius = (12 * dp).toInt()
+            backgroundTintList = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(this@BatteryActivity, R.color.btn_secondary))
+            setIconResource(R.drawable.ic_settings)
+            iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+            iconPadding = 0
+            iconSize = (20 * dp).toInt()
+            iconTint = android.content.res.ColorStateList.valueOf(priText)
+            setOnClickListener { SettingsSheetHelper.show(this@BatteryActivity) }
+        })
         root.addView(header)
 
         val scroll = ScrollView(this).apply {

@@ -1945,6 +1945,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         mainScrollView.post {
             mainScrollView.scrollTo(0, savedHomeScrollY)
         }
+        animatePanelTransition(panelHome, fromRight = false)
     }
 
     private fun selectTab(index: Int) {
@@ -2010,6 +2011,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         mainScrollView.post {
             mainScrollView.scrollTo(0, 0)
         }
+        panels.getOrNull(index)?.let { animatePanelTransition(it, fromRight = true) }
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
@@ -4662,5 +4664,18 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             else String.format(Locale.US, "Độ cao ~%.0f m • ", loc.altitude)
         } else ""
         tvCompassCoordsHint.text = altPart + (if (isEn) "Tap to copy coordinates" else "Chạm vào ô để sao chép tọa độ")
+    }
+
+    private fun animatePanelTransition(view: View, fromRight: Boolean) {
+        val shift = (28f * resources.displayMetrics.density) * (if (fromRight) 1f else -0.7f)
+        view.animate().cancel()
+        view.translationX = shift
+        view.alpha = if (fromRight) 0f else 0.85f
+        view.animate()
+            .translationX(0f)
+            .alpha(1f)
+            .setDuration(if (fromRight) 210L else 170L)
+            .setInterpolator(android.view.animation.DecelerateInterpolator())
+            .start()
     }
 }
