@@ -4321,9 +4321,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         val goldStroke = Color.parseColor(if (isDarkMode) "#80F59E0B" else "#73D4AF37")
         val goldStrokePx = (1.0f * dp).toInt().coerceAtLeast(1)
         val homeCardIds = listOf(
-            R.id.cardRuler, R.id.cardProtractor, R.id.cardLevel, R.id.cardBolt, R.id.cardCompass, R.id.cardSpeed,
-            R.id.cardSound, R.id.cardLight, R.id.cardShake, R.id.cardBarometer, R.id.cardBattery, R.id.cardScreenTest, R.id.cardColorPicker,
-            R.id.cardMorse, R.id.cardSpeaker, R.id.cardLed,
+            R.id.cardRuler, R.id.cardProtractor, R.id.cardLevel, R.id.cardScrew, R.id.cardCompass, R.id.cardSpeed,
+            R.id.cardNoise, R.id.cardLight, R.id.cardVibration, R.id.cardBarometer, R.id.cardBattery, R.id.cardScreenTest, R.id.cardColorPicker,
+            R.id.cardTorch, R.id.cardSpeaker, R.id.cardLed,
             R.id.cardTimer, R.id.cardRandom, R.id.cardCounter, R.id.cardMetronome,
             R.id.cardPhysics, R.id.cardElectricity, R.id.cardMechanics
         )
@@ -4335,15 +4335,21 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 setStroke(goldStrokePx, goldStroke)
             }
         }
-        // Apply active gold accent on primary action buttons
-        val accentCol = activeAccentColor()
-        val accentTint = android.content.res.ColorStateList.valueOf(accentCol)
-        if (::btnDotsStart.isInitialized) btnDotsStart.backgroundTintList = accentTint
-        if (::btnF1SrcLights.isInitialized && f1SourceMode == 0) btnF1SrcLights.backgroundTintList = accentTint
-        if (::btnF1SrcAudio.isInitialized && f1SourceMode == 1) btnF1SrcAudio.backgroundTintList = accentTint
-        if (::btnF1SrcDots.isInitialized && f1SourceMode == 2) btnF1SrcDots.backgroundTintList = accentTint
-        if (::btnF1TrigTap.isInitialized && f1TriggerMode == 0) btnF1TrigTap.backgroundTintList = accentTint
-        if (::btnF1TrigHold.isInitialized && f1TriggerMode == 1) btnF1TrigHold.backgroundTintList = accentTint
+        // Recursively recolor EVERY primary MaterialButton using default @color/accent to Gold Premium
+        val defaultAccent = ContextCompat.getColor(this, R.color.accent)
+        val goldAccent = activeAccentColor()
+        val goldTint = android.content.res.ColorStateList.valueOf(goldAccent)
+        fun walk(v: View) {
+            if (v is MaterialButton) {
+                val cur = v.backgroundTintList?.defaultColor
+                if (cur == defaultAccent) {
+                    v.backgroundTintList = goldTint
+                }
+            } else if (v is android.view.ViewGroup) {
+                for (i in 0 until v.childCount) walk(v.getChildAt(i))
+            }
+        }
+        walk(findViewById(R.id.rootContainer))
     }
 
     private fun makeCenteredGoldStarBadge(sizeDp: Int, iconDp: Int): android.widget.FrameLayout {
