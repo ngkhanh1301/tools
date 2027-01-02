@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.pocketsensor"
         minSdk = 26
         targetSdk = 34
-        versionCode = 266
-        versionName = "26.6"
+        versionCode = 268
+        versionName = "26.8"
     }
 
     buildTypes {

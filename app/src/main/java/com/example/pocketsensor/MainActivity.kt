@@ -136,12 +136,30 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var tvAngleX: TextView
     private lateinit var tvAngleY: TextView
     private lateinit var tvLevelStatus: TextView
+    private lateinit var btnLevelFlat: MaterialButton
+    private lateinit var btnLevelSideH: MaterialButton
+    private lateinit var btnLevelSideV: MaterialButton
+    private var levelMode = 0
+    private var smoothEdgeDeg = 0f
 
     // Compass & EMF
     private lateinit var compassView: CompassView
     private lateinit var tvCompassHeading: TextView
     private lateinit var tvCompassAccuracy: TextView
     private lateinit var tvMagneticValue: TextView
+    private lateinit var cardCompassCoords: LinearLayout
+    private lateinit var tvCompassCoords: TextView
+    private lateinit var tvCompassGpsAcc: TextView
+    private lateinit var tvCompassCoordsHint: TextView
+    private var lastCompassLocation: Location? = null
+    private var compassGpsActive = false
+    private val compassLocationListener = object : LocationListener {
+        override fun onLocationChanged(loc: Location) {
+            updateCompassCoordsUi(loc)
+        }
+        override fun onProviderEnabled(provider: String) {}
+        override fun onProviderDisabled(provider: String) {}
+    }
     private lateinit var progressMagnetic: ProgressBar
     private lateinit var tvMagneticHint: TextView
 
@@ -718,6 +736,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         closeColorCamera()
         super.onPause()
         sensorManager.unregisterListener(this)
+        stopCompassGps()
         stopNoiseMeter()
         if (!speedBackgroundEnabled) stopSpeedTracking()
         stopBlinkLoop()
@@ -733,6 +752,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private fun registerSensorsForActiveTab() {
         sensorManager.unregisterListener(this)
+        if (currentTab != 1) stopCompassGps()
         when (currentTab) {
             0 -> accelSensor?.let {
                 sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
@@ -749,6 +769,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     accelSensor?.let { sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
                 }
                 magSensor?.let { sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
+                startCompassGps()
             }
             2 -> lightSensor?.let {
                 sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
@@ -821,6 +842,23 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         )
 
         bubbleLevelView = findViewById(R.id.bubbleLevelView)
+        btnLevelFlat = findViewById(R.id.btnLevelFlat)
+        btnLevelSideH = findViewById(R.id.btnLevelSideH)
+        btnLevelSideV = findViewById(R.id.btnLevelSideV)
+        fun setLevelMode(mode: Int) {
+            levelMode = mode
+            bubbleLevelView.levelMode = mode
+            val acc = ContextCompat.getColor(this, R.color.accent)
+            val sec = ContextCompat.getColor(this, R.color.btn_secondary)
+            btnLevelFlat.setBackgroundColor(if (mode == 0) acc else sec)
+            btnLevelSideH.setBackgroundColor(if (mode == 1) acc else sec)
+            btnLevelSideV.setBackgroundColor(if (mode == 2) acc else sec)
+            smoothEdgeDeg = 0f
+            buzzClick(light = true)
+        }
+        btnLevelFlat.setOnClickListener { setLevelMode(0) }
+        btnLevelSideH.setOnClickListener { setLevelMode(1) }
+        btnLevelSideV.setOnClickListener { setLevelMode(2) }
         tvAngleX = findViewById(R.id.tvAngleX)
         tvAngleY = findViewById(R.id.tvAngleY)
         tvLevelStatus = findViewById(R.id.tvLevelStatus)
@@ -829,6 +867,28 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         tvCompassHeading = findViewById(R.id.tvCompassHeading)
         tvCompassAccuracy = findViewById(R.id.tvCompassAccuracy)
         tvMagneticValue = findViewById(R.id.tvMagneticValue)
+        cardCompassCoords = findViewById(R.id.cardCompassCoords)
+        tvCompassCoords = findViewById(R.id.tvCompassCoords)
+        tvCompassGpsAcc = findViewById(R.id.tvCompassGpsAcc)
+        tvCompassCoordsHint = findViewById(R.id.tvCompassCoordsHint)
+        cardCompassCoords.setOnClickListener {
+            buzzClick(light = true)
+            val loc = lastCompassLocation
+            if (loc != null) {
+                val raw = String.format(Locale.US, "%.6f, %.6f", loc.latitude, loc.longitude)
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("Coordinates", raw))
+                Toast.makeText(
+                    this,
+                    if (LangManager.isEnglish) "Copied: $raw" else "Đã sao chép: $raw",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else if (!hasLocationPermission()) {
+                locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+            } else {
+                startCompassGps()
+            }
+        }
         progressMagnetic = findViewById(R.id.progressMagnetic)
         tvMagneticHint = findViewById(R.id.tvMagneticHint)
 
@@ -2032,14 +2092,39 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         rawXDeg = xDeg
         rawYDeg = yDeg
 
-        val alpha = 0.22f
+        val alpha = 0.14f
         smoothXDeg += alpha * ((xDeg - offsetXDeg) - smoothXDeg)
         smoothYDeg += alpha * ((yDeg - offsetYDeg) - smoothYDeg)
 
-        val balanced = abs(smoothXDeg) < 0.8f && abs(smoothYDeg) < 0.8f
-        bubbleLevelView.updateAngles(smoothXDeg, smoothYDeg, balanced)
-        tvAngleX.text = String.format(Locale.getDefault(), "%.1f°", smoothXDeg)
-        tvAngleY.text = String.format(Locale.getDefault(), "%.1f°", smoothYDeg)
+        val dispX = if (abs(smoothXDeg) < 0.08f) 0f else smoothXDeg
+        val dispY = if (abs(smoothYDeg) < 0.08f) 0f else smoothYDeg
+
+        val rawEdge = when (levelMode) {
+            1 -> Math.toDegrees(atan2(ax.toDouble(), ay.toDouble())).toFloat()
+            2 -> Math.toDegrees(atan2(ay.toDouble(), ax.toDouble())).toFloat()
+            else -> 0f
+        }
+        val wrappedEdge = when {
+            rawEdge > 90f -> rawEdge - 180f
+            rawEdge < -90f -> rawEdge + 180f
+            else -> rawEdge
+        }
+        smoothEdgeDeg += alpha * (wrappedEdge - smoothEdgeDeg)
+        val dispEdge = if (abs(smoothEdgeDeg) < 0.08f) 0f else smoothEdgeDeg
+
+        val balanced = if (levelMode == 0) {
+            abs(smoothXDeg) < 0.8f && abs(smoothYDeg) < 0.8f
+        } else {
+            abs(smoothEdgeDeg) < 0.8f
+        }
+        bubbleLevelView.updateAngles(dispX, dispY, balanced, dispEdge)
+        if (levelMode == 0) {
+            tvAngleX.text = String.format(Locale.getDefault(), "%.1f°", dispX)
+            tvAngleY.text = String.format(Locale.getDefault(), "%.1f°", dispY)
+        } else {
+            tvAngleX.text = String.format(Locale.getDefault(), "%.1f°", dispEdge)
+            tvAngleY.text = String.format(Locale.getDefault(), "%.1f°", 90f - abs(dispEdge))
+        }
 
         if (balanced) {
             tvLevelStatus.text = LangManager.tr("Cân bằng chuẩn (0°)")
@@ -4204,12 +4289,12 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 if (lAvg > 0) "${lAvg} ms" else "--"
             }
             val missNote = if (lMiss > 0) {
-                if (isEn) " (no PB)" else " (không tính PB)"
+                if (isEn) " (no PB)" else " (có trượt — không tính PB)"
             } else ""
             tvDotsLastMeta.text = if (isEn) {
                 "$diffName • $modeName • Fastest: ${lFast}ms • Miss: $lMiss$missNote"
             } else {
-                "$diffName • $modeName • Nhanh nhất: ${lFast}ms • Hụt: $lMiss$missNote"
+                "$diffName • $modeName • Nhanh nhất: ${lFast}ms • Trượt: $lMiss$missNote"
             }
             tvDotsLastBadge.visibility = if (lRec) View.VISIBLE else View.GONE
             cardF1DotsLast.visibility = View.VISIBLE
@@ -4256,7 +4341,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 val res = if (t) (if (isEn) "$hits hits" else "$hits điểm") else (if (avg > 0) "${avg}ms" else "--")
                 val star = if (isRec) " ★" else ""
                 if (isEn) "#${idx + 1}  $dLabel ($mLabel)  •  $res  •  Miss $misses$star"
-                else "#${idx + 1}  $dLabel ($mLabel)  •  $res  •  Hụt $misses$star"
+                else "#${idx + 1}  $dLabel ($mLabel)  •  $res  •  Trượt $misses$star"
             }
             tvDotsRecentList.text = lines.joinToString("\n")
         }
@@ -4509,5 +4594,67 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
         dialog.show()
+    }
+
+    private fun startCompassGps() {
+        val isEn = LangManager.isEnglish
+        if (!::tvCompassCoords.isInitialized) return
+        if (!hasLocationPermission()) {
+            tvCompassGpsAcc.text = if (isEn) "Permission" else "Cần quyền"
+            tvCompassCoords.text = if (isEn) "Tap to grant Location access" else "Chạm để cấp quyền Vị trí"
+            tvCompassCoordsHint.text = if (isEn) "Works 100% offline via GPS" else "Hoạt động 100% offline qua GPS"
+            return
+        }
+        val last = try {
+            val g = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+            val n = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+            when {
+                g != null && n != null -> if (g.time >= n.time) g else n
+                else -> g ?: n
+            }
+        } catch (_: Exception) { null }
+        if (last != null) updateCompassCoordsUi(last)
+        if (compassGpsActive) return
+        try {
+            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                locationManager.requestLocationUpdates(
+                    LocationManager.GPS_PROVIDER, 1500L, 1f, compassLocationListener, Looper.getMainLooper()
+                )
+            }
+            if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                locationManager.requestLocationUpdates(
+                    LocationManager.NETWORK_PROVIDER, 3000L, 5f, compassLocationListener, Looper.getMainLooper()
+                )
+            }
+            compassGpsActive = true
+        } catch (_: Exception) {}
+    }
+
+    private fun stopCompassGps() {
+        if (!compassGpsActive) return
+        compassGpsActive = false
+        try { locationManager.removeUpdates(compassLocationListener) } catch (_: Exception) {}
+    }
+
+    private fun updateCompassCoordsUi(loc: Location) {
+        lastCompassLocation = loc
+        val isEn = LangManager.isEnglish
+        val latDir = if (loc.latitude >= 0) "N" else "S"
+        val lonDir = if (loc.longitude >= 0) "E" else "W"
+        tvCompassCoords.text = String.format(
+            Locale.US,
+            "%.5f° %s,  %.5f° %s",
+            abs(loc.latitude), latDir, abs(loc.longitude), lonDir
+        )
+        tvCompassGpsAcc.text = if (loc.hasAccuracy()) {
+            String.format(Locale.US, "±%.0f m", loc.accuracy)
+        } else {
+            "GPS"
+        }
+        val altPart = if (loc.hasAltitude()) {
+            if (isEn) String.format(Locale.US, "Alt ~%.0f m • ", loc.altitude)
+            else String.format(Locale.US, "Độ cao ~%.0f m • ", loc.altitude)
+        } else ""
+        tvCompassCoordsHint.text = altPart + (if (isEn) "Tap to copy coordinates" else "Chạm vào ô để sao chép tọa độ")
     }
 }

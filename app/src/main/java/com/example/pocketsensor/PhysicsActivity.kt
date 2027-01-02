@@ -239,8 +239,7 @@ class PhysicsActivity : AppCompatActivity() {
             OpticsPlaygroundView.ElemType.FLAT_MIRROR,
             OpticsPlaygroundView.ElemType.CONCAVE_MIRROR,
             OpticsPlaygroundView.ElemType.CONVEX_MIRROR,
-            OpticsPlaygroundView.ElemType.PRISM,
-            OpticsPlaygroundView.ElemType.EYE
+            OpticsPlaygroundView.ElemType.PRISM
         )
         val labels = types.map { elementLabel(it) }.toTypedArray()
         AlertDialog.Builder(this)

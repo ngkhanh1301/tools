@@ -737,6 +737,16 @@ object LangManager {
         "Bắt đầu chơi" to "Start",
         "Kỷ lục cá nhân (PB)" to "Personal Bests (PB)",
         "Top 5 gần nhất" to "Top 5 Recent",
-        "Chưa có lượt chơi nào" to "No runs yet"
+        "Chưa có lượt chơi nào" to "No runs yet",
+        "Theo dõi pin" to "Battery Monitor",
+        "Chữ neon cuộn" to "Neon Scroller",
+        "Mặt phẳng" to "Flat",
+        "Cạnh ngang" to "Side H",
+        "Cạnh dọc" to "Side V",
+        "Chạm chấm đầu để bắt đầu" to "Tap first dot to start",
+        "Trượt" to "Miss",
+        "Tọa độ hiện tại" to "Live Coordinates",
+        "Đang chờ tín hiệu GPS..." to "Waiting for GPS signal...",
+        "Chạm vào ô để sao chép tọa độ" to "Tap to copy coordinates"
     )
 }

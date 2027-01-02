@@ -35,6 +35,7 @@ class ReflexDotsActivity : AppCompatActivity() {
     private var difficulty = 1 // 0=easy, 1=medium, 2=hard
     private var modeTimed = false // false=20 dots, true=30s
     private var running = false
+    private var awaitingFirstTap = true
 
     private var hits = 0
     private var misses = 0
@@ -59,14 +60,14 @@ class ReflexDotsActivity : AppCompatActivity() {
         }
 
     private val missRunnable = Runnable {
-        if (!running) return@Runnable
+        if (!running || awaitingFirstTap) return@Runnable
         misses++
         spawnNextDot()
     }
 
     private val timerTick = object : Runnable {
         override fun run() {
-            if (!running) return
+            if (!running || awaitingFirstTap) return
             val elapsed = System.currentTimeMillis() - startTimeMs
             if (modeTimed) {
                 val left = ((30000L - elapsed) / 1000f).coerceAtLeast(0f)
@@ -103,7 +104,7 @@ class ReflexDotsActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
             setOnClickListener {
-                if (running) {
+                if (running && !awaitingFirstTap) {
                     misses++
                     updateHud()
                 }
@@ -121,11 +122,19 @@ class ReflexDotsActivity : AppCompatActivity() {
             }
             setOnClickListener {
                 if (!running) return@setOnClickListener
+                buzz()
+                try { toneGen?.startTone(ToneGenerator.TONE_PROP_BEEP, 45) } catch (_: Exception) {}
+                if (awaitingFirstTap) {
+                    // First dot starts the session clock — fair start with zero premature penalty
+                    awaitingFirstTap = false
+                    startTimeMs = System.currentTimeMillis()
+                    handler.post(timerTick)
+                    spawnNextDot()
+                    return@setOnClickListener
+                }
                 val rt = (System.currentTimeMillis() - spawnTimeMs).coerceAtLeast(1L)
                 reactions.add(rt)
                 hits++
-                buzz()
-                try { toneGen?.startTone(ToneGenerator.TONE_PROP_BEEP, 45) } catch (_: Exception) {}
                 handler.removeCallbacks(missRunnable)
                 if (!modeTimed && hits >= 20) {
                     finishGame()
@@ -148,9 +157,9 @@ class ReflexDotsActivity : AppCompatActivity() {
             setPadding((16 * dp).toInt(), fallbackTop + (10 * dp).toInt(), (12 * dp).toInt(), (12 * dp).toInt())
         }
         tvHudLeft = TextView(this).apply {
-            text = if (en()) "Hits: 0" else "Trúng: 0"
+            text = if (en()) "Tap first dot to start" else "Chạm chấm đầu để bắt đầu"
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f)
             setTypeface(null, Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
@@ -159,6 +168,7 @@ class ReflexDotsActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#6EE7B7"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             setTypeface(null, Typeface.BOLD)
+            fontFeatureSettings = "tnum"
             setPadding(0, 0, (12 * dp).toInt(), 0)
         }
         val btnExit = TextView(this).apply {
@@ -203,18 +213,22 @@ class ReflexDotsActivity : AppCompatActivity() {
         misses = 0
         reactions.clear()
         running = true
-        startTimeMs = System.currentTimeMillis()
+        awaitingFirstTap = true
+        tvHudRight.text = if (modeTimed) "30.0s" else "0 / 20"
         updateHud()
         spawnNextDot()
-        handler.post(timerTick)
     }
 
     private fun updateHud() {
+        if (awaitingFirstTap) {
+            tvHudLeft.text = if (en()) "Tap first dot to start" else "Chạm chấm đầu để bắt đầu"
+            return
+        }
         val avg = if (reactions.isNotEmpty()) reactions.average().toInt() else 0
         tvHudLeft.text = if (en()) {
-            if (avg > 0) "Avg: ${avg}ms • Miss: $misses" else "Hits: $hits"
+            if (avg > 0) "Avg: ${avg}ms • Miss: $misses" else "Hits: $hits • Miss: $misses"
         } else {
-            if (avg > 0) "TB: ${avg}ms • Hụt: $misses" else "Trúng: $hits"
+            if (avg > 0) "TB: ${avg}ms • Trượt: $misses" else "Trúng: $hits • Trượt: $misses"
         }
     }
 
@@ -239,7 +253,9 @@ class ReflexDotsActivity : AppCompatActivity() {
         updateHud()
 
         handler.removeCallbacks(missRunnable)
-        if (timeoutMs > 0L) handler.postDelayed(missRunnable, timeoutMs)
+        if (!awaitingFirstTap && timeoutMs > 0L) {
+            handler.postDelayed(missRunnable, timeoutMs)
+        }
     }
 
     private fun finishGame() {
@@ -258,7 +274,6 @@ class ReflexDotsActivity : AppCompatActivity() {
         val edit = prefs.edit()
         if (isRecord) edit.putInt(key, if (modeTimed) hits else avg)
 
-        // Save last finished session for inline menu summary
         edit.putBoolean("reflex_dots_last_has", true)
         edit.putInt("reflex_dots_last_diff", difficulty)
         edit.putBoolean("reflex_dots_last_timed", modeTimed)
@@ -268,7 +283,6 @@ class ReflexDotsActivity : AppCompatActivity() {
         edit.putInt("reflex_dots_last_fastest", fastest)
         edit.putBoolean("reflex_dots_last_record", isRecord)
 
-        // Prepend to Top 5 recent results history
         val entry = "$difficulty|${if (modeTimed) 1 else 0}|$hits|$misses|$avg|$fastest|${if (isRecord) 1 else 0}"
         val raw = prefs.getString("reflex_dots_recent", "") ?: ""
         val list = if (raw.isBlank()) mutableListOf() else raw.split(";").filter { it.isNotBlank() }.toMutableList()
