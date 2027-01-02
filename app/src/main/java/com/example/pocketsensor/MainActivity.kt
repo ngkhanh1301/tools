@@ -536,6 +536,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private var selectedLedColor = Color.parseColor("#10B981")
 
     private var isDarkMode = true
+    private var isGoldTheme = false
     private var savedHomeScrollY = 0
     private var currentTab = -1
 
@@ -771,7 +772,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         btnHomeBack = findViewById(R.id.btnHomeBack)
         tvHeaderTitle = findViewById(R.id.tvHeaderTitle)
         tvPremiumBadge = findViewById(R.id.tvPremiumBadge)
+        isGoldTheme = prefs.getBoolean("kt_premium_unlocked", false) && prefs.getBoolean("kt_gold_theme", false)
         updatePremiumBadge(isHome = true)
+        applyAccentThemeToHome()
         tvHeaderTitle.setOnClickListener {
             if (currentTab != -1) return@setOnClickListener
             val now = System.currentTimeMillis()
@@ -1823,12 +1826,17 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private fun updateLedColorBorders(activeColor: Int) {
         val strokePx = (3f * resources.displayMetrics.density).toInt()
+        val thinPx = (1f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
+        val primaryRing = ContextCompat.getColor(this, R.color.text_primary)
         ledColorBtns.forEach { (btn, color) ->
             if (color == activeColor) {
                 btn.strokeWidth = strokePx
                 btn.strokeColor = android.content.res.ColorStateList.valueOf(
-                    if (color == Color.WHITE) Color.parseColor("#10B981") else Color.WHITE
+                    if (color == Color.WHITE) Color.parseColor("#10B981") else primaryRing
                 )
+            } else if (color == Color.WHITE && !isDarkMode) {
+                btn.strokeWidth = thinPx
+                btn.strokeColor = android.content.res.ColorStateList.valueOf(Color.parseColor("#CBD5E1"))
             } else {
                 btn.strokeWidth = 0
             }
@@ -4150,6 +4158,27 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             btnLangToggle.performClick()
         }
 
+        if (prefs.getBoolean("kt_premium_unlocked", false)) {
+            addOption(
+                title = if (en) "Accent Color" else "Màu sắc",
+                subtitle = if (isGoldTheme) {
+                    if (en) "Gold Premium — tap for Default Green" else "Vàng Premium — nhấn về Xanh mặc định"
+                } else {
+                    if (en) "Default Green — tap for Gold Premium" else "Xanh mặc định — nhấn sang Vàng Premium"
+                },
+                accentHex = if (isGoldTheme) "#D4AF37" else "#10B981"
+            ) {
+                if (panelHome.visibility == View.VISIBLE) {
+                    savedHomeScrollY = mainScrollView.scrollY
+                }
+                isGoldTheme = !isGoldTheme
+                prefs.edit().putBoolean("kt_gold_theme", isGoldTheme).apply()
+                recreate()
+                @Suppress("DEPRECATION")
+                overridePendingTransition(0, 0)
+            }
+        }
+
         addOption(
             title = if (en) "Device Info" else "Thông tin máy",
             subtitle = if (en) "Hardware • Sensors" else "Phần cứng • Cảm biến",
@@ -4163,7 +4192,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private fun refreshReflexDotsMenu() {
         val isEn = LangManager.isEnglish
-        val accentColor = ContextCompat.getColor(this, R.color.accent)
+        val accentColor = activeAccentColor()
         val secColor = ContextCompat.getColor(this, R.color.btn_secondary)
 
         btnDotsDiffEasy.setBackgroundColor(if (dotsDiff == 0) accentColor else secColor)
@@ -4259,29 +4288,98 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private fun updatePremiumBadge(isHome: Boolean) {
         val unlocked = prefs.getBoolean("kt_premium_unlocked", false)
-        tvPremiumBadge.visibility = if (isHome && unlocked) View.VISIBLE else View.GONE
+        val show = isHome && unlocked
+        tvPremiumBadge.visibility = if (show) View.VISIBLE else View.GONE
+        if (show) {
+            tvPremiumBadge.post {
+                val w = tvPremiumBadge.paint.measureText(tvPremiumBadge.text.toString()).coerceAtLeast(1f)
+                val colors = if (isDarkMode) {
+                    intArrayOf(Color.parseColor("#FEF08A"), Color.parseColor("#F59E0B"), Color.parseColor("#D97706"))
+                } else {
+                    intArrayOf(Color.parseColor("#B8860B"), Color.parseColor("#EAB308"), Color.parseColor("#9A6B00"))
+                }
+                tvPremiumBadge.paint.shader = android.graphics.LinearGradient(
+                    0f, 0f, w, 0f, colors, null, android.graphics.Shader.TileMode.CLAMP
+                )
+                tvPremiumBadge.invalidate()
+            }
+        }
+    }
+
+    private fun activeAccentColor(): Int {
+        return if (isGoldTheme) {
+            Color.parseColor(if (isDarkMode) "#F59E0B" else "#B8860B")
+        } else {
+            ContextCompat.getColor(this, R.color.accent)
+        }
+    }
+
+    private fun applyAccentThemeToHome() {
+        if (!isGoldTheme) return
+        val dp = resources.displayMetrics.density
+        val cardBg = ContextCompat.getColor(this, R.color.card_bg)
+        val goldStroke = Color.parseColor(if (isDarkMode) "#80F59E0B" else "#73D4AF37")
+        val goldStrokePx = (1.0f * dp).toInt().coerceAtLeast(1)
+        val homeCardIds = listOf(
+            R.id.cardRuler, R.id.cardProtractor, R.id.cardLevel, R.id.cardBolt, R.id.cardCompass, R.id.cardSpeed,
+            R.id.cardSound, R.id.cardLight, R.id.cardShake, R.id.cardBarometer, R.id.cardBattery, R.id.cardScreenTest, R.id.cardColorPicker,
+            R.id.cardMorse, R.id.cardSpeaker, R.id.cardLed,
+            R.id.cardTimer, R.id.cardRandom, R.id.cardCounter, R.id.cardMetronome,
+            R.id.cardPhysics, R.id.cardElectricity, R.id.cardMechanics
+        )
+        homeCardIds.forEach { id ->
+            findViewById<View>(id)?.background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = 18f * dp
+                setColor(cardBg)
+                setStroke(goldStrokePx, goldStroke)
+            }
+        }
+        // Apply active gold accent on primary action buttons
+        val accentCol = activeAccentColor()
+        val accentTint = android.content.res.ColorStateList.valueOf(accentCol)
+        if (::btnDotsStart.isInitialized) btnDotsStart.backgroundTintList = accentTint
+        if (::btnF1SrcLights.isInitialized && f1SourceMode == 0) btnF1SrcLights.backgroundTintList = accentTint
+        if (::btnF1SrcAudio.isInitialized && f1SourceMode == 1) btnF1SrcAudio.backgroundTintList = accentTint
+        if (::btnF1SrcDots.isInitialized && f1SourceMode == 2) btnF1SrcDots.backgroundTintList = accentTint
+        if (::btnF1TrigTap.isInitialized && f1TriggerMode == 0) btnF1TrigTap.backgroundTintList = accentTint
+        if (::btnF1TrigHold.isInitialized && f1TriggerMode == 1) btnF1TrigHold.backgroundTintList = accentTint
+    }
+
+    private fun makeCenteredGoldStarBadge(sizeDp: Int, iconDp: Int): android.widget.FrameLayout {
+        val dp = resources.displayMetrics.density
+        val sizePx = (sizeDp * dp).toInt()
+        val iconPx = (iconDp * dp).toInt()
+        return android.widget.FrameLayout(this).apply {
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_badge_premium)
+            layoutParams = LinearLayout.LayoutParams(sizePx, sizePx)
+            addView(android.widget.ImageView(this@MainActivity).apply {
+                setImageResource(R.drawable.ic_star_premium)
+                scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                layoutParams = android.widget.FrameLayout.LayoutParams(iconPx, iconPx, android.view.Gravity.CENTER)
+            })
+        }
     }
 
     private fun showSecretQuestionDialog() {
         val isEn = LangManager.isEnglish
         val dp = resources.displayMetrics.density
+        val cardBg = ContextCompat.getColor(this, R.color.card_bg)
+        val strokeCol = ContextCompat.getColor(this, R.color.card_stroke)
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER_HORIZONTAL
-            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_card)
-            setPadding((22 * dp).toInt(), (22 * dp).toInt(), (22 * dp).toInt(), (20 * dp).toInt())
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = 20f * dp
+                setColor(cardBg)
+                setStroke((1 * dp).toInt(), strokeCol)
+            }
+            setPadding((22 * dp).toInt(), (24 * dp).toInt(), (22 * dp).toInt(), (20 * dp).toInt())
         }
 
-        val tvBadge = TextView(this).apply {
-            text = "★"
-            textSize = 26f
-            setTextColor(android.graphics.Color.parseColor("#3B2300"))
-            gravity = android.view.Gravity.CENTER
-            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_badge_premium)
-            layoutParams = LinearLayout.LayoutParams((52 * dp).toInt(), (52 * dp).toInt())
-        }
-        card.addView(tvBadge)
+        card.addView(makeCenteredGoldStarBadge(sizeDp = 54, iconDp = 26))
 
         val tvTitle = TextView(this).apply {
             text = if (isEn) "Secret Question" else "Câu hỏi bí mật"
@@ -4305,7 +4403,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         val tvHint = TextView(this).apply {
             text = ""
             textSize = 12.5f
-            setTextColor(android.graphics.Color.parseColor("#F59E0B"))
+            setTextColor(Color.parseColor("#D4AF37"))
             gravity = android.view.Gravity.CENTER
             visibility = View.GONE
             setPadding(0, (2 * dp).toInt(), 0, (10 * dp).toInt())
@@ -4342,8 +4440,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             isAllCaps = false
             textSize = 14f
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(android.graphics.Color.WHITE)
-            backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#10B981"))
+            setTextColor(Color.WHITE)
+            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#10B981"))
             cornerRadius = (12 * dp).toInt()
             insetTop = 0
             insetBottom = 0
@@ -4373,11 +4471,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 noTurnedToYes = true
                 buzzClick(light = true)
                 btnNo.text = if (isEn) "Yes" else "Có"
-                btnNo.setTextColor(android.graphics.Color.WHITE)
+                btnNo.setTextColor(Color.WHITE)
                 btnNo.setTypeface(null, android.graphics.Typeface.BOLD)
-                btnNo.backgroundTintList = android.content.res.ColorStateList.valueOf(
-                    android.graphics.Color.parseColor("#10B981")
-                )
+                btnNo.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#10B981"))
                 tvHint.text = if (isEn) {
                     "Oops, the No button switched itself to Yes! 😎"
                 } else {
@@ -4393,40 +4489,37 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         btnRow.addView(btnNo)
         card.addView(btnRow)
 
-        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
         dialog.show()
     }
-
 
     private fun showPremiumThankYouDialog() {
         val isEn = LangManager.isEnglish
         val dp = resources.displayMetrics.density
+        val cardBg = ContextCompat.getColor(this, R.color.card_bg)
+        val strokeCol = Color.parseColor(if (isDarkMode) "#80F59E0B" else "#73D4AF37")
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER_HORIZONTAL
-            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_card)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = 20f * dp
+                setColor(cardBg)
+                setStroke((1 * dp).toInt(), strokeCol)
+            }
             setPadding((24 * dp).toInt(), (24 * dp).toInt(), (24 * dp).toInt(), (20 * dp).toInt())
         }
 
-        val tvIcon = TextView(this).apply {
-            text = "✦"
-            textSize = 28f
-            setTextColor(android.graphics.Color.parseColor("#3B2300"))
-            gravity = android.view.Gravity.CENTER
-            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_badge_premium)
-            layoutParams = LinearLayout.LayoutParams((58 * dp).toInt(), (58 * dp).toInt())
-        }
-        card.addView(tvIcon)
+        card.addView(makeCenteredGoldStarBadge(sizeDp = 58, iconDp = 28))
 
         val tvPill = TextView(this).apply {
             text = "PREMIUM UNLOCKED"
-            textSize = 10f
-            letterSpacing = 0.08f
+            textSize = 10.5f
+            letterSpacing = 0.09f
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(android.graphics.Color.parseColor("#3B2300"))
-            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_badge_premium)
-            setPadding((10 * dp).toInt(), (4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt())
+            setTextColor(Color.parseColor(if (isDarkMode) "#FDE047" else "#B8860B"))
+            gravity = android.view.Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -4442,7 +4535,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
             gravity = android.view.Gravity.CENTER
-            setPadding(0, (12 * dp).toInt(), 0, (6 * dp).toInt())
+            setPadding(0, (8 * dp).toInt(), 0, (4 * dp).toInt())
         }
         card.addView(tvTitle)
 
@@ -4451,9 +4544,22 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             textSize = 13.5f
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
             gravity = android.view.Gravity.CENTER
-            setPadding(0, (2 * dp).toInt(), 0, (18 * dp).toInt())
+            setPadding(0, (2 * dp).toInt(), 0, (6 * dp).toInt())
         }
         card.addView(tvSig)
+
+        val tvTip = TextView(this).apply {
+            text = if (isEn) {
+                "Tip: Unlock Gold Accent Color in Settings!"
+            } else {
+                "Mẹo: Đã mở khóa màu Vàng Premium trong Cài đặt!"
+            }
+            textSize = 11.5f
+            setTextColor(Color.parseColor(if (isDarkMode) "#F59E0B" else "#B8860B"))
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, (2 * dp).toInt(), 0, (16 * dp).toInt())
+        }
+        card.addView(tvTip)
 
         val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
             .setView(card)
@@ -4465,8 +4571,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             isAllCaps = false
             textSize = 14f
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(android.graphics.Color.parseColor("#3B2300"))
-            backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#F59E0B"))
+            setTextColor(Color.parseColor("#3B2300"))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#F59E0B"))
             cornerRadius = (12 * dp).toInt()
             insetTop = 0
             insetBottom = 0
@@ -4478,7 +4584,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
         card.addView(btnOk)
 
-        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
         dialog.show()
     }
 }
